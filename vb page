@@ -1,0 +1,633 @@
+Imports System.Data
+Imports System.Data.OracleClient
+
+Partial Class Attendence_Report_Present
+    Inherits System.Web.UI.Page
+    Implements System.Web.UI.ICallbackEventHandler
+    Dim res As String
+    Dim cat, type, id, dp As Integer
+    Dim sql, dps As String
+    Dim oh As New helper.oracle.OracleHelper
+    Dim dt, dt1 As New DataTable
+    Dim UserAll() As String
+    Dim st As New System.Text.StringBuilder
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+        UserAll = Me.Session("user_id").ToString.Split("!")
+        Me.hid_sys.Value = Format(CDate(Date.Today), "dd/MMM/yyyy")
+        'dt = oh.ExecuteDataSet("select e.emp_code  from emp_master e,hrm_deptwise_report r where e.department_id=r.dep_id and r.status=1 and e.emp_code=" & UserAll(0) & "").Tables(0)
+        dt = oh.ExecuteDataSet("select e.emp_code  from emp_master e, hrm_deptwise_report r  where e.department_id = r.dep_id  and r.status = 1  and e.emp_code =" & UserAll(0) & "  union  select e.emp_code  from emp_master e, form_accessibility f  where e.EMP_CODE =f.emp_id  and e.STATUS_ID=1  and e.emp_code =" & UserAll(0) & "  and f.form_id=1025").Tables(0)
+        If dt.Rows.Count = 0 Then
+            'If Not IsPostBack() Then
+
+            'Me.Txt_fdate.Text = Format(CDate(Date.Today), "dd/MMM/yyyy")
+            'Me.Txt_tdate.Text = Format(CDate(Date.Today), "dd/MMM/yyyy")
+            'Me.txt_empcode.Enabled = False
+            'Me.rd_branch.Checked = True
+            'Me.DropDownList1.Visible = False
+
+
+            'If (Me.rd_branch.Checked = True) Then
+            '    Me.txt_empcode.Text = ""
+            '    If (Me.Session("branch_id") = 0) Then
+            '        'sql = "select branch_id,branch_name from branch_master order by branch_name"
+            '        sql = "select -1 branch_id, '------select---------' branch_id         from dual       union all       select bm.branch_id,              bm.branch_id || '---- ' || bm.branch_name               from branch_master bm"
+            '    Else
+            '        'sql = "select branch_id,branch_name from branch_master where branch_id=" & Me.Session("branch_id") & "order by branch_name"
+            '        sql = "select -1 branch_id, '------select---------' branch_id   from dual union all select bm.branch_id, bm.branch_id || '---- ' || bm.branch_name  from branch_master bm where branch_id = " & Me.Session("branch_id") & " "
+            '    End If
+
+            '    dt = oh.ExecuteDataSet(sql).Tables(0)
+
+            '    Me.cmb_branch.DataSource = dt
+            '    Me.cmb_branch.DataTextField = dt.Columns(1).ColumnName
+            '    Me.cmb_branch.DataValueField = dt.Columns(0).ColumnName
+            '    Me.cmb_branch.DataBind()
+            'End If
+            'End If
+
+            Me.Server.Transfer("../../show_err.aspx")
+        End If
+        Dim script_val As String
+        script_val = "var header;" & "header='" & Me.CMB_CAT.ClientID & "';"
+        Page.ClientScript.RegisterClientScriptBlock(Me.GetType, "val", script_val, True)
+        Dim cbref As String = Page.ClientScript.GetCallbackEventReference(Me, "arg", "sub_call_receiver", "context")
+        Dim cbscript = "function sub_call_server(arg,context){" & cbref & ";}"
+        Page.ClientScript.RegisterClientScriptBlock(Me.GetType, "sub_call_server", cbscript, True)
+        Me.Txt_fdate.Attributes.Add("onkeyup", "DateFCheck()")
+        Me.Txt_tdate.Attributes.Add("onkeyup", "DateFCheck()")
+        Me.Txt_fdate.Attributes.Add("onblur", "checkFdate('Txt_fdate')")
+        Me.Txt_tdate.Attributes.Add("onblur", "checkFdate('Txt_tdate')")
+        Me.rd_ecode.Attributes.Add("onclick", "return chkchange_ecode()")
+        Me.rd_branch.Attributes.Add("onclick", "return chkchange_branch()")
+        Me.txt_empcode.Attributes.Add("onchange", "checkempcode()")
+        Me.cmb_branch.Attributes.Add("onchange", "return finddept()")
+        Me.ddl_dept.Attributes.Add("onchange", "return dept_change()")
+    End Sub
+
+    'Protected Sub rd_branch_CheckedChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles rd_branch.CheckedChanged
+    '    If (Me.rd_branch.Checked = True) Then
+
+    '        Me.txt_empcode.Text = ""
+    '        Me.txt_empcode.Enabled = False
+
+    '        If (Me.Session("branch_id") = 0) Then
+    '            'sql = "select branch_id,branch_name from branch_master order by branch_name"
+    '            sql = "select -1 branch_id, '------select---------' branch_id         from dual       union all       select bm.branch_id,              bm.branch_id || '---- ' || bm.branch_name               from branch_master bm"
+    '        Else
+    '            'sql = "select branch_id,branch_name from branch_master where branch_id=" & Me.Session("branch_id") & "order by branch_name"
+    '            sql = "select -1 branch_id, '------select---------' branch_id   from dual union all select bm.branch_id, bm.branch_id || '---- ' || bm.branch_name  from branch_master bm where branch_id = " & Me.Session("branch_id") & " "
+    '        End If
+
+    '        dt = oh.ExecuteDataSet(sql).Tables(0)
+
+    '        Me.cmb_branch.DataSource = dt
+    '        Me.cmb_branch.DataTextField = dt.Columns(1).ColumnName
+    '        Me.cmb_branch.DataValueField = dt.Columns(0).ColumnName
+    '        Me.cmb_branch.DataBind()
+
+
+
+
+
+    '    End If
+    'End Sub
+
+    'Protected Sub rd_ecode_CheckedChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles rd_ecode.CheckedChanged
+    '    Me.cmb_branch.Items.Clear()
+    '    Me.txt_empcode.Enabled = True
+    '    Me.txt_empcode.Focus()
+    '    Me.DropDownList1.Visible = False
+    'End Sub
+
+    'Protected Sub cmd_confirm_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles cmd_confirm.Click
+
+    '    If Me.Txt_fdate.Text = "" Or Me.Txt_tdate.Text = "" Then
+
+    '        Dim cl_script1 As New System.Text.StringBuilder
+    '        cl_script1.Append("         alert('Please Select Date');")
+    '        Page.ClientScript.RegisterClientScriptBlock(Me.GetType, "client script", cl_script1.ToString, True)
+    '    Else
+    '        If CDate(Me.Txt_fdate.Text) > CDate(Me.Txt_tdate.Text) Then
+
+    '            Dim cl_script1 As New System.Text.StringBuilder
+    '            cl_script1.Append("         alert('To Date Not Valid');")
+    '            Page.ClientScript.RegisterClientScriptBlock(Me.GetType, "client script", cl_script1.ToString, True)
+    '        Else
+
+    '            If CDate(Me.Txt_fdate.Text) > CDate(Date.Now) Or CDate(Me.Txt_tdate.Text) > CDate(Date.Now) Then
+    '                Dim cl_script1 As New System.Text.StringBuilder
+    '                cl_script1.Append("         alert('Future Date Not Allowed');")
+    '                Page.ClientScript.RegisterClientScriptBlock(Me.GetType, "client script", cl_script1.ToString, True)
+    '            Else
+
+    '                If (Me.rd_ecode.Checked = True) Then
+
+    '                    If Not (Me.txt_empcode.Text = "") Then
+    '                        type = 1
+    '                        id = Me.txt_empcode.Text
+    '                        cat = Me.CMB_CAT.SelectedValue
+    '                        Server.Transfer("ReportE.aspx?fdate=" & Me.Txt_fdate.Text & "&tdate=" & Me.Txt_tdate.Text & "&category=" & cat & "&type=" & type & "&id=" & id)
+    '                    Else
+    '                        MsgBox("ENTER EMPLOYEE CODE")
+    '                    End If
+
+    '                ElseIf (Me.rd_branch.Checked = True) Then
+
+    '                    type = 2
+
+
+
+    '                    id = Me.cmb_branch.SelectedValue
+    '                    If id = 0 Then
+    '                        dp = Me.DropDownList1.SelectedValue
+    '                    End If
+
+
+
+
+    '                    cat = Me.CMB_CAT.SelectedValue
+    '                    Server.Transfer("ReportE.aspx?fdate=" & Me.Txt_fdate.Text & "&tdate=" & Me.Txt_tdate.Text & "&category=" & cat & "&type=" & type & "&id=" & id & "&dp=" & dp)
+    '                End If
+    '            End If
+    '        End If
+    '    End If
+    'End Sub
+
+    'Protected Sub cmb_branch_SelectedIndexChanged(ByVal sender As Object, ByVal e As System.EventArgs) Handles cmb_branch.SelectedIndexChanged
+
+    '    If Me.cmb_branch.SelectedValue = 0 Then
+
+    '        Me.DropDownList1.Visible = True
+
+    '        sql = "select d.dep_id, d.dep_name  from department_mst d where d.status = 1"
+
+    '        dt1 = oh.ExecuteDataSet(sql).Tables(0)
+
+    '        Me.DropDownList1.DataSource = dt1
+    '        Me.DropDownList1.DataTextField = dt1.Columns(1).ColumnName
+    '        Me.DropDownList1.DataValueField = dt1.Columns(0).ColumnName
+    '        Me.DropDownList1.DataBind()
+
+
+
+    '    Else
+    '        Me.DropDownList1.Visible = False
+
+
+
+
+
+    '    End If
+    'End Sub
+
+
+    Public Function GetCallbackResult() As String Implements System.Web.UI.ICallbackEventHandler.GetCallbackResult
+        Return res
+    End Function
+
+    Public Sub RaiseCallbackEvent(ByVal eventArgument As String) Implements System.Web.UI.ICallbackEventHandler.RaiseCallbackEvent
+        Dim str() = eventArgument.Split("*")
+        Dim dr As DataRow
+        If str(0) = 1 Then
+            dt = oh.ExecuteDataSet("select count(*) from emp_master e where e.emp_code=" & str(1)).Tables(0)
+            If dt.Rows(0)(0) = 0 Then
+                st.Append("1#No Employee Exists with this Employee Code!")
+                res = st.ToString
+            End If
+        ElseIf str(0) = 2 Then
+            If (Me.Session("branch_id") = 0) Then
+                sql = "select -1 branch_id, '------select---------' branch_id         from dual       union all       select bm.branch_id,              bm.branch_id || '---- ' || bm.branch_name               from branch_master bm"
+            Else
+                sql = "select -1 branch_id, '------select---------' branch_id   from dual union all select bm.branch_id, bm.branch_id || '---- ' || bm.branch_name  from branch_master bm where branch_id = " & Me.Session("branch_id") & " "
+            End If
+            dt = oh.ExecuteDataSet(sql).Tables(0)
+            For Each dr In dt.Rows
+                st.Append(dr(0))
+                st.Append("#")
+                st.Append(dr(1))
+                st.Append("!")
+            Next
+            st.Append("^")
+            res = st.ToString
+            ElseIf str(0) = 3 Then
+                st.Append(str(1))
+                res = st.ToString
+            ElseIf str(0) = 4 Then
+                st.Append(str(1))
+            res = st.ToString
+        ElseIf str(0) = 5 Then
+            sql = "select d.dep_id, d.dep_name  from department_mst d where d.status = 1"
+            dt1 = oh.ExecuteDataSet(sql).Tables(0)
+            For Each dr In dt1.Rows
+                st.Append(dr(0))
+                st.Append("#")
+                st.Append(dr(1))
+                st.Append("!")
+            Next
+            st.Append("^")
+            res = st.ToString
+        ElseIf str(0) = 6 Then
+            st.Append(str(1))
+            res = st.ToString
+        End If
+    End Sub
+End Class
+
+
+
+------------------------------aspx------------------------
+
+
+
+<%@ Page Language="VB" MasterPageFile="~/edp.master" EnableEventValidation="false" AutoEventWireup="false" CodeFile="Individual.aspx.vb" Inherits="Attendence_Report_Present" title="Untitled Page" %>
+
+<%@ Register Assembly="AjaxControlToolkit" Namespace="AjaxControlToolkit" TagPrefix="cc1" %>
+
+<%@ Register Src="~/control/DateFiller.ascx" TagName="DateFiller" TagPrefix="uc3" %>
+
+<%@ Register Assembly="System.Web.Extensions, Version=1.0.61025.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" Namespace="System.Web.UI" TagPrefix="asp" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="cph_edp" Runat="Server">
+<script language="javascript" type="text/javascript">
+ var con=header.split('CMB');
+function cmd_exit_onclick() 
+{
+   window.open('../../home.aspx','_self');
+}
+//function correct(a,e) 
+//{
+
+//        document.getElementById("ctl00_cph_edp_"+a).value=""
+//        document.getElementById("ctl00_cph_edp_"+a).focus()
+//              
+//}
+//function CheckOnClientClick()
+//{
+//   if(document.getElementById("ctl00_cph_edp_"+"rd_ecode").checked==true)
+//   {
+//      if(document.getElementById("ctl00_cph_edp_"+"txt_empcode").value=="")
+//      {
+//         alert('Please Enter Employee Code..!!');
+//         document.getElementById("ctl00_cph_edp_"+"txt_empcode").focus();
+//         return false;
+//      }
+//   }
+//}
+function DateFCheck()
+{
+   alert('Please Select date Using Calendar..!!');
+   document.getElementById(con[0]+"Txt_fdate").value = "";
+   return false;
+}
+function DateTCheck()
+{
+   alert('Please Select date Using Calendar..!!');
+   document.getElementById(con[0]+"Txt_tdate").value = "";
+   return false;
+}
+function checkFdate(Control)
+{
+    var day1, day2;
+    var month1, month2;
+    var year1, year2;
+    if(document.getElementById(con[0]+Control).value!="")
+    {
+        var value1 = document.getElementById(con[0]+Control).value;
+        var dt = new Date().format("dd/MMM/yyyy");
+        var value2=dt;
+    
+        day1= value1.substring (0, value1.indexOf ("/"));
+        month1 = value1.substring (value1.indexOf ("/")+1, value1.lastIndexOf ("/"));
+        year1 = value1.substring (value1.lastIndexOf ("/")+1, value1.length);
+
+        day2= value2.substring (0, value2.indexOf ("/"));
+        month2 = value2.substring (value2.indexOf ("/")+1, value2.lastIndexOf ("/"));
+        year2 = value2.substring (value2.lastIndexOf ("/")+1, value2.length);
+
+        date1 = year1+"/"+month1+"/"+day1;
+        date2 = year2+"/"+month2+"/"+day2;
+    
+        firstDate = Date.parse(date1)
+        secondDate= Date.parse(date2)
+   
+        msPerDay = 24 * 60 * 60 * 1000
+    
+        dbd = Math.round((secondDate.valueOf()-firstDate.valueOf())/ msPerDay) ;
+        if(dbd<0)
+        {
+            alert("Please Do Not Enter Future Date ..!!")
+            document.getElementById(con[0]+Control).value='';
+            document.getElementById(con[0]+Control).focus();
+            return false;
+        }
+         check_frmDt();
+   }
+} 
+function checkTdate(Control)
+{
+    var day1, day2;
+    var month1, month2;
+    var year1, year2;
+    if(document.getElementById(con[0]+Control).value!="")
+    {
+        var value1 = document.getElementById(con[0]+Control).value;
+        var dt = new Date().format("dd/MMM/yyyy");
+        var value2=dt;
+    
+        day1= value1.substring (0, value1.indexOf ("/"));
+        month1 = value1.substring (value1.indexOf ("/")+1, value1.lastIndexOf ("/"));
+        year1 = value1.substring (value1.lastIndexOf ("/")+1, value1.length);
+
+        day2= value2.substring (0, value2.indexOf ("/"));
+        month2 = value2.substring (value2.indexOf ("/")+1, value2.lastIndexOf ("/"));
+        year2 = value2.substring (value2.lastIndexOf ("/")+1, value2.length);
+
+        date1 = year1+"/"+month1+"/"+day1;
+        date2 = year2+"/"+month2+"/"+day2;
+    
+        firstDate = Date.parse(date1)
+        secondDate= Date.parse(date2)
+   
+        msPerDay = 24 * 60 * 60 * 1000
+    
+        dbd = Math.round((secondDate.valueOf()-firstDate.valueOf())/ msPerDay) ;
+        if(dbd<0)
+        {
+            alert("Please Do Not Enter Future Date ..!!")
+            document.getElementById(con[0]+Control).value='';
+            document.getElementById(con[0]+Control).focus();
+            return false;
+        }
+        check_frmDt();
+   }
+} 
+function check_frmDt()
+{
+    var value1 = document.getElementById(con[0]+"Txt_fdate").value;
+    var value2 = document.getElementById(con[0]+"Txt_tdate").value;
+    
+    day1= value1.substring (0, value1.indexOf ("/"));
+    month1 = value1.substring (value1.indexOf ("/")+1, value1.lastIndexOf ("/"));
+    year1 = value1.substring (value1.lastIndexOf ("/")+1, value1.length);
+
+    day2= value2.substring (0, value2.indexOf ("/"));
+    month2 = value2.substring (value2.indexOf ("/")+1, value2.lastIndexOf ("/"));
+    year2 = value2.substring (value2.lastIndexOf ("/")+1, value2.length);
+
+    date1 = year1+"/"+month1+"/"+day1;
+    date2 = year2+"/"+month2+"/"+day2;
+    
+    firstDate = Date.parse(date1)
+    secondDate= Date.parse(date2)
+    msPerDay = 24 * 60 * 60 * 1000
+    
+    dbd = Math.round((secondDate.valueOf()-firstDate.valueOf())/ msPerDay) ;
+    if(dbd<0)
+    {
+      alert("Cannot Select From Date Greater than To Date")
+      document.getElementById(con[0]+"Txt_fdate").value="";
+        document.getElementById(con[0]+"Txt_tdate").value="";
+     return false;
+    }
+
+}
+function checkempcode()
+{
+ if((document.getElementById(con[0]+"rd_ecode").checked==true) && (document.getElementById(con[0]+"txt_empcode").value!=""))
+ {
+  sub_call_server("1*"+document.getElementById(con[0]+"txt_empcode").value,1);
+ }
+ 
+}
+
+function chkchange_ecode()
+{//debugger;
+ document.getElementById(con[0]+"txt_empcode").disabled=false;
+ document.getElementById(con[0]+"cmb_branch").disabled=true;
+ dept.style.display="none";
+ document.getElementById(con[0]+"txt_empcode").value="";
+ document.getElementById(con[0]+"txt_empcode").focus();
+ //return;
+}
+
+function chkchange_branch()
+{//debugger;
+ document.getElementById(con[0]+"txt_empcode").disabled=true;
+ document.getElementById(con[0]+"cmb_branch").disabled=false;
+ sub_call_server("2*"+document.getElementById(con[0]+"CMB_CAT").value,2);
+ //return;
+}
+function init()
+{//debugger;
+ document.getElementById(con[0]+"Txt_fdate").value=document.getElementById(con[0]+"hid_sys").value;
+ document.getElementById(con[0]+"Txt_tdate").value=document.getElementById(con[0]+"hid_sys").value;
+ document.getElementById(con[0]+"rd_branch").checked=true;
+ document.getElementById(con[0]+"txt_empcode").disabled=true;
+ dept.style.display="none";
+ document.getElementById(con[0]+"txt_empcode").value="";
+ sub_call_server("2*"+document.getElementById(con[0]+"CMB_CAT").value,2);
+}
+window.onload=init;
+function finddept()
+{
+ if(document.getElementById(con[0]+"cmb_branch").value==0)
+ {
+  dept.style.display="inline";
+  sub_call_server("5*"+document.getElementById(con[0]+"cmb_branch").value,5)
+ }
+ else
+ {
+ dept.style.display="none";
+ }
+}
+
+function sub_call_receiver(arg,context)
+{
+switch(context)
+{
+ case 1:
+ {//debugger;
+  var arg1=arg.split("#")
+  if(arg1[0]==1)
+  {
+  alert(arg1[1]);
+  document.getElementById(con[0]+"txt_empcode").focus();
+  return false;
+  }
+  break;
+ }
+ 
+ case 2:
+ {//debugger;
+  var arg1=arg.split("^")
+  var arg2=arg1[0].split("!")
+  document.getElementById(con[0]+"cmb_branch").options.length=0;
+  for(i=0;i<arg2.length-1;i++)
+  {
+   arg3=arg2[i].split("#")
+   var option1=document.createElement("OPTION")
+   option1.value=arg3[0];
+   option1.text=arg3[1];
+   document.getElementById(con[0]+"cmb_branch").add(option1);
+  }
+  break;
+  //return false;
+ }
+ case 3:
+ {//debugger;
+  var arg1=arg.split("^")
+  window.open('ReportE.aspx?fdate=' + arg1[1] + '&tdate=' + arg1[2] + '&category=' + arg1[3] + '&type=1&id=' + arg1[0] + '','_self');
+  break;
+ }
+ case 4:
+ {//debugger;
+  var arg1=arg.split("^")
+  window.open('ReportE.aspx?fdate=' + arg1[1] + '&tdate=' + arg1[2] + '&category=' + arg1[3] + '&type=2&id=' + arg1[0] + '','_self');
+  break;
+ }
+ case 5:
+ {
+  var arg1=arg.split("^")
+  var arg2=arg1[0].split("!")
+  document.getElementById(con[0]+"ddl_dept").options.length=0;
+  for(i=0;i<arg2.length-1;i++)
+  {
+   arg3=arg2[i].split("#")
+   var option1=document.createElement("OPTION")
+   option1.value=arg3[0];
+   option1.text=arg3[1];
+   document.getElementById(con[0]+"ddl_dept").add(option1);
+  }
+  break;
+ }
+ case 6:
+ {//debugger;
+  var arg1=arg.split("^")
+  window.open('ReportE.aspx?fdate=' + arg1[1] + '&tdate=' + arg1[2] + '&category=' + arg1[3] + '&type=2&id=' + arg1[0] + '&dp='+ arg1[4] + '','_self');
+ break;
+ }
+ }
+} 
+function dept_change()
+{
+ document.getElementById(con[0]+"hdn_dept").value=document.getElementById(con[0]+"ddl_dept").value;
+}
+
+function cmd_confirm_onclick()
+{
+ if((document.getElementById(con[0]+"rd_ecode").checked==true) && (document.getElementById(con[0]+"txt_empcode").value==""))
+ {
+  alert('Please Enter Employee Code!');
+  document.getElementById(con[0]+"txt_empcode").focus();
+  return false;
+ }
+ if((document.getElementById(con[0]+"rd_ecode").checked==true) && (document.getElementById(con[0]+"txt_empcode").value!=""))
+ {//debugger;
+  sub_call_server("3*"+document.getElementById(con[0]+"txt_empcode").value+"^"+document.getElementById(con[0]+"Txt_fdate").value+"^"+document.getElementById(con[0]+"Txt_tdate").value+"^"+document.getElementById(con[0]+"CMB_CAT").value,3)
+ }
+  if((document.getElementById(con[0]+"rd_branch").checked==true)&&(document.getElementById(con[0]+"cmb_branch").value==-1))
+ {
+  alert('Please Select any Branch!');
+  return false;
+ }
+ if((document.getElementById(con[0]+"rd_branch").checked==true)&&(document.getElementById(con[0]+"cmb_branch").value!=0))
+ {
+  sub_call_server("4*"+document.getElementById(con[0]+"cmb_branch").value+"^"+document.getElementById(con[0]+"Txt_fdate").value+"^"+document.getElementById(con[0]+"Txt_tdate").value+"^"+document.getElementById(con[0]+"CMB_CAT").value,4)
+ }
+ if((document.getElementById(con[0]+"rd_branch").checked==true)&&(document.getElementById(con[0]+"cmb_branch").value==0))
+ {//debugger;
+  sub_call_server("6*"+document.getElementById(con[0]+"cmb_branch").value+"^"+document.getElementById(con[0]+"Txt_fdate").value+"^"+document.getElementById(con[0]+"Txt_tdate").value+"^"+document.getElementById(con[0]+"CMB_CAT").value+"^"+document.getElementById(con[0]+"hdn_dept").value,6)
+ }
+}
+
+ </script>
+    <div style="text-align: center">
+        <asp:ScriptManager id="ScriptManager1" runat="server">
+        </asp:ScriptManager>
+        <asp:HiddenField ID="hid_sys" runat="server" />
+        <asp:HiddenField ID="hdn_dept" runat="server" />
+        <br />
+        <table border="1">
+            <tr>
+                <td colspan="2" style="font-weight: bold; text-align: center; height: 23px;">
+                    DETAILED REPORT</td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center">
+                    <asp:DropDownList ID="CMB_CAT" runat="server" Width="160px" AutoPostBack="True">
+                        <asp:ListItem Value="1">PRESENT</asp:ListItem>
+                        <asp:ListItem Value="2">ABSENT</asp:ListItem>
+                        <asp:ListItem Value="3">LATE</asp:ListItem>
+                        <asp:ListItem Value="4">EARLY GOING</asp:ListItem>
+                        <asp:ListItem Value="5">NON MARKING</asp:ListItem>
+                    </asp:DropDownList></td>
+            </tr>
+            <tr>
+                <td colspan="1" style="text-align: center; height: 99px;">
+                    <asp:UpdatePanel id="UpdatePanel2" runat="server" UpdateMode="Conditional">
+                        <contenttemplate>
+<TABLE><TBODY><TR><TD style="WIDTH: 100px"><asp:RadioButton id="rd_ecode" runat="server" Width="160px" Text="EMPLOYEE CODE" AutoPostBack="True" GroupName="cat"></asp:RadioButton></TD><TD style="WIDTH: 100px"><asp:TextBox id="txt_empcode" runat="server" MaxLength="6"></asp:TextBox></TD></TR></TBODY></TABLE>
+</contenttemplate>
+                        <triggers>
+<asp:AsyncPostBackTrigger ControlID="rd_branch" EventName="CheckedChanged"></asp:AsyncPostBackTrigger>
+</triggers>
+                    </asp:UpdatePanel></td>
+                <td colspan="1" style="text-align: center; height: 99px;">
+                    <asp:UpdatePanel id="UpdatePanel3" runat="server" UpdateMode="Conditional">
+                        <contenttemplate>
+<TABLE><TR><TD style="WIDTH: 100px"><asp:RadioButton id="rd_branch" runat="server" Width="120px" Text="BRANCH" GroupName="cat" AutoPostBack="True" Checked="True"></asp:RadioButton></TD><TD style="WIDTH: 100px"><asp:DropDownList id="cmb_branch" runat="server" Width="270px" AutoPostBack="True"></asp:DropDownList></TD></TR></TABLE>
+</contenttemplate>
+                        <triggers>
+<asp:AsyncPostBackTrigger ControlID="rd_ecode" EventName="CheckedChanged"></asp:AsyncPostBackTrigger>
+</triggers>
+                    </asp:UpdatePanel></td>
+            </tr>
+            <tr id="dept">
+                <td colspan="1" style="height: 29px; text-align: center">
+                    Select Department</td>
+                <td colspan="1" style="height: 29px; text-align: center">
+                    <asp:DropDownList ID="ddl_dept" runat="server" Width="300px" AutoPostBack="True">
+                    </asp:DropDownList></td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height: 79px">
+                    <div style="text-align: center">
+                        <table>
+                            <tr>
+                                <td style="width: 100px">
+                                    FROM DATE</td>
+                                <td style="width: 100px">
+                                    <asp:TextBox ID="Txt_fdate" runat="server" ></asp:TextBox></td>
+                                <td style="width: 100px">
+                                    TO DATE</td>
+                                <td style="width: 100px">
+                                    <asp:TextBox ID="Txt_tdate" runat="server" ></asp:TextBox></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <cc1:calendarextender id="CalendarExtender1" runat="server" format="dd/MMM/yyyy"
+                        targetcontrolid="Txt_fdate"></cc1:calendarextender>
+                    <cc1:calendarextender id="CalendarExtender2" runat="server" format="dd/MMM/yyyy"
+                        targetcontrolid="Txt_tdate"></cc1:calendarextender>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="text-align: center">
+                    <table>
+                        <tr>
+                            <td style="width: 100px; height: 26px;">
+                            </td>
+                            <td style="width: 100px; height: 26px;">
+                                <input id="cmd_confirm" type="button" value="Confirm" onclick="return cmd_confirm_onclick()" /></td>
+                            <td style="width: 100px; height: 26px;">
+                            </td>
+                            <td style="width: 100px; height: 26px;">
+                                <input id="cmd_exit" style="width: 73px" type="button" value="Exit" onclick="return cmd_exit_onclick()" /></td>
+                            <td style="width: 100px; height: 26px;">
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+</asp:Content>
