@@ -470,6 +470,7 @@ Punching Detailed Rpt · CSHTML
             else {
                 // Session branch is 0: Branch + Department
                 $("#divDepartment").show();
+                LoadDepartment();
             }
  
             LoadBranch();
@@ -574,6 +575,56 @@ Punching Detailed Rpt · CSHTML
                         icon: "error",
                         text: "Error checking page access"
                     });
+                }
+            });
+        }
+ 
+        function LoadDepartment() {
+ 
+            $("#loadingOverlay").css("display", "flex");
+ 
+            let _link = GetLink();
+ 
+            let indata = "PUNCHING_DETAILED_RPT^3~" + empCode + "~" + sessionBranchId;
+ 
+            $.ajax({
+                type: "GET",
+                url: _link,
+                data: { datas: indata },
+ 
+                success: function (response) {
+ 
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+ 
+                    $("#ddlDepartment").empty();
+ 
+                    $("#ddlDepartment").append(
+                        '<option value="">Select Department</option>'
+                    );
+ 
+                    $.each(data, function (i, item) {
+ 
+                        $("#ddlDepartment").append(
+                            '<option value="' + item.DEPARTMENT_ID + '">' +
+                            item.DEPARTMENT_LABEL +
+                            '</option>'
+                        );
+                    });
+                },
+ 
+                error: function () {
+ 
+                    Swal.fire({
+                        icon: "error",
+                        text: "Unable to load department details"
+                    });
+                },
+ 
+                complete: function () {
+ 
+                    $("#loadingOverlay").hide();
                 }
             });
         }
