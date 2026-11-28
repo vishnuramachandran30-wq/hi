@@ -248,15 +248,15 @@ Punching Detailed Rpt · CSHTML
                                 <input type="radio"
                                        id="rdEmployee"
                                        name="searchtype"
-                                       class="custom-control-input"
-                                       checked>
+                                       autocomplete="off"
+                                       class="custom-control-input">
                                 <label class="custom-control-label" for="rdEmployee">
                                     Employee Code
                                 </label>
                             </div>
                         </div>
  
-                        <div class="col-md-5" id="divEmpInput">
+                        <div class="col-md-5" id="divEmpInput" style="display:none">
                             <input type="text"
                                    class="form-control"
                                    id="txtEmpCode"
@@ -274,6 +274,7 @@ Punching Detailed Rpt · CSHTML
                                 <input type="radio"
                                        id="rdBranch"
                                        name="searchtype"
+                                       autocomplete="off"
                                        class="custom-control-input">
                                 <label class="custom-control-label" for="rdBranch">
                                     Branch
@@ -412,9 +413,9 @@ Punching Detailed Rpt · CSHTML
  
             Check();
  
-            // Default: Employee Code mode
-            $("#rdEmployee").prop("checked", true);
-            showEmployeeMode();
+            // Default: nothing selected, all inputs hidden until a radio is clicked
+            $("#rdEmployee, #rdBranch").prop("checked", false);
+            $("#divEmpInput, #divBranchInput, #divDepartment").hide();
  
             // Calendar Load
             flatpickr(".datepicker", {
