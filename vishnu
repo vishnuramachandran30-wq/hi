@@ -1,838 +1,414 @@
+<%@ Page Language="VB" AutoEventWireup="false" CodeFile="ReportE.aspx.vb" Inherits="Attendence_Report_PresentReportE" %>
 
-Punching Detailed Rpt · CSHTML
-@{
-    ViewData["Title"] = "Punching_Detailed_Rpt";
-    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
- 
-    var root = ViewData["root"];
-    var baseurl = ViewData["baseurl"];
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" >
+<head runat="server">
+    <title>Untitled Page</title>
+<script type="text/javascript">
+function Button1_onclick() 
+{
+  window.open("../../home.aspx",'_self');
 }
- 
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Punching Detailed Report</title>
- 
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
- 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
- 
-    <link rel="stylesheet" href="~/css/index.css">
-    <script src="~/js/site.js"></script>
- 
-    <style>
-        body {
-            background: #f4f6f9;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            font-size: 12px;
-            margin: 0;
-            padding: 0;
-        }
- 
-        .pagecontiner {
-            display: flex;
-            justify-content: center;
-            padding: 15px;
-        }
- 
-        .card {
-            width: 100%;
-            max-width: 900px;
-            border: 0;
-            border-radius: 10px;
-            background: #fff;
-            box-shadow: 0 3px 15px rgba(0,0,0,.15);
-            overflow: hidden;
-        }
- 
-        .card-header {
-            background: #1b7571;
-            color: #fff;
-            padding: 14px;
-            border-bottom: none;
-            text-align: center;
-        }
- 
-            .card-header h5 {
-                margin: 0;
-                font-size: 16px;
-                font-weight: 600;
-                letter-spacing: .5px;
-            }
- 
-            .card-header i {
-                margin-right: 6px;
-            }
- 
-        .employee-box {
-            background: #e5e8ea;
-            border: 1px solid #d9e3ea;
-            border-radius: 8px;
-            padding: 12px;
-            margin: 0 15px 15px;
-        }
- 
-        .field-label {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            color: #000000a8;
-            margin-bottom: 3px;
-        }
- 
-        .form-control {
-            height: 30px;
-            font-size: 11px;
-            border-radius: 4px;
-            border: 1px solid #ced4da;
-            padding: 4px 8px;
-            background: #ffffff !important;
-            color: #000;
-        }
- 
-            .form-control:focus {
-                border-color: #1b7571;
-                box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
-            }
- 
-        select.form-control {
-            cursor: pointer;
-        }
- 
-        input[readonly], .form-control[readonly] {
-            background: #ffffff !important;
-            color: #000 !important;
-            opacity: 1;
-        }
- 
-        .section-title {
-            font-size: 12px;
-            font-weight: 700;
-            color: #1b7571;
-            text-transform: uppercase;
-            letter-spacing: .6px;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #1b7571;
-        }
- 
-            .section-title i {
-                margin-right: 6px;
-            }
- 
-        .option-card {
-            background: #fff;
-            border: 1px solid #d9e3ea;
-            border-radius: 8px;
-            padding: 12px 14px;
-            transition: border-color .2s, box-shadow .2s;
-        }
- 
-            .option-card:has(input[type=radio]:checked) {
-                border-color: #1b7571;
-                box-shadow: 0 0 0 2px rgba(27,117,113,.12);
-            }
- 
-        .criteria-row {
-            align-items: flex-start;
-        }
- 
-        .option-field {
-            margin-top: 10px;
-        }
- 
-        .section-divider {
-            border: 0;
-            border-top: 1px solid #cfd8dc;
-            margin: 6px 0 14px;
-        }
- 
-        .custom-control-label {
-            font-size: 12px;
-            font-weight: 600;
-            color: #263238;
-            cursor: pointer;
-        }
- 
-            .custom-control-label::before {
-                background: #fff;
-                border: 1px solid #1b7571;
-            }
- 
-        .custom-control-input:checked ~ .custom-control-label::before {
-            background-color: #1b7571;
-            border-color: #1b7571;
-        }
- 
-        .custom-control-input:focus ~ .custom-control-label::before {
-            box-shadow: 0 0 0 0.15rem rgba(27,117,113,.2);
-        }
- 
-        .custom-btn {
-            min-width: 100px;
-            height: 32px;
-            border-radius: 4px;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 4px 15px;
-            transition: .3s;
-        }
- 
-        .btn-exit {
-            background: #dc3545;
-            border-color: #dc3545;
-            color: #fff;
-        }
- 
-            .btn-exit:hover {
-                background: #c82333;
-                color: #fff;
-            }
- 
-        .btn-submit {
-            background: #198754;
-            border-color: #198754;
-            color: #fff;
-        }
- 
-            .btn-submit:hover {
-                background: #157347;
-                color: #fff;
-            }
- 
-        #loadingOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 100%;
-            background: rgba(255,255,255,.85);
-            z-index: 9999;
-            display: none;
-            justify-content: center;
-            align-items: center;
-        }
- 
-        .loader-content {
-            background: #fff;
-            border-radius: 8px;
-            padding: 25px 35px;
-            text-align: center;
-            box-shadow: 0 3px 12px rgba(0,0,0,.15);
-        }
- 
-            .loader-content h5 {
-                color: #1b7571;
-                font-size: 14px;
-                font-weight: 600;
-                margin-top: 10px;
-            }
- 
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #e5e5e5;
-            border-top: 5px solid #1b7571;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
- 
-        @@keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
- 
-            100% {
-                transform: rotate(360deg);
-            }
-        }
- 
-        @@media(max-width:768px) {
-            .card {
-                margin-top: 15px;
-            }
- 
-            .employee-box {
-                margin: 10px;
-                padding: 10px;
-            }
- 
-            .custom-btn {
-                width: 100%;
-                margin-bottom: 8px;
-            }
-        }
-    </style>
+function demo()
+{
+ document.getElementById('Button1').style.display='none'
+ document.getElementById('submit').style.display='none'
+ window.print();
+ document.getElementById('Button1').style.display='inline'
+ document.getElementById('submit').style.display='inline'
+}
+</script>
 </head>
- 
 <body>
- 
-    <div class="pagecontiner">
-        <div class="card p-3">
- 
-            <div class="card-header">
-                <h5><i class="fas fa-file-alt"></i> Punching Detailed Report</h5>
-            </div>
- 
-            <div class="card-body">
- 
-                <!-- REPORT TYPE -->
-                <div class="employee-box mb-3">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="field-label">REPORT TYPE</label>
-                            <select id="ddlCategory" class="form-control">
-                                <option value="0">----select Type----</option>
-                                <option value="1">PRESENT</option>
-                                <option value="2">ABSENT</option>
-                                <option value="3">LATE</option>
-                                <option value="4">EARLY GOING</option>
-                                <option value="5">NON MARKING</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
- 
-                <!-- SEARCH CRITERIA -->
-                <div class="employee-box">
- 
-                    <div class="section-title">
-                        <i class="fas fa-filter"></i> Search Criteria
-                    </div>
- 
-                    <div class="row criteria-row">
- 
-                        <!-- EMPLOYEE -->
-                        <div class="col-md-6 mb-3" id="divEmployee">
-                            <div class="option-card">
- 
-                                <div class="custom-control custom-radio">
-                                    <input type="radio"
-                                           id="rdEmployee"
-                                           name="searchtype"
-                                           autocomplete="off"
-                                           class="custom-control-input">
-                                    <label class="custom-control-label" for="rdEmployee">
-                                        Employee Code
-                                    </label>
-                                </div>
- 
-                                <div class="option-field" id="divEmpInput" style="display:none">
-                                    <input type="text"
-                                           class="form-control"
-                                           id="txtEmpCode"
-                                           maxlength="6"
-                                           placeholder="Enter Employee Code">
-                                </div>
- 
-                            </div>
-                        </div>
- 
-                        <!-- BRANCH -->
-                        <div class="col-md-6 mb-3" id="divBranchRow">
-                            <div class="option-card">
- 
-                                <div class="custom-control custom-radio">
-                                    <input type="radio"
-                                           id="rdBranch"
-                                           name="searchtype"
-                                           autocomplete="off"
-                                           class="custom-control-input">
-                                    <label class="custom-control-label" for="rdBranch">
-                                        Branch
-                                    </label>
-                                </div>
- 
-                                <div class="option-field" id="divBranchInput" style="display:none">
-                                    <select id="ddlBranch" class="form-control">
-                                        <option value="-1">------ Select ------</option>
-                                    </select>
-                                </div>
- 
-                                <!-- DEPARTMENT (only when session branch = 0) -->
-                                <div class="option-field" id="divDepartment" style="display:none">
-                                    <label class="field-label">Department</label>
-                                    <select id="ddlDepartment" class="form-control">
-                                        <option value="">Select Department</option>
-                                    </select>
-                                </div>
- 
-                            </div>
-                        </div>
- 
-                    </div>
- 
-                    <hr class="section-divider">
- 
-                    <!-- DATE -->
-                    <div class="row">
- 
-                        <div class="col-md-6 mb-2">
-                            <label class="field-label">FROM DATE</label>
-                            <input type="text"
-                                   id="txtFromDate"
-                                   class="form-control datepicker"
-                                   placeholder="Select From Date">
-                        </div>
- 
-                        <div class="col-md-6 mb-2">
-                            <label class="field-label">TO DATE</label>
-                            <input type="text"
-                                   id="txtToDate"
-                                   class="form-control datepicker"
-                                   placeholder="Select To Date">
-                        </div>
- 
-                    </div>
- 
-                </div>
- 
-                <!-- BUTTONS -->
-                <div class="text-center mt-4">
- 
-                    <button type="button"
-                            class="btn btn-submit custom-btn"
-                            id="btnConfirm">
-                        <i class="fa fa-search"></i>
-                        Confirm
-                    </button>
- 
-                    <button type="button"
-                            class="btn btn-exit custom-btn"
-                            id="btnExit">
-                        <i class="fa fa-times"></i>
-                        Exit
-                    </button>
- 
-                </div>
- 
-            </div>
-        </div>
+    <form id="form1" runat="server">
+    <div style="text-align: center">
+     <input type="button"  style="width: 113px" value="Print" id="submit"  onclick="return demo()"/>
+            <input id="Button1" style="width: 105px" type="button" value="Exit" onclick="return Button1_onclick()" />
+        <asp:Panel ID="Panel_report" runat="server" Height="50px" Width="80%">
+        </asp:Panel>
+    
     </div>
- 
-    <!-- LOADER -->
-    <div id="loadingOverlay">
-        <div class="loader-content">
-            <div class="spinner mx-auto"></div>
-            <h5>Loading...</h5>
-            <p>Please wait</p>
-        </div>
-    </div>
- 
-    <script>
-        var docViewed = {};
-        var suspiciousSubmitted = false;
- 
-        var root = '@ViewData["root"]';
-        var empCode = '@ViewData["EmpCode"]';
-        var baselink = '@ViewData["baseurl"]';
-        var sessionBranchId = '@ViewData["BrID"]';
- 
-        // true  -> user has a fixed branch in session (e.g. 3)
-        // false -> session branch is 0 / empty (can choose branch + department)
-        function hasSessionBranch() {
-            return sessionBranchId !== "0" && sessionBranchId !== "" && sessionBranchId !== null;
-        }
- 
-        // ---------- EMPLOYEE CODE MODE ----------
-        function showEmployeeMode() {
- 
-            $("#divEmpInput").show();
-            $("#txtEmpCode").prop("disabled", false).focus();
- 
-            $("#divBranchInput").hide();
-            $("#divDepartment").hide();
- 
-            $("#ddlBranch").val("-1");
-            $("#ddlDepartment").val("");
-        }
- 
-        // ---------- BRANCH MODE ----------
-        function showBranchMode() {
- 
-            $("#divEmpInput").hide();
-            $("#txtEmpCode").val("").prop("disabled", true);
- 
-            $("#divBranchInput").show();
- 
-            if (hasSessionBranch()) {
-                // Session branch exists (not 0): only Branch select (auto selected & disabled)
-                $("#divDepartment").hide();
-                $("#ddlDepartment").val("");
-            }
-            else {
-                // Session branch is 0: Branch + Department
-                $("#divDepartment").show();
-                LoadDepartment();
-            }
- 
-            LoadBranch();
-        }
- 
-        window.onload = function () {
- 
-            Check();
- 
-            // Default: nothing selected, all inputs hidden until a radio is clicked
-            $("#rdEmployee, #rdBranch").prop("checked", false);
-            $("#divEmpInput, #divBranchInput, #divDepartment").hide();
- 
-            // Calendar Load
-            flatpickr(".datepicker", {
-                dateFormat: "d/M/Y",
-                maxDate: "today"
-            });
- 
-            // Employee Code Validation (numbers only, max 6)
-            $("#txtEmpCode").on("input", function () {
- 
-                this.value = this.value.replace(/[^0-9]/g, '');
- 
-                if (this.value.length > 6) {
-                    this.value = this.value.substring(0, 6);
-                }
-            });
- 
-            // Employee Radio Click
-            $("#rdEmployee").on("change", function () {
-                if (this.checked) {
-                    showEmployeeMode();
-                }
-            });
- 
-            // Branch Radio Click
-            $("#rdBranch").on("change", function () {
-                if (this.checked) {
-                    showBranchMode();
-                }
-            });
- 
-            // Exit button
-            $("#btnExit").on("click", function () {
-                goToDashboard();
-            });
- 
-            // Confirm button
-            $("#btnConfirm").on("click", function () {
-                ConfirmClick();
-            });
-        };
- 
-        function showWarn(msg) {
-            Swal.fire({
-                icon: "warning",
-                text: msg,
-                confirmButtonText: "OK"
-            });
-            return false;
-        }
- 
-        function getPickedDate(selector) {
-            var fp = document.querySelector(selector)._flatpickr;
-            return (fp && fp.selectedDates.length > 0) ? fp.selectedDates[0] : null;
-        }
- 
-        function ConfirmClick() {
- 
-            var category = $("#ddlCategory").val();
-            var fromDate = $("#txtFromDate").val();
-            var toDate = $("#txtToDate").val();
-            var isEmp = $("#rdEmployee").is(":checked");
-            var isBranch = $("#rdBranch").is(":checked");
- 
-            // 1. Report type
-            if (category === "0" || category === "" || category === null) {
-                return showWarn("Please select Report Type");
-            }
- 
-            // 2. Search type (Employee Code / Branch)
-            if (!isEmp && !isBranch) {
-                return showWarn("Please select Employee Code or Branch");
-            }
- 
-            var indata = "";
- 
-            if (isEmp) {
- 
-                // 3a. Employee code
-                var code = $("#txtEmpCode").val().trim();
- 
-                if (code === "") {
-                    return showWarn("Please enter Employee Code");
-                }
-                if (code.length < 5) {
-                    return showWarn("Please enter a valid Employee Code");
-                }
- 
-                // 4. Dates
-                if (fromDate === "") { return showWarn("Please select From Date"); }
-                if (toDate === "") { return showWarn("Please select To Date"); }
- 
-                var f1 = getPickedDate("#txtFromDate");
-                var t1 = getPickedDate("#txtToDate");
-                if (f1 && t1 && f1 > t1) {
-                    return showWarn("From Date cannot be greater than To Date");
-                }
- 
-                // empcode ~ from ~ to ~ category
-                indata = "PUNCHING_DETAILED_RPT^4~" + code + "~" + fromDate + "~" + toDate + "~" + category;
-            }
-            else {
- 
-                // 3b. Branch
-                var branchId = $("#ddlBranch").val();
- 
-                if (branchId === "-1" || branchId === "" || branchId === null) {
-                    return showWarn("Please select Branch");
-                }
- 
-                var deptId = "";
- 
-                if (!hasSessionBranch()) {
-                    deptId = $("#ddlDepartment").val();
- 
-                    if (deptId === "" || deptId === null) {
-                        return showWarn("Please select Department");
-                    }
-                }
- 
-                // 4. Dates
-                if (fromDate === "") { return showWarn("Please select From Date"); }
-                if (toDate === "") { return showWarn("Please select To Date"); }
- 
-                var f2 = getPickedDate("#txtFromDate");
-                var t2 = getPickedDate("#txtToDate");
-                if (f2 && t2 && f2 > t2) {
-                    return showWarn("From Date cannot be greater than To Date");
-                }
- 
-                if (hasSessionBranch()) {
-                    // session branch exists: branchid ~ from ~ to ~ category
-                    indata = "PUNCHING_DETAILED_RPT^4~" + branchId + "~" + fromDate + "~" + toDate + "~" + category;
-                }
-                else {
-                    // session branch 0: branchid ~ deptid ~ from ~ to ~ category
-                    indata = "PUNCHING_DETAILED_RPT^4~" + branchId + "~" + deptId + "~" + fromDate + "~" + toDate + "~" + category;
-                }
-            }
- 
-            GetReport(indata);
-        }
- 
-        function GetReport(indata) {
- 
-            $("#loadingOverlay").css("display", "flex");
- 
-            $.ajax({
-                type: "GET",
-                url: GetLink(),
-                data: { datas: indata },
- 
-                success: function (response) {
- 
-                    var data = typeof response === "string"
-                        ? JSON.parse(response)
-                        : response;
- 
-                    console.log(indata);
-                    console.log(data);
- 
-                    // TODO: show report / export using "data"
-                },
- 
-                error: function () {
-                    Swal.fire({
-                        icon: "error",
-                        text: "Unable to load report"
-                    });
-                },
- 
-                complete: function () {
-                    $("#loadingOverlay").hide();
-                }
-            });
-        }
- 
-        function goToDashboard() {
- 
-            let url = "";
- 
-            if (document.location.hostname === 'localhost') {
-                url = "/Home/Dashboard";
-            }
-            else {
-                url = baselink + root + "/Home/Dashboard";
-            }
- 
-            window.location.href = url;
-        }
- 
-        function GetLink() {
-            return document.location.hostname === 'localhost'
-                ? "/HRM/getAPIData"
-                : `/${root}/HRM/getAPIData`;
-        }
- 
-        function Check() {
- 
-            let _link = GetLink();
-            let indata = "PUNCHING_DETAILED_RPT^1~" + empCode + "~1";
- 
-            $.ajax({
-                type: "GET",
-                url: _link,
-                data: { datas: indata },
- 
-                success: function (response) {
- 
-                    let data = typeof response === "string"
-                        ? JSON.parse(response)
-                        : response;
- 
-                    if (data && data.length > 0 && String(data[0].RESULT) === "111") {
- 
-                        Swal.fire({
-                            text: "You are not authorized to access this page",
-                            icon: "error",
-                            confirmButtonText: "OK"
-                        }).then(() => {
-                            goToDashboard();
-                        });
- 
-                        return;
-                    }
-                },
- 
-                error: function () {
-                    Swal.fire({
-                        icon: "error",
-                        text: "Error checking page access"
-                    });
-                }
-            });
-        }
- 
-        function LoadDepartment() {
- 
-            $("#loadingOverlay").css("display", "flex");
- 
-            let _link = GetLink();
- 
-            let indata = "PUNCHING_DETAILED_RPT^3~" + empCode + "~" + sessionBranchId;
- 
-            $.ajax({
-                type: "GET",
-                url: _link,
-                data: { datas: indata },
- 
-                success: function (response) {
- 
-                    var data = typeof response === "string"
-                        ? JSON.parse(response)
-                        : response;
- 
-                    $("#ddlDepartment").empty();
- 
-                    $("#ddlDepartment").append(
-                        '<option value="">Select Department</option>'
-                    );
- 
-                    $.each(data, function (i, item) {
- 
-                        $("#ddlDepartment").append(
-                            '<option value="' + item.DEPARTMENT_ID + '">' +
-                            item.DEPARTMENT_LABEL +
-                            '</option>'
-                        );
-                    });
-                },
- 
-                error: function () {
- 
-                    Swal.fire({
-                        icon: "error",
-                        text: "Unable to load department details"
-                    });
-                },
- 
-                complete: function () {
- 
-                    $("#loadingOverlay").hide();
-                }
-            });
-        }
- 
-        function LoadBranch() {
- 
-            $("#loadingOverlay").css("display", "flex");
- 
-            let _link = GetLink();
- 
-            let indata = "PUNCHING_DETAILED_RPT^2~" + empCode + "~" + sessionBranchId;
- 
-            $.ajax({
-                type: "GET",
-                url: _link,
-                data: { datas: indata },
- 
-                success: function (response) {
- 
-                    var data = typeof response === "string"
-                        ? JSON.parse(response)
-                        : response;
- 
-                    $("#ddlBranch").empty();
- 
-                    $("#ddlBranch").append(
-                        '<option value="-1">------ Select ------</option>'
-                    );
- 
-                    $.each(data, function (i, item) {
- 
-                        $("#ddlBranch").append(
-                            '<option value="' + item.BRANCH_ID + '">' +
-                            item.BRANCH_LABEL +
-                            '</option>'
-                        );
-                    });
- 
-                    if (hasSessionBranch()) {
- 
-                        // Session branch: auto select and lock
-                        $("#ddlBranch").val(sessionBranchId);
-                        $("#ddlBranch").prop("disabled", true);
-                    }
-                    else {
- 
-                        // Session branch 0: user can choose
-                        $("#ddlBranch").prop("disabled", false);
-                    }
-                },
- 
-                error: function () {
- 
-                    Swal.fire({
-                        icon: "error",
-                        text: "Unable to load branch details"
-                    });
-                },
- 
-                complete: function () {
- 
-                    $("#loadingOverlay").hide();
-                }
-            });
-        }
-    </script>
- 
+    </form>
 </body>
 </html>
- 
-Claude finished the response
+Imports system.data
+Imports system.data.oracleclient
+Partial Class Attendence_Report_PresentReportE
+    Inherits System.Web.UI.Page
+
+    Dim dt, dt1 As New DataTable
+    Dim oh As New Helper.Oracle.OracleHelper
+    Dim sql, sql1 As String
+    Dim dr As DataRow
+    Dim per, totalper As Double
+    Dim totalp = 0, totals = 0
+    Dim category, type, id, depid As Integer
+    Dim cat As String
+    Dim color As Integer = 0
+
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+
+        Dim fdate, tdate As String
+        Dim brid As Integer
+
+        fdate = Request.QueryString.Get("fdate")
+        tdate = Request.QueryString.Get("tdate")
+        brid = Request.QueryString.Get("brid")
+        category = Request.QueryString.Get("category")
+        type = Request.QueryString.Get("type")
+        id = Request.QueryString.Get("id")
+        If brid = 0 Then
+            depid = Request.QueryString.Get("dp")
+        End If
+
+
+
+
+
+        Select Case type
+            Case 1
+
+                Select Case category
+
+                    Case 1
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'  else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " and (da.m_time is not null or da.e_time is not null or pay_id in (50,51,52,7)) order by day"
+                        cat = "PRESENT"
+                    Case 2
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " and da.m_time is  null and da.e_time is  null and da.pay_id not in (50,51,52,7) order by day"
+                        cat = "ABSENT"
+                    Case 3
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " And da.m_time > tt.in_time and da.e_time is not null and da.pay_id not in (50,52,7) order by day"
+                        cat = "LATE"
+                    Case 4
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " And da.e_time < tt1.out_time and da.pay_id not in (51,52,7) order by day"
+                        cat = "EARLY GOING"
+                    Case 5
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " and (((da.m_time is  null and da.pay_id<>50 ) or (da.e_time is  null and da.pay_id<>51)) AND NOT(DA.M_TIME IS NULL AND DA.E_TIME IS NULL) and da.pay_id not in (52)) order by day"
+                        cat = "NON MARKING"
+                End Select
+
+            Case 2
+
+                If id = 0 Then
+
+                    Select Case category
+
+
+                        Case 1
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch  and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " and (da.m_time is not null or da.e_time is not null or pay_id in (50,51,52,7)) order by emp_code,day"
+                            cat = "PRESENT"
+                        Case 2
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch  and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " and da.m_time is  null and da.e_time is  null and da.pay_id not in (50,51,52,7) order by emp_code,day"
+                            cat = "ABSENT"
+                        Case 3
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch    and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " And da.m_time > tt.in_time and da.e_time is not null and da.pay_id not in (50,52,7) order by emp_code,day"
+                            cat = "LATE"
+                        Case 4
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch    and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " And da.e_time < tt1.out_time and da.pay_id not in (51,52,7) order by emp_code,day"
+                            cat = "EARLY GOING"
+                        Case 5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch      and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " and (((da.m_time is  null and da.pay_id<>50 ) or (da.e_time is  null and da.pay_id<>51)) AND NOT(DA.M_TIME IS NULL AND DA.E_TIME IS NULL) and da.pay_id not in (52)) order by emp_code,day"
+                            cat = "NON MARKING"
+                    End Select
+
+                Else
+
+
+
+
+                    Select Case category
+
+
+                        Case 1
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " and (da.m_time is not null or da.e_time is not null or pay_id in (50,51,52,7)) order by emp_code,day"
+                            cat = "PRESENT"
+                        Case 2
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " and da.m_time is  null and da.e_time is  null and da.pay_id not in (50,51,52,7) order by emp_code,day"
+                            cat = "ABSENT"
+                        Case 3
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " And da.m_time > tt.in_time and da.e_time is not null and da.pay_id not in (50,52,7) order by emp_code,day"
+                            cat = "LATE"
+                        Case 4
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " And da.e_time < tt1.out_time and da.pay_id not in (51,52,7) order by emp_code,day"
+                            cat = "EARLY GOING"
+                        Case 5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " and (((da.m_time is  null and da.pay_id<>50 ) or (da.e_time is  null and da.pay_id<>51)) AND NOT(DA.M_TIME IS NULL AND DA.E_TIME IS NULL) and da.pay_id not in (52)) order by emp_code,day"
+                            cat = "NON MARKING"
+                    End Select
+
+                End If
+
+        End Select
+
+
+        dt = oh.ExecuteDataSet(sql).Tables(0)
+
+        Dim tb As New Table
+        ' tb.Attributes.Add("Border", "1")
+        tb.Attributes.Add("width", "100%")
+
+        Dim tr1 As New TableRow
+        Dim td11 As New TableCell
+        td11.Attributes.Add("width", "100%")
+        td11.ColumnSpan = 80
+        td11.HorizontalAlign = HorizontalAlign.Center
+        td11.Text = "<font size=4><b>" & Me.Session("firm_name") & "</b></font>"
+        tr1.Controls.Add(td11)
+        tb.Controls.Add(tr1)
+
+        Dim tr2 As New TableRow
+        Dim td21 As New TableCell
+        td21.Attributes.Add("width", "50%")
+        td21.ColumnSpan = 40
+        td21.HorizontalAlign = HorizontalAlign.Right
+        td21.Text = "<font size=2><b>Branch-id :" & Me.Session("branch_id") & "</b></font>"
+        tr2.Controls.Add(td21)
+
+        Dim td22 As New TableCell
+        td22.Attributes.Add("width", "50%")
+        td22.ColumnSpan = 40
+        td22.HorizontalAlign = HorizontalAlign.Left
+        td22.Text = "<font size=2><b>Branch :" & Me.Session("branch_name") & "</b></font>"
+        tr2.Controls.Add(td22)
+        tb.Controls.Add(tr2)
+
+
+        Dim tr3 As New TableRow
+
+        Dim td31 As New TableCell
+        td31.Attributes.Add("width", "50%")
+        td31.ColumnSpan = 40
+        td31.HorizontalAlign = HorizontalAlign.Left
+        td31.Text = "<font size=2><b>Date :" & Format(Date.Now, "dd/MMM/yyyy") & "</b></font>"
+        tr3.Controls.Add(td31)
+
+        Dim td32 As New TableCell
+        td32.Attributes.Add("width", "50%")
+        td32.ColumnSpan = 40
+        td32.HorizontalAlign = HorizontalAlign.Right
+        td32.Text = "<font size=2><b>Time :" & Format(Date.Now, "hh:mm:ss") & "</b></font>"
+        tr3.Controls.Add(td32)
+        tb.Controls.Add(tr3)
+
+
+        Dim tr4 As New TableRow
+
+        Dim td41 As New TableCell
+        td41.Attributes.Add("width", "100%")
+        td41.ColumnSpan = 80
+        td41.HorizontalAlign = HorizontalAlign.Center
+        td41.BackColor = Drawing.Color.Bisque
+        td41.Text = "<font size=3><b>" & cat & " &nbspReport From :&nbsp" & fdate & " &nbsp To :" & tdate & " </b></font>"
+        tr4.Controls.Add(td41)
+        tb.Controls.Add(tr4)
+
+        Dim l1 As New TableRow
+
+        Dim ld1 As New TableCell
+        ld1.Attributes.Add("width", "100%")
+        ld1.ColumnSpan = 80
+        ld1.HorizontalAlign = HorizontalAlign.Center
+        ld1.Text = "<font size=3><hr size='2' NOSHADE></font>"
+        l1.Controls.Add(ld1)
+        tb.Controls.Add(l1)
+
+        Dim tr5 As New TableRow
+
+        Dim td51 As New TableCell
+        td51.Attributes.Add("width", "8%")
+        td51.ColumnSpan = 8
+        td51.HorizontalAlign = HorizontalAlign.Left
+        td51.Text = "<font size=2.5><b>DATE</b></font>"
+        tr5.Controls.Add(td51)
+
+        Dim td52 As New TableCell
+        td52.Attributes.Add("width", "7%")
+        td52.ColumnSpan = 7
+        td52.HorizontalAlign = HorizontalAlign.Left
+        td52.Text = "<font size=2.5><b>EMPLOYEE CODE</b></font>"
+        tr5.Controls.Add(td52)
+
+        Dim td53 As New TableCell
+        td53.Attributes.Add("width", "15%")
+        td53.ColumnSpan = 17
+        td53.HorizontalAlign = HorizontalAlign.Left
+        td53.Text = "<font size=2.5><b>EMPLOYEE NAME</b></font>"
+        tr5.Controls.Add(td53)
+
+
+        Dim td54 As New TableCell
+        td54.Attributes.Add("width", "10%")
+        td54.ColumnSpan = 5
+        td54.HorizontalAlign = HorizontalAlign.Left
+        td54.Text = "<font size=2.5><b>MORNING TIME</b></font>"
+        tr5.Controls.Add(td54)
+
+        Dim td55 As New TableCell
+        td55.Attributes.Add("width", "15%")
+        td55.ColumnSpan = 15
+        td55.HorizontalAlign = HorizontalAlign.Left
+        td55.Text = "<font size=2.5><b>MORNING BRANCH</b></font>"
+        tr5.Controls.Add(td55)
+
+        Dim td56 As New TableCell
+        td56.Attributes.Add("width", "10%")
+        td56.ColumnSpan = 5
+        td56.HorizontalAlign = HorizontalAlign.Left
+        td56.Text = "<font size=2.5><b>EVENING TIME</b></font>"
+        tr5.Controls.Add(td56)
+
+        Dim td57 As New TableCell
+        td57.Attributes.Add("width", "15%")
+        td57.ColumnSpan = 15
+        td57.HorizontalAlign = HorizontalAlign.Left
+        td57.Text = "<font size=2.5><b>EVENING BRANCH</b></font>"
+        tr5.Controls.Add(td57)
+
+        Dim td58 As New TableCell
+        td58.Attributes.Add("width", "20%")
+        td58.ColumnSpan = 8
+        td58.HorizontalAlign = HorizontalAlign.Center
+        td58.Text = "<font size=2.5><b>REMARKS</b></font>"
+        tr5.Controls.Add(td58)
+        tb.Controls.Add(tr5)
+        tb.Controls.Add(tr5)
+
+
+
+        Dim l2 As New TableRow
+        Dim ld2 As New TableCell
+        ld2.Attributes.Add("width", "100%")
+        ld2.ColumnSpan = 80
+        ld2.HorizontalAlign = HorizontalAlign.Center
+        ld2.Text = "<font size=3><hr size='2' NOSHADE></font>"
+        l2.Controls.Add(ld2)
+        tb.Controls.Add(l2)
+
+        For Each dr In dt.Rows
+            Dim tr6 As New TableRow
+            If (color = 0) Then
+                tr6.BackColor = Drawing.Color.Snow
+                color = 1
+            Else
+                tr6.BackColor = Drawing.Color.WhiteSmoke
+                color = 0
+            End If
+            Dim td61 As New TableCell
+            td61.Attributes.Add("width", "8%")
+            td61.ColumnSpan = 8
+            td61.HorizontalAlign = HorizontalAlign.Left
+            td61.Text = "<font size=2>" & Format(dr(0), "dd/MMM/yyyy") & "</font>"
+            tr6.Controls.Add(td61)
+
+            Dim td62 As New TableCell
+            td62.Attributes.Add("width", "7%")
+            td62.ColumnSpan = 7
+            td62.HorizontalAlign = HorizontalAlign.Center
+            td62.Text = "<font size=2>" & dr(1) & "</font>"
+            tr6.Controls.Add(td62)
+
+            Dim td63 As New TableCell
+            td63.Attributes.Add("width", "15%")
+            td63.ColumnSpan = 17
+            td63.HorizontalAlign = HorizontalAlign.Left
+            td63.Text = "<font size=2>" & dr(2) & "</font>"
+            tr6.Controls.Add(td63)
+
+
+            Dim td64 As New TableCell
+            td64.Attributes.Add("width", "10%")
+            td64.ColumnSpan = 5
+            td64.HorizontalAlign = HorizontalAlign.Left
+            td64.Text = "<font size=2>" & dr(3) & "</font>"
+            tr6.Controls.Add(td64)
+
+            Dim td65 As New TableCell
+            td65.Attributes.Add("width", "15%")
+            td65.ColumnSpan = 15
+            td65.HorizontalAlign = HorizontalAlign.Left
+            td65.Text = "<font size=2>" & dr(4) & "</font>"
+            tr6.Controls.Add(td65)
+
+            Dim td66 As New TableCell
+            td66.Attributes.Add("width", "10%")
+            td66.ColumnSpan = 5
+            td66.HorizontalAlign = HorizontalAlign.Left
+            td66.Text = "<font size=2>" & dr(5) & "</font>"
+            tr6.Controls.Add(td66)
+
+            Dim td67 As New TableCell
+            td67.Attributes.Add("width", "15%")
+            td67.ColumnSpan = 15
+            td67.HorizontalAlign = HorizontalAlign.Left
+            td67.Text = "<font size=2>" & dr(6) & "</font>"
+            tr6.Controls.Add(td67)
+
+            Dim td68 As New TableCell
+            td68.Attributes.Add("width", "20%")
+            td68.ColumnSpan = 8
+            td68.HorizontalAlign = HorizontalAlign.Center
+            td68.Text = "<font size=2>" & dr(7) & "</font>"
+            tr6.Controls.Add(td68)
+            tb.Controls.Add(tr6)
+
+        Next
+
+        Dim l3 As New TableRow
+        Dim ld3 As New TableCell
+        ld3.Attributes.Add("width", "100%")
+        ld3.ColumnSpan = 80
+        ld3.HorizontalAlign = HorizontalAlign.Center
+        ld3.Text = "<font size=3><b><hr size='2' NOSHADE></b></font>"
+        l3.Controls.Add(ld3)
+        tb.Controls.Add(l3)
+
+        'Dim tr7 As New TableRow
+
+        'Dim td71 As New TableCell
+        'td71.Attributes.Add("width", "30%")
+        'td71.ColumnSpan = 20
+        'td71.HorizontalAlign = HorizontalAlign.Center
+        'td71.Text = "<font size=2.5>TOTAL</font>"
+        'tr7.Controls.Add(td71)
+        'tb.Controls.Add(tr7)
+        'Me.Panel_report.Controls.Add(tb)
+
+        'Dim td72 As New TableCell
+        'td72.Attributes.Add("width", "25%")
+        'td72.ColumnSpan = 20
+        'td72.HorizontalAlign = HorizontalAlign.Center
+        'td72.Text = "<font size=2.5>" & totalp & "</font>"
+        'tr7.Controls.Add(td72)
+        'tb.Controls.Add(tr7)
+
+        'Dim td73 As New TableCell
+        'td73.Attributes.Add("width", "25%")
+        'td73.ColumnSpan = 20
+        'td73.HorizontalAlign = HorizontalAlign.Center
+        'td73.Text = "<font size=2.5>" & totals & "</font>"
+        'tr7.Controls.Add(td73)
+        'tb.Controls.Add(tr7)
+
+        'totalper = (totalp / totals) * 100
+
+        'Dim td74 As New TableCell
+        'td74.Attributes.Add("width", "25%")
+        'td74.ColumnSpan = 20
+        'td74.HorizontalAlign = HorizontalAlign.Center
+        'td74.Text = "<font size=2.5>" & FormatNumber(totalper, 2) & "</font>"
+        'tr7.Controls.Add(td74)
+        'tb.Controls.Add(tr7)
+
+        'Dim l4 As New TableRow
+        'Dim ld4 As New TableCell
+        'ld4.Attributes.Add("width", "100%")
+        'ld4.ColumnSpan = 90
+        'ld4.HorizontalAlign = HorizontalAlign.Center
+        'ld4.Text = "<font size=3><b><hr size='2' NOSHADE></b></font>"
+        'l4.Controls.Add(ld4)
+        'tb.Controls.Add(l4)
+
+        Me.Panel_report.Controls.Add(tb)
+    End Sub
+End Class
