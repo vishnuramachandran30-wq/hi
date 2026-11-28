@@ -132,7 +132,6 @@ Punching Detailed Rpt · CSHTML
             border: 1px solid #d9e3ea;
             border-radius: 8px;
             padding: 12px 14px;
-            height: 100%;
             transition: border-color .2s, box-shadow .2s;
         }
  
@@ -140,6 +139,10 @@ Punching Detailed Rpt · CSHTML
                 border-color: #1b7571;
                 box-shadow: 0 0 0 2px rgba(27,117,113,.12);
             }
+ 
+        .criteria-row {
+            align-items: flex-start;
+        }
  
         .option-field {
             margin-top: 10px;
@@ -304,7 +307,7 @@ Punching Detailed Rpt · CSHTML
                         <i class="fas fa-filter"></i> Search Criteria
                     </div>
  
-                    <div class="row">
+                    <div class="row criteria-row">
  
                         <!-- EMPLOYEE -->
                         <div class="col-md-6 mb-3" id="divEmployee">
@@ -641,4 +644,4 @@ Punching Detailed Rpt · CSHTML
 </body>
 </html>
  
-Claude finished the 
+Claude finished the response
