@@ -1,6 +1,10 @@
+
 @{
     ViewData["Title"] = "Punching_Detailed_Rpt";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+
+    var root = ViewData["root"];
+    var baseurl = ViewData["baseurl"];
 }
 
 <!DOCTYPE html>
@@ -11,23 +15,18 @@
     <title>Punching Detailed Report</title>
 
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-
-    <!-- ✅ ADD JQUERY (REQUIRED) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-
     <style>
-
         body {
             background: #f4f6f9;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -42,65 +41,34 @@
             padding: 15px;
         }
 
-        /* Main Card */
-
         .card {
             width: 100%;
             max-width: 900px;
             border: 0;
             border-radius: 10px;
             background: #fff;
-            box-shadow: 0 3px 15px rgba(0,0,0);
+            box-shadow: 0 3px 15px rgba(0,0,0,.15);
             overflow: hidden;
         }
 
         .card-header {
-            background: linear-gradient(135deg,#1b7571,#1b7571);
+            background: #1b7571;
             color: #fff;
             padding: 14px;
             border-bottom: none;
             text-align: center;
         }
 
-            .card-header h5 {
-                margin: 0;
-                font-size: 16px;
-                font-weight: 600;
-                letter-spacing: .5px;
-            }
-
-            .card-header i {
-                margin-right: 6px;
-            }
-
-        /* Top Section */
-
-        .emp-container {
-            background: #e5e8ea;
-            border: 1px solid #dfe6ed;
-            border-radius: 8px;
-            margin: 15px;
-            padding: 12px 15px;
-        }
-
-        /* Separate Heading */
-
-        .section-title {
-            margin: 10px 10px 10px; /* increased bottom gap */
-            font-size: 13px;
+        .card-header h5 {
+            margin: 0;
+            font-size: 16px;
             font-weight: 600;
-            color: black;
-            text-transform: uppercase;
             letter-spacing: .5px;
-            padding-left: 10px;
-            margin-top: 10px;
         }
 
-            .section-title i {
-                margin-right: 5px;
-            }
-
-        /* Employee Details Box */
+        .card-header i {
+            margin-right: 6px;
+        }
 
         .employee-box {
             background: #e5e8ea;
@@ -110,8 +78,6 @@
             margin: 0 15px 15px;
         }
 
-        /* Label */
-
         .field-label {
             display: block;
             font-size: 11px;
@@ -119,8 +85,6 @@
             color: #000000a8;
             margin-bottom: 3px;
         }
-
-        /* Controls */
 
         .form-control {
             height: 30px;
@@ -132,25 +96,20 @@
             color: #000;
         }
 
-            .form-control:focus {
-                background: #ffffff !important;
-                border-color: #fff;
-                box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
-            }
+        .form-control:focus {
+            border-color: #1b7571;
+            box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
+        }
 
         select.form-control {
             cursor: pointer;
-            background: #ffffff !important;
         }
 
-        input[readonly],
-        .form-control[readonly] {
+        input[readonly], .form-control[readonly] {
             background: #ffffff !important;
             color: #000 !important;
             opacity: 1;
         }
-
-        /* Buttons */
 
         .custom-btn {
             min-width: 100px;
@@ -168,11 +127,10 @@
             color: #fff;
         }
 
-            .btn-exit:hover {
-                background: #c82333;
-                border-color: #c82333;
-                color: #fff;
-            }
+        .btn-exit:hover {
+            background: #c82333;
+            color: #fff;
+        }
 
         .btn-submit {
             background: #198754;
@@ -180,62 +138,10 @@
             color: #fff;
         }
 
-            .btn-submit:hover {
-                background: #157347;
-                border-color: #157347;
-                color: #fff;
-            }
-
-        .row.mt-5 {
-            margin-top: 10px !important;
-            margin-bottom: 20px;
+        .btn-submit:hover {
+            background: #157347;
+            color: #fff;
         }
-
-        /* Table Styling */
-
-        .report-heading {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1b7571;
-            border-left: 4px solid #1b7571;
-            padding-left: 8px;
-            margin-bottom: 10px;
-        }
-
-        .report-table-wrapper {
-            background: #ffffff;
-            border-radius: 8px;
-            border: 1px solid #e1e8ed;
-            padding: 10px;
-            box-shadow: 0 2px 6px rgba(0,0,0,.04);
-        }
-
-        #tblReport {
-            margin-bottom: 0;
-        }
-
-            #tblReport th {
-                background: #1b7571;
-                color: #fff;
-                text-align: center;
-                font-size: 12px;
-                font-weight: 600;
-                padding: 8px;
-            }
-
-            #tblReport td {
-                font-size: 12px;
-                padding: 6px;
-                vertical-align: middle;
-                background: #ffffff;
-            }
-
-            #tblReport th,
-            #tblReport td {
-                white-space: nowrap;
-            }
-
-        /* Loader */
 
         #loadingOverlay {
             position: fixed;
@@ -245,7 +151,7 @@
             width: 100%;
             background: rgba(255,255,255,.85);
             z-index: 9999;
-            display: flex;
+            display: none;
             justify-content: center;
             align-items: center;
         }
@@ -258,18 +164,12 @@
             box-shadow: 0 3px 12px rgba(0,0,0,.15);
         }
 
-            .loader-content h5 {
-                color: #1b7571;
-                font-size: 14px;
-                font-weight: 600;
-                margin-top: 10px;
-            }
-
-            .loader-content p {
-                font-size: 12px;
-                color: #666;
-                margin-top: 5px;
-            }
+        .loader-content h5 {
+            color: #1b7571;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
 
         .spinner {
             width: 50px;
@@ -281,24 +181,15 @@
         }
 
         @@keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
-        /* Responsive */
-
         @@media(max-width:768px) {
-
             .card {
                 margin-top: 15px;
             }
 
-            .emp-container,
             .employee-box {
                 margin: 10px;
                 padding: 10px;
@@ -308,107 +199,7 @@
                 width: 100%;
                 margin-bottom: 8px;
             }
-
-            .section-title {
-                margin-left: 10px;
-            }
         }
-
-        .pagination-icon-btn {
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border-radius: 50%;
-            border: 1px solid #ced4da;
-        }
-
-            .pagination-icon-btn i {
-                font-size: 11px;
-            }
-
-        .page-btn {
-            min-width: 24px;
-            height: 24px;
-            padding: 0;
-            font-size: 10px;
-            line-height: 22px;
-        }
-
-        .btn-sm {
-            font-size: 10px !important;
-            padding: 2px 6px !important;
-        }
-        /* Remove gap below table */
-        #alertContent .table {
-            margin-bottom: 2px !important;
-        }
-
-        /* Pagination container */
-        #alertContent .d-flex {
-            margin-top: 2px !important;
-        }
-
-        /* Small page buttons */
-        .page-btn,
-        #alertContent .btn-sm {
-            min-width: 18px !important;
-            height: 18px !important;
-            padding: 0 !important;
-            font-size: 9px !important;
-            line-height: 16px !important;
-            margin-right: 2px !important;
-        }
-
-            /* Small arrow icons */
-            .page-btn i,
-            #alertContent .btn-sm i {
-                font-size: 8px !important;
-            }
-
-        #alertContent table {
-            border: 1px solid #000 !important;
-        }
-
-            #alertContent table th,
-            #alertContent table td {
-                border: 1px solid #000 !important;
-            }
-
-            #alertContent table th {
-                background: #676e6e;
-                color: #fff;
-                text-align: center;
-                font-weight: 600;
-            }
-
-        .checklist-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-            .checklist-table th,
-            .checklist-table td {
-                border: 1px solid #000;
-                padding: 6px;
-                font-size: 12px;
-            }
-
-            .checklist-table th {
-                background: #676e6e;
-                color: #fff;
-                text-align: center;
-            }
-
-        .checklist-remark {
-            width: 100%;
-            height: 30px;
-        }
-
-        .table-bordered td, .table-bordered th {
-            border: 1px solid #272b2e;
-        }
-
-    </style>
     </style>
 </head>
 
@@ -418,14 +209,14 @@
         <div class="card p-3">
 
             <div class="card-header">
-                <h5><i class="fas fa-file-alt"></i> Punching Detailed Report  </h5>
+                <h5><i class="fas fa-file-alt"></i> Punching Detailed Report</h5>
             </div>
+
             <div class="card-body">
 
-                <!-- Report Type -->
+                <!-- REPORT TYPE -->
                 <div class="employee-box mb-3">
                     <div class="row">
-
                         <div class="col-md-4">
                             <label class="field-label">REPORT TYPE</label>
                             <select id="ddlCategory" class="form-control">
@@ -436,18 +227,19 @@
                                 <option value="5">NON MARKING</option>
                             </select>
                         </div>
-
                     </div>
                 </div>
 
-                <!-- Search Criteria -->
+                <!-- SEARCH CRITERIA -->
                 <div class="employee-box">
 
+                    <!-- EMPLOYEE -->
                     <div class="row mb-3">
 
                         <div class="col-md-3">
                             <div class="custom-control custom-radio">
-                                <input type="radio" id="rdEmployee"
+                                <input type="radio"
+                                       id="rdEmployee"
                                        name="searchtype"
                                        class="custom-control-input"
                                        checked>
@@ -467,6 +259,7 @@
 
                     </div>
 
+                    <!-- BRANCH -->
                     <div class="row mb-3">
 
                         <div class="col-md-3">
@@ -489,7 +282,7 @@
 
                     </div>
 
-                    <!-- Department -->
+                    <!-- DEPARTMENT -->
                     <div class="row mb-3" id="divDepartment" style="display:none">
 
                         <div class="col-md-3">
@@ -504,28 +297,30 @@
 
                     </div>
 
-                    <!-- Date Section -->
+                    <!-- DATE -->
                     <div class="row">
 
                         <div class="col-md-3">
                             <label class="field-label">FROM DATE</label>
                             <input type="text"
                                    id="txtFromDate"
-                                   class="form-control datepicker">
+                                   class="form-control datepicker"
+                                   placeholder="Select From Date">
                         </div>
 
                         <div class="col-md-3">
                             <label class="field-label">TO DATE</label>
                             <input type="text"
                                    id="txtToDate"
-                                   class="form-control datepicker">
+                                   class="form-control datepicker"
+                                   placeholder="Select To Date">
                         </div>
 
                     </div>
 
                 </div>
 
-                <!-- Buttons -->
+                <!-- BUTTONS -->
                 <div class="text-center mt-4">
 
                     <button type="button"
@@ -537,7 +332,7 @@
 
                     <button type="button"
                             class="btn btn-exit custom-btn"
-                            onclick="window.location.href='/Home/Index'">
+                            id="btnExit">
                         <i class="fa fa-times"></i>
                         Exit
                     </button>
@@ -545,8 +340,315 @@
                 </div>
 
             </div>
-            
         </div>
     </div>
+
+    <!-- LOADER -->
+    <div id="loadingOverlay">
+        <div class="loader-content">
+            <div class="spinner mx-auto"></div>
+            <h5>Loading...</h5>
+            <p>Please wait</p>
+        </div>
+    </div>
+
+    <script>
+        // API URL
+        function GetLink() {
+            return '@root' + '/HrAlertNew/getAPIData';
+        }
+
+        // API CALL
+        function callAPI(datas, callback) {
+
+            $.ajax({
+                url: GetLink(),
+                type: "GET",
+                data: { datas: datas },
+                success: function (response) {
+                    callback(response);
+                },
+                error: function (xhr) {
+                    Swal.fire("Error", "Unable to connect to server.", "error");
+                }
+            });
+        }
+
+        // DATE PICKER
+        flatpickr(".datepicker", {
+            dateFormat: "d/M/Y",
+            maxDate: "today"
+        });
+
+        // DEFAULT DATES
+        var today = new Date();
+
+        flatpickr("#txtFromDate", {
+            dateFormat: "d/M/Y",
+            maxDate: "today",
+            defaultDate: today
+        });
+
+        flatpickr("#txtToDate", {
+            dateFormat: "d/M/Y",
+            maxDate: "today",
+            defaultDate: today
+        });
+
+        // INITIAL LOAD
+        $(document).ready(function () {
+
+            loadBranches();
+
+            $("#rdEmployee").prop("checked", true);
+
+            $("#txtEmpCode").prop("disabled", false);
+            $("#ddlBranch").prop("disabled", true);
+            $("#divDepartment").hide();
+        });
+
+        // BRANCH LOAD FLAG 2
+        function loadBranches() {
+
+            callAPI("PUNCHING_DETAILED_RPT^2", function (response) {
+
+                $("#ddlBranch").empty();
+                $("#ddlBranch").append(
+                    $("<option>").val("-1").text("------ Select ------")
+                );
+
+                var data = response.branches || response;
+
+                if (Array.isArray(data)) {
+
+                    $.each(data, function (i, item) {
+
+                        var id = item.branch_id;
+                        var name = item.branch_name;
+
+                        if (id !== undefined && name !== undefined) {
+                            $("#ddlBranch").append(
+                                $("<option>").val(id).text(name)
+                            );
+                        }
+                    });
+                }
+            });
+        }
+
+        // DEPARTMENT LOAD FLAG 5
+        function loadDepartments() {
+
+            callAPI("PUNCHING_DETAILED_RPT^5", function (response) {
+
+                $("#ddlDepartment").empty();
+                $("#ddlDepartment").append(
+                    $("<option>").val("").text("Select Department")
+                );
+
+                var data = response.departments || response;
+
+                if (Array.isArray(data)) {
+
+                    $.each(data, function (i, item) {
+
+                        $("#ddlDepartment").append(
+                            $("<option>")
+                                .val(item.dep_id)
+                                .text(item.dep_name)
+                        );
+                    });
+                }
+            });
+        }
+
+        // EMPLOYEE MODE
+        $("#rdEmployee").change(function () {
+
+            if ($(this).is(":checked")) {
+
+                $("#txtEmpCode").prop("disabled", false);
+                $("#ddlBranch").prop("disabled", true);
+
+                $("#ddlBranch").val("-1");
+                $("#divDepartment").hide();
+                $("#ddlDepartment").val("");
+            }
+        });
+
+        // BRANCH MODE
+        $("#rdBranch").change(function () {
+
+            if ($(this).is(":checked")) {
+
+                $("#txtEmpCode").prop("disabled", true);
+                $("#txtEmpCode").val("");
+
+                $("#ddlBranch").prop("disabled", false);
+                $("#divDepartment").hide();
+                $("#ddlDepartment").val("");
+            }
+        });
+
+        // BRANCH CHANGE
+        $("#ddlBranch").change(function () {
+
+            var branch = $(this).val();
+
+            $("#divDepartment").hide();
+            $("#ddlDepartment").val("");
+
+            // ALL BRANCH
+            if (branch == "0") {
+                $("#divDepartment").show();
+                loadDepartments();
+            }
+        });
+
+        // EMPLOYEE VALIDATION FLAG 1
+        function validateEmployee(empCode, callback) {
+
+            callAPI("PUNCHING_DETAILED_RPT^1~" + empCode, function (response) {
+
+                var count = response.count;
+
+                if (count === undefined && response.result !== undefined) {
+                    count = response.result;
+                }
+
+                callback(parseInt(count) > 0);
+            });
+        }
+
+        // DATE VALIDATION
+        function validateDates() {
+
+            var fromDate = $("#txtFromDate").val();
+            var toDate = $("#txtToDate").val();
+
+            if (fromDate == "" || toDate == "") {
+                Swal.fire("Warning", "Please select From Date and To Date.", "warning");
+                return false;
+            }
+
+            var fdate = flatpickr.parseDate(fromDate, "d/M/Y");
+            var tdate = flatpickr.parseDate(toDate, "d/M/Y");
+
+            if (!fdate || !tdate) {
+                Swal.fire("Warning", "Invalid date.", "warning");
+                return false;
+            }
+
+            if (fdate > tdate) {
+                Swal.fire("Warning", "From Date should not be greater than To Date.", "warning");
+                return false;
+            }
+
+            var todayDate = new Date();
+            todayDate.setHours(0, 0, 0, 0);
+
+            fdate.setHours(0, 0, 0, 0);
+            tdate.setHours(0, 0, 0, 0);
+
+            if (fdate > todayDate || tdate > todayDate) {
+                Swal.fire("Warning", "Future date is not allowed.", "warning");
+                return false;
+            }
+
+            return true;
+        }
+
+        // CONFIRM
+        $("#btnConfirm").click(function () {
+
+            if (!validateDates()) {
+                return;
+            }
+
+            var fdate = $("#txtFromDate").val();
+            var tdate = $("#txtToDate").val();
+            var category = $("#ddlCategory").val();
+
+            // EMPLOYEE MODE
+            if ($("#rdEmployee").is(":checked")) {
+
+                var empCode = $("#txtEmpCode").val().trim();
+
+                if (empCode == "") {
+                    Swal.fire("Warning", "Please enter Employee Code.", "warning");
+                    return;
+                }
+
+                $("#loadingOverlay").css("display", "flex");
+
+                validateEmployee(empCode, function (valid) {
+
+                    $("#loadingOverlay").hide();
+
+                    if (!valid) {
+                        Swal.fire("Warning", "Invalid Employee Code.", "warning");
+                        return;
+                    }
+
+                    var url = "ReportE.aspx?fdate="
+                        + encodeURIComponent(fdate)
+                        + "&tdate=" + encodeURIComponent(tdate)
+                        + "&category=" + encodeURIComponent(category)
+                        + "&type=1&id=" + encodeURIComponent(empCode);
+
+                    window.location.href = url;
+                });
+
+                return;
+            }
+
+            // BRANCH MODE
+            if ($("#rdBranch").is(":checked")) {
+
+                var branch = $("#ddlBranch").val();
+
+                if (branch == "-1" || branch == null) {
+                    Swal.fire("Warning", "Please select Branch.", "warning");
+                    return;
+                }
+
+                // ALL BRANCH
+                if (branch == "0") {
+
+                    var department = $("#ddlDepartment").val();
+
+                    if (department == "" || department == null) {
+                        Swal.fire("Warning", "Please select Department.", "warning");
+                        return;
+                    }
+
+                    var url = "ReportE.aspx?fdate="
+                        + encodeURIComponent(fdate)
+                        + "&tdate=" + encodeURIComponent(tdate)
+                        + "&category=" + encodeURIComponent(category)
+                        + "&type=2&id=" + encodeURIComponent(branch)
+                        + "&dp=" + encodeURIComponent(department);
+
+                    window.location.href = url;
+                    return;
+                }
+
+                // NORMAL BRANCH
+                var url = "ReportE.aspx?fdate="
+                    + encodeURIComponent(fdate)
+                    + "&tdate=" + encodeURIComponent(tdate)
+                    + "&category=" + encodeURIComponent(category)
+                    + "&type=2&id=" + encodeURIComponent(branch);
+
+                window.location.href = url;
+            }
+        });
+
+        // EXIT
+        $("#btnExit").click(function () {
+            window.location.href = '@baseurl' + '../../home.aspx';
+        });
+    </script>
+
 </body>
 </html>
