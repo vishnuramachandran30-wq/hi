@@ -1,543 +1,552 @@
-
 @{
-    Layout = null;
-    var root = ViewData["root"];
-    var empCode = ViewData["EmpCode"];
-    var baselink = ViewData["baseurl"];
-    var branchId = ViewData["branch_id"];
+    ViewData["Title"] = "Punching_Detailed_Rpt";
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
 }
 
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Attendance Report</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punching Detailed Report</title>
 
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
 
-    <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
+    <!-- ✅ ADD JQUERY (REQUIRED) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
-    <script src="~/Scripts/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <link rel="stylesheet" href="~/css/index.css">
+    <script src="~/js/site.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
     <style>
+
         body {
-            background: #f2f5f9;
-            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            margin: 0;
+            padding: 0;
         }
 
-        .main-card {
-            width: 95%;
-            max-width: 850px;
-            margin: 35px auto;
-            background: white;
+        .pagecontiner {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        /* Main Card */
+
+        .card {
+            width: 100%;
+            max-width: 900px;
+            border: 0;
             border-radius: 10px;
-            box-shadow: 0 3px 15px rgba(0,0,0,.12);
-            padding: 25px;
+            background: #fff;
+            box-shadow: 0 3px 15px rgba(0,0,0);
+            overflow: hidden;
         }
 
-        .page-title {
-            background: #24476b;
-            color: white;
+        .card-header {
+            background: linear-gradient(135deg,#1b7571,#1b7571);
+            color: #fff;
             padding: 14px;
-            border-radius: 7px;
+            border-bottom: none;
             text-align: center;
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 25px;
         }
 
-        .form-row {
-            margin-bottom: 18px;
+            .card-header h5 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+                letter-spacing: .5px;
+            }
+
+            .card-header i {
+                margin-right: 6px;
+            }
+
+        /* Top Section */
+
+        .emp-container {
+            background: #e5e8ea;
+            border: 1px solid #dfe6ed;
+            border-radius: 8px;
+            margin: 15px;
+            padding: 12px 15px;
         }
 
-        label {
+        /* Separate Heading */
+
+        .section-title {
+            margin: 10px 10px 10px; /* increased bottom gap */
+            font-size: 13px;
             font-weight: 600;
+            color: black;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding-left: 10px;
+            margin-top: 10px;
         }
 
-        .btn-confirm {
-            background: #24476b;
-            color: white;
+            .section-title i {
+                margin-right: 5px;
+            }
+
+        /* Employee Details Box */
+
+        .employee-box {
+            background: #e5e8ea;
+            border: 1px solid #d9e3ea;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 0 15px 15px;
         }
 
-        .btn-confirm:hover {
-            background: #173550;
-            color: white;
+        /* Label */
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #000000a8;
+            margin-bottom: 3px;
+        }
+
+        /* Controls */
+
+        .form-control {
+            height: 30px;
+            font-size: 11px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            padding: 4px 8px;
+            background: #ffffff !important;
+            color: #000;
+        }
+
+            .form-control:focus {
+                background: #ffffff !important;
+                border-color: #fff;
+                box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
+            }
+
+        select.form-control {
+            cursor: pointer;
+            background: #ffffff !important;
+        }
+
+        input[readonly],
+        .form-control[readonly] {
+            background: #ffffff !important;
+            color: #000 !important;
+            opacity: 1;
+        }
+
+        /* Buttons */
+
+        .custom-btn {
+            min-width: 100px;
+            height: 32px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 15px;
+            transition: .3s;
         }
 
         .btn-exit {
             background: #dc3545;
-            color: white;
+            border-color: #dc3545;
+            color: #fff;
         }
 
-        .btn-exit:hover {
-            background: #b02a37;
-            color: white;
+            .btn-exit:hover {
+                background: #c82333;
+                border-color: #c82333;
+                color: #fff;
+            }
+
+        .btn-submit {
+            background: #198754;
+            border-color: #198754;
+            color: #fff;
         }
 
-        #deptDiv {
-            display: none;
+            .btn-submit:hover {
+                background: #157347;
+                border-color: #157347;
+                color: #fff;
+            }
+
+        .row.mt-5 {
+            margin-top: 10px !important;
+            margin-bottom: 20px;
         }
+
+        /* Table Styling */
+
+        .report-heading {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1b7571;
+            border-left: 4px solid #1b7571;
+            padding-left: 8px;
+            margin-bottom: 10px;
+        }
+
+        .report-table-wrapper {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+            padding: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.04);
+        }
+
+        #tblReport {
+            margin-bottom: 0;
+        }
+
+            #tblReport th {
+                background: #1b7571;
+                color: #fff;
+                text-align: center;
+                font-size: 12px;
+                font-weight: 600;
+                padding: 8px;
+            }
+
+            #tblReport td {
+                font-size: 12px;
+                padding: 6px;
+                vertical-align: middle;
+                background: #ffffff;
+            }
+
+            #tblReport th,
+            #tblReport td {
+                white-space: nowrap;
+            }
+
+        /* Loader */
+
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background: rgba(255,255,255,.85);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader-content {
+            background: #fff;
+            border-radius: 8px;
+            padding: 25px 35px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,.15);
+        }
+
+            .loader-content h5 {
+                color: #1b7571;
+                font-size: 14px;
+                font-weight: 600;
+                margin-top: 10px;
+            }
+
+            .loader-content p {
+                font-size: 12px;
+                color: #666;
+                margin-top: 5px;
+            }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #e5e5e5;
+            border-top: 5px solid #1b7571;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+
+        @@media(max-width:768px) {
+
+            .card {
+                margin-top: 15px;
+            }
+
+            .emp-container,
+            .employee-box {
+                margin: 10px;
+                padding: 10px;
+            }
+
+            .custom-btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+
+            .section-title {
+                margin-left: 10px;
+            }
+        }
+
+        .pagination-icon-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #ced4da;
+        }
+
+            .pagination-icon-btn i {
+                font-size: 11px;
+            }
+
+        .page-btn {
+            min-width: 24px;
+            height: 24px;
+            padding: 0;
+            font-size: 10px;
+            line-height: 22px;
+        }
+
+        .btn-sm {
+            font-size: 10px !important;
+            padding: 2px 6px !important;
+        }
+        /* Remove gap below table */
+        #alertContent .table {
+            margin-bottom: 2px !important;
+        }
+
+        /* Pagination container */
+        #alertContent .d-flex {
+            margin-top: 2px !important;
+        }
+
+        /* Small page buttons */
+        .page-btn,
+        #alertContent .btn-sm {
+            min-width: 18px !important;
+            height: 18px !important;
+            padding: 0 !important;
+            font-size: 9px !important;
+            line-height: 16px !important;
+            margin-right: 2px !important;
+        }
+
+            /* Small arrow icons */
+            .page-btn i,
+            #alertContent .btn-sm i {
+                font-size: 8px !important;
+            }
+
+        #alertContent table {
+            border: 1px solid #000 !important;
+        }
+
+            #alertContent table th,
+            #alertContent table td {
+                border: 1px solid #000 !important;
+            }
+
+            #alertContent table th {
+                background: #676e6e;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+            }
+
+        .checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .checklist-table th,
+            .checklist-table td {
+                border: 1px solid #000;
+                padding: 6px;
+                font-size: 12px;
+            }
+
+            .checklist-table th {
+                background: #676e6e;
+                color: #fff;
+                text-align: center;
+            }
+
+        .checklist-remark {
+            width: 100%;
+            height: 30px;
+        }
+
+        .table-bordered td, .table-bordered th {
+            border: 1px solid #272b2e;
+        }
+
+    </style>
     </style>
 </head>
 
 <body>
 
-<div class="main-card">
+    <div class="pagecontiner">
+        <div class="card p-3">
 
-    <div class="page-title">
-        Attendance Report
-    </div>
+            <div class="card-header">
+                <h5><i class="fas fa-file-alt"></i> Punching Detailed Report  </h5>
+            </div>
+            <div class="card-body">
 
-    <!-- Category -->
-    <div class="form-row">
-        <label>Category</label>
+                <!-- Report Type -->
+                <div class="employee-box mb-3">
+                    <div class="row">
 
-        <select id="category" class="form-control">
-            <option value="1">PRESENT</option>
-            <option value="2">ABSENT</option>
-            <option value="3">LATE</option>
-            <option value="4">EARLY GOING</option>
-            <option value="5">NON MARKING</option>
-        </select>
-    </div>
+                        <div class="col-md-4">
+                            <label class="field-label">REPORT TYPE</label>
+                            <select id="ddlCategory" class="form-control">
+                                <option value="1">PRESENT</option>
+                                <option value="2">ABSENT</option>
+                                <option value="3">LATE</option>
+                                <option value="4">EARLY GOING</option>
+                                <option value="5">NON MARKING</option>
+                            </select>
+                        </div>
 
-    <!-- Report Type -->
-    <div class="form-row">
+                    </div>
+                </div>
 
-        <label>Report Type</label>
+                <!-- Search Criteria -->
+                <div class="employee-box">
 
-        <div>
-            <label style="margin-right:25px;">
-                <input type="radio" name="reportType"
-                       id="rd_ecode" value="1" />
-                Employee Code
-            </label>
+                    <div class="row mb-3">
 
-            <label>
-                <input type="radio" name="reportType"
-                       id="rd_branch" value="2" checked />
-                Branch
-            </label>
+                        <div class="col-md-3">
+                            <div class="custom-control custom-radio">
+                                <input type="radio" id="rdEmployee"
+                                       name="searchtype"
+                                       class="custom-control-input"
+                                       checked>
+                                <label class="custom-control-label" for="rdEmployee">
+                                    Employee Code
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <input type="text"
+                                   class="form-control"
+                                   id="txtEmpCode"
+                                   maxlength="6"
+                                   placeholder="Enter Employee Code">
+                        </div>
+
+                    </div>
+
+                    <div class="row mb-3">
+
+                        <div class="col-md-3">
+                            <div class="custom-control custom-radio">
+                                <input type="radio"
+                                       id="rdBranch"
+                                       name="searchtype"
+                                       class="custom-control-input">
+                                <label class="custom-control-label" for="rdBranch">
+                                    Branch
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <select id="ddlBranch" class="form-control" disabled>
+                                <option value="-1">------ Select ------</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Department -->
+                    <div class="row mb-3" id="divDepartment" style="display:none">
+
+                        <div class="col-md-3">
+                            <label class="field-label">Department</label>
+                        </div>
+
+                        <div class="col-md-5">
+                            <select id="ddlDepartment" class="form-control">
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <!-- Date Section -->
+                    <div class="row">
+
+                        <div class="col-md-3">
+                            <label class="field-label">FROM DATE</label>
+                            <input type="text"
+                                   id="txtFromDate"
+                                   class="form-control datepicker">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="field-label">TO DATE</label>
+                            <input type="text"
+                                   id="txtToDate"
+                                   class="form-control datepicker">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="text-center mt-4">
+
+                    <button type="button"
+                            class="btn btn-submit custom-btn"
+                            id="btnConfirm">
+                        <i class="fa fa-search"></i>
+                        Confirm
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-exit custom-btn"
+                            onclick="window.location.href='/Home/Index'">
+                        <i class="fa fa-times"></i>
+                        Exit
+                    </button>
+
+                </div>
+
+            </div>
+            
         </div>
-
     </div>
-
-    <!-- Employee Code -->
-    <div class="form-row" id="empDiv">
-
-        <label>Employee Code</label>
-
-        <input type="text"
-               id="txtEmpCode"
-               class="form-control"
-               autocomplete="off" />
-
-    </div>
-
-    <!-- Branch -->
-    <div class="form-row" id="branchDiv">
-
-        <label>Branch</label>
-
-        <select id="ddlBranch" class="form-control">
-            <option value="-1">--Select--</option>
-        </select>
-
-    </div>
-
-    <!-- Department -->
-    <div class="form-row" id="deptDiv">
-
-        <label>Department</label>
-
-        <select id="ddlDept" class="form-control">
-            <option value="-1">--Select--</option>
-        </select>
-
-    </div>
-
-    <!-- From Date -->
-    <div class="form-row">
-
-        <label>From Date</label>
-
-        <input type="date"
-               id="txtFromDate"
-               class="form-control" />
-
-    </div>
-
-    <!-- To Date -->
-    <div class="form-row">
-
-        <label>To Date</label>
-
-        <input type="date"
-               id="txtToDate"
-               class="form-control" />
-
-    </div>
-
-    <!-- Buttons -->
-    <div class="text-center" style="margin-top:25px;">
-
-        <button type="button"
-                id="btnConfirm"
-                class="btn btn-confirm"
-                style="min-width:120px;">
-            Confirm
-        </button>
-
-        <button type="button"
-                id="btnExit"
-                class="btn btn-exit"
-                style="min-width:120px;margin-left:10px;">
-            Exit
-        </button>
-
-    </div>
-
-</div>
-
-<script>
-
-    var root = '@Html.Raw(ViewData["root"])';
-    var empCode = '@Html.Raw(ViewData["EmpCode"])';
-    var baselink = '@Html.Raw(ViewData["baseurl"])';
-    var sessionBranchId = '@Html.Raw(ViewData["branch_id"])';
-
-    // API endpoint
-    function GetLink() {
-        return root + "/HrAlertNew/getAPIData";
-    }
-
-    // Today's date
-    function getToday() {
-
-        var d = new Date();
-
-        var yyyy = d.getFullYear();
-        var mm = String(d.getMonth() + 1).padStart(2, '0');
-        var dd = String(d.getDate()).padStart(2, '0');
-
-        return yyyy + "-" + mm + "-" + dd;
-    }
-
-    // Date conversion: yyyy-MM-dd -> dd/MMM/yyyy
-    function formatDate(dateValue) {
-
-        if (!dateValue)
-            return "";
-
-        var parts = dateValue.split("-");
-
-        var yyyy = parts[0];
-        var mm = parseInt(parts[1], 10);
-        var dd = parts[2];
-
-        var months = [
-            "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
-        ];
-
-        return dd + "/" + months[mm - 1] + "/" + yyyy;
-    }
-
-    // API request
-    function callAPI(datas, callback) {
-
-        $.ajax({
-            url: GetLink(),
-            type: "GET",
-            data: {
-                datas: datas
-            },
-            success: function (response) {
-
-                if (typeof response === "string") {
-                    try {
-                        response = JSON.parse(response);
-                    }
-                    catch (e) {
-                        callback(response);
-                        return;
-                    }
-                }
-
-                callback(response);
-            },
-            error: function () {
-                alert("API communication failed.");
-            }
-        });
-    }
-
-    // Load branch
-    function loadBranch() {
-
-        callAPI("ATTENDANCE_REPORT^2", function (response) {
-
-            $("#ddlBranch").empty();
-
-            $("#ddlBranch").append(
-                $("<option></option>")
-                    .val("-1")
-                    .text("--Select--")
-            );
-
-            // Assumed response: response.branches
-            if (response && response.branches) {
-
-                $.each(response.branches, function (i, item) {
-
-                    $("#ddlBranch").append(
-                        $("<option></option>")
-                            .val(item.branch_id)
-                            .text(item.branch_name)
-                    );
-
-                });
-
-            }
-        });
-    }
-
-    // Load department
-    function loadDepartment() {
-
-        callAPI("ATTENDANCE_REPORT^5", function (response) {
-
-            $("#ddlDept").empty();
-
-            $("#ddlDept").append(
-                $("<option></option>")
-                    .val("-1")
-                    .text("--Select--")
-            );
-
-            // Assumed response: response.departments
-            if (response && response.departments) {
-
-                $.each(response.departments, function (i, item) {
-
-                    $("#ddlDept").append(
-                        $("<option></option>")
-                            .val(item.dep_id)
-                            .text(item.dep_name)
-                    );
-
-                });
-            }
-        });
-    }
-
-    // Employee / Branch radio change
-    function changeReportType() {
-
-        if ($("#rd_ecode").is(":checked")) {
-
-            $("#empDiv").show();
-            $("#branchDiv").hide();
-            $("#deptDiv").hide();
-
-            $("#txtEmpCode").prop("disabled", false);
-
-        }
-        else {
-
-            $("#empDiv").hide();
-            $("#branchDiv").show();
-
-            $("#txtEmpCode").prop("disabled", true);
-
-            if ($("#ddlBranch").val() == "0") {
-                $("#deptDiv").show();
-            }
-            else {
-                $("#deptDiv").hide();
-            }
-        }
-    }
-
-    // Branch change
-    $("#ddlBranch").change(function () {
-
-        if ($(this).val() == "0") {
-
-            $("#deptDiv").show();
-            loadDepartment();
-
-        }
-        else {
-
-            $("#deptDiv").hide();
-        }
-
-    });
-
-    // Radio events
-    $("#rd_ecode").change(function () {
-        changeReportType();
-    });
-
-    $("#rd_branch").change(function () {
-        changeReportType();
-    });
-
-    // Employee validation
-    function checkEmpCode(code, callback) {
-
-        callAPI(
-            "ATTENDANCE_REPORT^1~" + encodeURIComponent(code),
-            function (response) {
-
-                callback(response);
-            }
-        );
-    }
-
-    // Confirm
-    $("#btnConfirm").click(function () {
-
-        var category = $("#category").val();
-
-        var fromDate = $("#txtFromDate").val();
-        var toDate = $("#txtToDate").val();
-
-        var today = getToday();
-
-        // Date validation
-        if (!fromDate || !toDate) {
-
-            alert("Please select From Date and To Date.");
-            return;
-        }
-
-        if (fromDate > today || toDate > today) {
-
-            alert("Future dates are not allowed.");
-            return;
-        }
-
-        if (fromDate > toDate) {
-
-            alert("From Date should not be greater than To Date.");
-            return;
-        }
-
-        var fdate = formatDate(fromDate);
-        var tdate = formatDate(toDate);
-
-        // Employee mode
-        if ($("#rd_ecode").is(":checked")) {
-
-            var code = $("#txtEmpCode").val().trim();
-
-            if (code == "") {
-
-                alert("Please enter Employee Code.");
-                return;
-            }
-
-            checkEmpCode(code, function (response) {
-
-                // Assumed response: response.count
-                if (response && response.count > 0) {
-
-                    var url = "ReportE.aspx"
-                        + "?fdate=" + encodeURIComponent(fdate)
-                        + "&tdate=" + encodeURIComponent(tdate)
-                        + "&category=" + category
-                        + "&type=1"
-                        + "&id=" + encodeURIComponent(code);
-
-                    window.location.href = url;
-                }
-                else {
-
-                    alert("Invalid Employee Code.");
-                }
-
-            });
-
-        }
-
-        // Branch mode
-        else {
-
-            var branch = $("#ddlBranch").val();
-
-            if (branch == "-1" || branch == null) {
-
-                alert("Please select Branch.");
-                return;
-            }
-
-            // All branches
-            if (branch == "0") {
-
-                var dept = $("#ddlDept").val();
-
-                if (dept == "-1" || dept == null) {
-
-                    alert("Please select Department.");
-                    return;
-                }
-
-                var url = "ReportE.aspx"
-                    + "?fdate=" + encodeURIComponent(fdate)
-                    + "&tdate=" + encodeURIComponent(tdate)
-                    + "&category=" + category
-                    + "&type=2"
-                    + "&id=" + encodeURIComponent(branch)
-                    + "&dp=" + encodeURIComponent(dept);
-
-                window.location.href = url;
-
-            }
-            else {
-
-                var url = "ReportE.aspx"
-                    + "?fdate=" + encodeURIComponent(fdate)
-                    + "&tdate=" + encodeURIComponent(tdate)
-                    + "&category=" + category
-                    + "&type=2"
-                    + "&id=" + encodeURIComponent(branch);
-
-                window.location.href = url;
-
-            }
-
-        }
-
-    });
-
-    // Exit
-    $("#btnExit").click(function () {
-
-        window.location.href = baselink + "../../home.aspx";
-
-    });
-
-    // Initial page load
-    $(document).ready(function () {
-
-        $("#txtFromDate").val(getToday());
-        $("#txtToDate").val(getToday());
-
-        $("#rd_branch").prop("checked", true);
-
-        $("#empDiv").hide();
-        $("#branchDiv").show();
-        $("#deptDiv").hide();
-
-        $("#txtEmpCode").prop("disabled", true);
-
-        loadBranch();
-
-    });
-
-</script>
-
 </body>
 </html>
