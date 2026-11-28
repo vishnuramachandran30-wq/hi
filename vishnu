@@ -1,106 +1,201 @@
 
-PROC PUNCHING DETAILED RPT flag4 · SQL
--- ============================================================
--- 1) DECLARE section-il ee variables koodi add cheyyuka
---    (v_count NUMBER; ennathinte thaazhe)
--- ============================================================
-  v_type NUMBER;
-  v_id   NUMBER;
-  v_dept NUMBER;
-  v_cat  NUMBER;
-  v_from DATE;
-  v_to   DATE;
- 
--- ============================================================
--- 2) FLAG 3 block-inte thaazhe, "END IF;" nu mumpu ee block add cheyyuka
---
---    p_pageval format (flag ulppede):
---    4 ~ loginEmp ~ type ~ id ~ dept ~ fromDate ~ toDate ~ category
---    (1)  (2)       (3)    (4)  (5)    (6)        (7)      (8)
---
---    type     : 1 = Employee Code, 2 = Branch
---    id       : type 1 -> emp code, type 2 -> branch id
---    dept     : department id (department venda enkil 0)
---    category : 1 Present, 2 Absent, 3 Late, 4 Early Going, 5 Non Marking
--- ============================================================
-  ELSIF p_flag = '4' THEN
- 
-    v_type := TO_NUMBER(v_spliter_a(3));
-    v_id   := TO_NUMBER(v_spliter_a(4));
-    v_dept := NVL(TO_NUMBER(v_spliter_a(5)), 0);
-    v_from := TO_DATE(v_spliter_a(6), 'DD/MON/YYYY', 'NLS_DATE_LANGUAGE=ENGLISH');
-    v_to   := TO_DATE(v_spliter_a(7), 'DD/MON/YYYY', 'NLS_DATE_LANGUAGE=ENGLISH');
-    v_cat  := TO_NUMBER(v_spliter_a(8));
- 
-    OPEN p_as_outresult FOR
-      SELECT TO_CHAR(TRUNC(da.curr_date), 'DD/Mon/YYYY') AS day_dt,
-             em.emp_code AS emp_code,
-             UPPER(SUBSTR(em.emp_name, 1, 19)) AS emp_name,
-             NVL(da.m_time, '----------') AS morning_time,
-             DECODE(bm1.branch_name, 'A.O.VALAPAD', 'HEADOFFICE', SUBSTR(bm1.branch_name, 1, 12)) AS morning_branch,
-             NVL(da.e_time, '----------') AS evening_time,
-             DECODE(bm2.branch_name, 'A.O.VALAPAD', 'HEADOFFICE', SUBSTR(bm2.branch_name, 1, 12)) AS evening_branch,
-             CASE
-               WHEN (da.m_time IS NULL AND da.pay_id NOT IN (50, 52, 7))
-                AND (da.pay_id NOT IN (51, 52, 7) AND da.e_time IS NULL) THEN 'Absent'
-               WHEN da.pay_id IN (50) AND da.e_time IS NOT NULL THEN 'Morning-REG'
-               WHEN da.pay_id IN (51) AND da.m_time IS NOT NULL THEN 'Evening-REG'
-               WHEN da.pay_id IN (52) THEN 'BOTH-REG'
-               WHEN (da.m_time > tt.in_time AND da.m_time <> 'TOUR' AND da.m_time <> 'COMPEN' AND da.pay_id NOT IN (50, 52, 7))
-                AND (da.e_time IS NULL AND da.pay_id NOT IN (51, 52, 7)) THEN 'Late & Non-Marking'
-               WHEN da.m_time <= tt.in_time
-                AND (da.e_time IS NULL AND da.pay_id NOT IN (51, 52)) THEN 'Non-Marking Evening'
-               WHEN (da.m_time IS NULL AND da.pay_id NOT IN (50, 52, 7))
-                AND da.e_time < tt1.out_time THEN 'Non-Marking Morning & Early-Going'
-               WHEN (da.m_time IS NULL AND da.pay_id NOT IN (50, 52))
-                AND da.e_time >= tt1.out_time THEN 'Non-Marking Morning'
-               WHEN da.m_time <= tt.in_time
-                AND (da.e_time < tt1.out_time AND da.pay_id NOT IN (51, 52, 7)) THEN 'Early-Going'
-               WHEN (da.m_time > tt.in_time AND da.pay_id NOT IN (50, 52, 7))
-                AND (da.e_time < tt1.out_time AND da.pay_id NOT IN (51, 52, 7)) THEN 'Late & Early Going'
-               WHEN (da.m_time > tt.in_time AND da.m_time <> 'TOUR' AND da.m_time <> 'COMPEN' AND da.pay_id NOT IN (50, 52, 7))
-                AND da.e_time >= tt1.out_time THEN 'Late'
-               WHEN da.pay_id IN (50) AND da.e_time IS NULL THEN 'REG-Morning & Non-Marking Evening'
-               WHEN da.pay_id IN (51) AND da.m_time IS NULL THEN 'REG-Morning & Non-Marking Morning'
-               WHEN da.pay_id IN (50) AND da.e_time <> 'TOUR' AND da.e_time <> 'COMPEN'
-                AND da.e_time < tt1.out_time THEN 'REG-Morning & Early-Going'
-               WHEN da.pay_id IN (51) AND da.m_time <> 'TOUR' AND da.m_time <> 'COMPEN'
-                AND da.m_time > tt.in_time THEN 'REG-Evening & Late'
-               WHEN da.pay_id IN (52) THEN 'REG-Morning & Evening'
-               WHEN da.pay_id IN (7) THEN 'TOUR SANCTIONED'
-               ELSE ' '
-             END AS remarks
-        FROM attendance da,
-             emp_master em,
-             branch_master bm1,
-             branch_master bm2,
-             time_tab tt,
-             time_tab tt1
-       WHERE em.emp_code = da.emp_code
-         AND TRUNC(da.curr_date) >= v_from
-         AND TRUNC(da.curr_date) <= v_to
-         AND da.m_shift = tt.shift_id
-         AND da.e_shift = tt1.shift_id
-         AND bm1.branch_id = da.m_branch
-         AND bm2.branch_id = da.e_branch
-         -- Employee / Branch filter
-         AND ((v_type = 1 AND da.emp_code = v_id) OR
-              (v_type = 2 AND da.branch_id = v_id))
-         -- Department filter (dept = 0 aanel filter illa)
-         AND (v_dept = 0 OR em.department_id = v_dept)
-         -- Category filter
-         AND ((v_cat = 1 AND (da.m_time IS NOT NULL OR da.e_time IS NOT NULL
-                               OR da.pay_id IN (50, 51, 52, 7)))
-           OR (v_cat = 2 AND da.m_time IS NULL AND da.e_time IS NULL
-                         AND da.pay_id NOT IN (50, 51, 52, 7))
-           OR (v_cat = 3 AND da.m_time > tt.in_time AND da.e_time IS NOT NULL
-                         AND da.pay_id NOT IN (50, 52, 7))
-           OR (v_cat = 4 AND da.e_time < tt1.out_time
-                         AND da.pay_id NOT IN (51, 52, 7))
-           OR (v_cat = 5 AND (((da.m_time IS NULL AND da.pay_id <> 50)
-                            OR (da.e_time IS NULL AND da.pay_id <> 51))
-                         AND NOT (da.m_time IS NULL AND da.e_time IS NULL)
-                         AND da.pay_id NOT IN (52))))
-       ORDER BY em.emp_code, da.curr_date;
- 
-Claude finished the response
+         if ( spilter(3)=1)
+
+
+splieter(5)=1
+select to_date(curr_date) as day,
+       em.emp_code as emp_code,
+       upper(substr(em.emp_name, 0, 19)) as Name,
+       decode(da.m_time, NULL, '----------', da.m_time) as morning_time,
+       decode(bm1.branch_name,
+              'A.O.VALAPAD',
+              'HEADOFFICE',
+              substr(bm1.branch_name, 0, 12)) as Morning_Branch,
+       decode(e_time, NULL, '----------', e_time) as evening_time,
+       decode(bm2.branch_name,
+              'A.O.VALAPAD',
+              'HEADOFFICE',
+              substr(bm2.branch_name, 0, 12)) as Evening_Branch,
+       case
+         when (da.m_time is null and da.pay_id not in (50, 52, 7)) and
+              (da.pay_id not in (51, 52, 7) and da.e_time is null) then
+          'Absent'
+         else
+          case
+            when da.pay_id in (50) and da.e_time is not null then
+             'Morning-REG'
+            else
+             case
+               when da.pay_id in (51) and da.m_time is not null then
+                'Evening-REG'
+               else
+                case
+                  when da.pay_id in (52) then
+                   'BOTH-REG'
+                  else
+                   case
+                     when (da.m_time > tt.in_time and da.m_time <> 'TOUR' and
+                          da.m_time <> 'COMPEN' and da.pay_id not in (50, 52, 7)) and
+                          (da.e_time is null and da.pay_id not in (51, 52, 7)) then
+                      'Late & Non-Marking'
+                     else
+                      case
+                        when da.m_time <= tt.in_time and
+                             (da.e_time is null and da.pay_id not in (51, 52)) then
+                         'Non-Marking Evening'
+                        else
+                         case
+                           when (da.m_time is null and da.pay_id not in (50, 52, 7)) and
+                                da.e_time < tt1.out_time then
+                            'Non-Marking Morning & Early-Going'
+                           else
+                            case
+                              when (da.m_time is null and da.pay_id not in (50, 52)) and
+                                   da.e_time >= tt1.out_time then
+                               'Non-Marking Morning'
+                              else
+                               case
+                                 when da.m_time <= tt.in_time and
+                                      (da.e_time < tt1.out_time and da.pay_id not in (51, 52, 7)) then
+                                  'Early-Going'
+                                 else
+                                  case
+                                    when (da.m_time > tt.in_time and da.pay_id not in (50, 52, 7)) and
+                                         (da.e_time < tt1.out_time and da.pay_id not in (51, 52, 7)) then
+                                     'Late & Early Going'
+                                    else
+                                     case
+                                       when (da.m_time > tt.in_time and da.m_time <> 'TOUR' and
+                                            da.m_time <> 'COMPEN' and da.pay_id not in (50, 52, 7)) and
+                                            da.e_time >= tt1.out_time then
+                                        'Late'
+                                       else
+                                        case
+                                          when da.pay_id in (50) and da.E_TIME is null then
+                                           'REG-Morning & Non-Marking Evening'
+                                          else
+                                           case
+                                             when da.pay_id in (51) and da.M_TIME is null then
+                                              'REG-Morning & Non-Marking Morning'
+                                             else
+                                              case
+                                                when da.pay_id in (50) and da.e_time <> 'TOUR' and
+                                                     da.e_time <> 'COMPEN' and da.E_TIME < tt1.out_time then
+                                                 'REG-Morning & Early-Going'
+                                                else
+                                                 case
+                                                   when da.pay_id in (51) and da.m_time <> 'TOUR' and
+                                                        da.m_time <> 'COMPEN' and da.M_TIME > tt.in_time then
+                                                    'REG-Evening & Late'
+                                                   else
+                                                    case
+                                                      when da.pay_id in (52) then
+                                                       'REG-Morning & Evening'
+                                                      else
+                                                       case
+                                                         when da.PAY_ID in (7) then
+                                                          'TOUR SANCTIONED'
+                                                         else
+                                                          ''
+                                                       end
+                                                    end
+                                                 end
+                                              end
+                                           end
+                                        end
+                                     end
+                                  end
+                               end
+                            end
+                         end
+                      end
+                   end
+                end
+             end
+          end
+       end as remarks
+  from ATTENDANCE      da,
+       employee_master em,
+       branch_master   bm1,
+       branch_master   bm2,
+       time_tab        tt,
+       time_tab        tt1
+ where em.emp_code = da.emp_code
+   and to_date(da.curr_date) >= '" & Request.QueryString.Get("fdate") & "'
+   and to_date(da.curr_date) <= '" & Request.QueryString.Get("tdate") & "'
+   and da.m_shift = tt.shift_id
+   and da.e_shift = tt1.shift_id
+   and bm1.branch_id = da.m_branch
+   and bm2.branch_id = da.e_branch
+   and da.emp_code = " & Request.QueryString.Get("id") & "
+   and (da.m_time is not null or da.e_time is not null or
+       pay_id in (50, 51, 52, 7))
+ order by day"
+                        cat = "PRESENT"
+                     splieter(5)=2
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " and da.m_time is  null and da.e_time is  null and da.pay_id not in (50,51,52,7) order by day"
+                        cat = "ABSENT"
+                   splieter(5)=3
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " And da.m_time > tt.in_time and da.e_time is not null and da.pay_id not in (50,52,7) order by day"
+                        cat = "LATE"
+                  splieter(5)=4
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " And da.e_time < tt1.out_time and da.pay_id not in (51,52,7) order by day"
+                        cat = "EARLY GOING"
+                     splieter(5)=5
+                        sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.emp_code=" & Request.QueryString.Get("id") & " and (((da.m_time is  null and da.pay_id<>50 ) or (da.e_time is  null and da.pay_id<>51)) AND NOT(DA.M_TIME IS NULL AND DA.E_TIME IS NULL) and da.pay_id not in (52)) order by day"
+                        cat = "NON MARKING"
+                End Select
+
+          
+else
+  
+ if 
+                
+
+                    splieter(4)=0
+
+
+                        splieter(5)=1
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch  and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " and (da.m_time is not null or da.e_time is not null or pay_id in (50,51,52,7)) order by emp_code,day"
+                            cat = "PRESENT"
+                       splieter(5)=2
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch  and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " and da.m_time is  null and da.e_time is  null and da.pay_id not in (50,51,52,7) order by emp_code,day"
+                            cat = "ABSENT"
+                        splieter(5)=3
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch    and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " And da.m_time > tt.in_time and da.e_time is not null and da.pay_id not in (50,52,7) order by emp_code,day"
+                            cat = "LATE"
+                       splieter(5)=4
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch    and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " And da.e_time < tt1.out_time and da.pay_id not in (51,52,7) order by emp_code,day"
+                            cat = "EARLY GOING"
+                      splieter(5)=5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52,7)) and (da.pay_id not in (51,52,7) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else case when da.PAY_ID in (7) then 'TOUR SANCTIONED'  else '' end end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch      and em.department_id = " & Request.QueryString.Get("dp") & " and da.branch_id=" & Request.QueryString.Get("id") & " and (((da.m_time is  null and da.pay_id<>50 ) or (da.e_time is  null and da.pay_id<>51)) AND NOT(DA.M_TIME IS NULL AND DA.E_TIME IS NULL) and da.pay_id not in (52)) order by emp_code,day"
+                            cat = "NON MARKING"
+
+                Else
+
+
+
+splieter(5)=5
+                        
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " and (da.m_time is not null or da.e_time is not null or pay_id in (50,51,52,7)) order by emp_code,day"
+                            cat = "PRESENT"
+                        splieter(5)=5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " and da.m_time is  null and da.e_time is  null and da.pay_id not in (50,51,52,7) order by emp_code,day"
+                            cat = "ABSENT"
+                        splieter(5)=5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " And da.m_time > tt.in_time and da.e_time is not null and da.pay_id not in (50,52,7) order by emp_code,day"
+                            cat = "LATE"
+                    splieter(5)=5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " And da.e_time < tt1.out_time and da.pay_id not in (51,52,7) order by emp_code,day"
+                            cat = "EARLY GOING"
+                      splieter(5)=5
+                            sql = "select to_date(curr_date) as day,em.emp_code as emp_code,upper(substr(em.emp_name,0,19)) as Name,decode(da.m_time,NULL,'----------',da.m_time) as morning_time,decode(bm1.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm1.branch_name,0,12)) as Morning_Branch,decode(e_time,NULL,'----------',e_time) as evening_time,decode(bm2.branch_name,'A.O.VALAPAD','HEADOFFICE',substr(bm2.branch_name,0,12)) as Evening_Branch,case when (da.m_time is null and da.pay_id not in (50,52)) and (da.pay_id not in (51,52) and da.e_time is null) then 'Absent' else case when da.pay_id in (50) and da.e_time is not null then 'Morning-REG' else case when da.pay_id in (51) and da.m_time is not null then 'Evening-REG' else case when da.pay_id in (52) then 'BOTH-REG'  else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and (da.e_time is null and da.pay_id not in (51,52,7)) then 'Late & Non-Marking' else case when da.m_time<=tt.in_time and (da.e_time is null and da.pay_id not in (51,52)) then 'Non-Marking Evening' else case when (da.m_time is null and da.pay_id not in (50,52,7)) and da.e_time <tt1.out_time then 'Non-Marking Morning & Early-Going' else case when (da.m_time is null and da.pay_id not in (50,52)) and da.e_time >=tt1.out_time then 'Non-Marking Morning' else case when da.m_time<=tt.in_time and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Early-Going' else case when (da.m_time>tt.in_time and da.pay_id not in (50,52,7) ) and (da.e_time<tt1.out_time and da.pay_id not in (51,52,7)) then 'Late & Early Going' else case when (da.m_time>tt.in_time and da.m_time<>'TOUR' and da.m_time<>'COMPEN' and da.pay_id not in (50,52,7)) and da.e_time>=tt1.out_time then 'Late' else case when da.pay_id in (50) and da.E_TIME is null then  'REG-Morning & Non-Marking Evening'   else case when da.pay_id in (51) and da.M_TIME is null then 'REG-Morning & Non-Marking Morning'  else  case  when da.pay_id in (50) and da.e_time<>'TOUR' and da.e_time<>'COMPEN'  and da.E_TIME <tt1.out_time then 'REG-Morning & Early-Going'  else  case  when da.pay_id in (51) and da.m_time<>'TOUR' and da.m_time<>'COMPEN'  and da.M_TIME>tt.in_time then  'REG-Evening & Late' else case when da.pay_id in (52) then 'REG-Morning & Evening'   else '' end end end end end end end end end end end end end end end end as remarks from ATTENDANCE da, employee_master em,branch_master bm1, branch_master bm2, time_tab tt, time_tab tt1 where  em.emp_code=da.emp_code and to_date(da.curr_date)>='" & Request.QueryString.Get("fdate") & "' and to_date(da.curr_date)<='" & Request.QueryString.Get("tdate") & "' and da.m_shift=tt.shift_id and da.e_shift=tt1.shift_id and bm1.branch_id=da.m_branch and bm2.branch_id=da.e_branch and da.branch_id=" & Request.QueryString.Get("id") & " and (((da.m_time is  null and da.pay_id<>50 ) or (da.e_time is  null and da.pay_id<>51)) AND NOT(DA.M_TIME IS NULL AND DA.E_TIME IS NULL) and da.pay_id not in (52)) order by emp_code,day"
+                            cat = "NON MARKING"
+                    End Select
+
+                End If
+
+        End Select
+
+
+       
