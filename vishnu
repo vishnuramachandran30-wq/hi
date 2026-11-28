@@ -1,3 +1,5 @@
+
+Punching Detailed Rpt · CSHTML
 @{
     ViewData["Title"] = "Punching_Detailed_Rpt";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
@@ -663,8 +665,8 @@
                     return showWarn("From Date cannot be greater than To Date");
                 }
  
-                // empcode ~ from ~ to ~ category
-                indata = BuildIndata(1, code, 0, fromDate, toDate, category);
+                // flag 4: empcode ~ from ~ to ~ category
+                indata = BuildEmpIndata(code, fromDate, toDate, category);
             }
             else {
  
@@ -695,21 +697,37 @@
                 }
  
                 if (hasSessionBranch()) {
-                    // session branch exists: branchid ~ from ~ to ~ category
-                    indata = BuildIndata(2, branchId, 0, fromDate, toDate, category);
+                    // session branch exists: flag 5 -> branchid ~ from ~ to ~ category
+                    indata = BuildBranchIndata(branchId, fromDate, toDate, category);
                 }
                 else {
-                    // session branch 0: branchid ~ deptid ~ from ~ to ~ category
-                    indata = BuildIndata(2, branchId, deptId, fromDate, toDate, category);
+                    // session branch 0: flag 6 -> branchid ~ deptid ~ from ~ to ~ category
+                    indata = BuildBranchDeptIndata(branchId, deptId, fromDate, toDate, category);
                 }
             }
  
             GetReport(indata);
         }
  
-        function BuildIndata(type, id, dept, fromDate, toDate, category) {
-            return "PUNCHING_DETAILED_RPT^4~" + empCode + "~" + type + "~" + id + "~" +
-                   dept + "~" + fromDate + "~" + toDate + "~" + category;
+        // Employee Code radio -> flag 4
+        // PUNCHING_DETAILED_RPT^4~loginEmp~empcode~from~to~category
+        function BuildEmpIndata(code, fromDate, toDate, category) {
+            return "PUNCHING_DETAILED_RPT^4~" + empCode + "~" + code + "~" +
+                   fromDate + "~" + toDate + "~" + category;
+        }
+ 
+        // Branch radio, session branch exists (not 0) -> branch only
+        // PUNCHING_DETAILED_RPT^5~loginEmp~branchid~from~to~category
+        function BuildBranchIndata(branchId, fromDate, toDate, category) {
+            return "PUNCHING_DETAILED_RPT^5~" + empCode + "~" + branchId + "~" +
+                   fromDate + "~" + toDate + "~" + category;
+        }
+ 
+        // Branch radio, session branch = 0 -> branch + department
+        // PUNCHING_DETAILED_RPT^6~loginEmp~branchid~deptid~from~to~category
+        function BuildBranchDeptIndata(branchId, deptId, fromDate, toDate, category) {
+            return "PUNCHING_DETAILED_RPT^6~" + empCode + "~" + branchId + "~" +
+                   deptId + "~" + fromDate + "~" + toDate + "~" + category;
         }
  
         function esc(v) {
@@ -970,3 +988,4 @@
 </body>
 </html>
  
+Claude finished the response
