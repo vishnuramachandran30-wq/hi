@@ -1,30 +1,32 @@
+
+Punching Detailed Rpt · CSHTML
 @{
     ViewData["Title"] = "Punching_Detailed_Rpt";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
-
+ 
     var root = ViewData["root"];
     var baseurl = ViewData["baseurl"];
 }
-
+ 
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Punching Detailed Report</title>
-
+ 
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-
+ 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-
+ 
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
-
+ 
     <style>
         body {
             background: #f4f6f9;
@@ -33,13 +35,13 @@
             margin: 0;
             padding: 0;
         }
-
+ 
         .pagecontiner {
             display: flex;
             justify-content: center;
             padding: 15px;
         }
-
+ 
         .card {
             width: 100%;
             max-width: 900px;
@@ -49,7 +51,7 @@
             box-shadow: 0 3px 15px rgba(0,0,0,.15);
             overflow: hidden;
         }
-
+ 
         .card-header {
             background: #1b7571;
             color: #fff;
@@ -57,18 +59,18 @@
             border-bottom: none;
             text-align: center;
         }
-
+ 
             .card-header h5 {
                 margin: 0;
                 font-size: 16px;
                 font-weight: 600;
                 letter-spacing: .5px;
             }
-
+ 
             .card-header i {
                 margin-right: 6px;
             }
-
+ 
         .employee-box {
             background: #e5e8ea;
             border: 1px solid #d9e3ea;
@@ -76,7 +78,7 @@
             padding: 12px;
             margin: 0 15px 15px;
         }
-
+ 
         .field-label {
             display: block;
             font-size: 11px;
@@ -84,7 +86,7 @@
             color: #000000a8;
             margin-bottom: 3px;
         }
-
+ 
         .form-control {
             height: 30px;
             font-size: 11px;
@@ -94,22 +96,22 @@
             background: #ffffff !important;
             color: #000;
         }
-
+ 
             .form-control:focus {
                 border-color: #1b7571;
                 box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
             }
-
+ 
         select.form-control {
             cursor: pointer;
         }
-
+ 
         input[readonly], .form-control[readonly] {
             background: #ffffff !important;
             color: #000 !important;
             opacity: 1;
         }
-
+ 
         .custom-btn {
             min-width: 100px;
             height: 32px;
@@ -119,29 +121,29 @@
             padding: 4px 15px;
             transition: .3s;
         }
-
+ 
         .btn-exit {
             background: #dc3545;
             border-color: #dc3545;
             color: #fff;
         }
-
+ 
             .btn-exit:hover {
                 background: #c82333;
                 color: #fff;
             }
-
+ 
         .btn-submit {
             background: #198754;
             border-color: #198754;
             color: #fff;
         }
-
+ 
             .btn-submit:hover {
                 background: #157347;
                 color: #fff;
             }
-
+ 
         #loadingOverlay {
             position: fixed;
             top: 0;
@@ -154,7 +156,7 @@
             justify-content: center;
             align-items: center;
         }
-
+ 
         .loader-content {
             background: #fff;
             border-radius: 8px;
@@ -162,14 +164,14 @@
             text-align: center;
             box-shadow: 0 3px 12px rgba(0,0,0,.15);
         }
-
+ 
             .loader-content h5 {
                 color: #1b7571;
                 font-size: 14px;
                 font-weight: 600;
                 margin-top: 10px;
             }
-
+ 
         .spinner {
             width: 50px;
             height: 50px;
@@ -178,27 +180,27 @@
             border-radius: 50%;
             animation: spin 1s linear infinite;
         }
-
+ 
         @@keyframes spin {
             0% {
                 transform: rotate(0deg);
             }
-
+ 
             100% {
                 transform: rotate(360deg);
             }
         }
-
+ 
         @@media(max-width:768px) {
             .card {
                 margin-top: 15px;
             }
-
+ 
             .employee-box {
                 margin: 10px;
                 padding: 10px;
             }
-
+ 
             .custom-btn {
                 width: 100%;
                 margin-bottom: 8px;
@@ -206,18 +208,18 @@
         }
     </style>
 </head>
-
+ 
 <body>
-
+ 
     <div class="pagecontiner">
         <div class="card p-3">
-
+ 
             <div class="card-header">
                 <h5><i class="fas fa-file-alt"></i> Punching Detailed Report</h5>
             </div>
-
+ 
             <div class="card-body">
-
+ 
                 <!-- REPORT TYPE -->
                 <div class="employee-box mb-3">
                     <div class="row">
@@ -234,13 +236,13 @@
                         </div>
                     </div>
                 </div>
-
+ 
                 <!-- SEARCH CRITERIA -->
                 <div class="employee-box">
-
+ 
                     <!-- EMPLOYEE -->
-                    <div class="row mb-3">
-
+                    <div class="row mb-3" id="divEmployee">
+ 
                         <div class="col-md-3">
                             <div class="custom-control custom-radio">
                                 <input type="radio"
@@ -253,20 +255,20 @@
                                 </label>
                             </div>
                         </div>
-
-                        <div class="col-md-5">
+ 
+                        <div class="col-md-5" id="divEmpInput">
                             <input type="text"
                                    class="form-control"
                                    id="txtEmpCode"
                                    maxlength="6"
                                    placeholder="Enter Employee Code">
                         </div>
-
+ 
                     </div>
-
+ 
                     <!-- BRANCH -->
-                    <div class="row mb-3">
-
+                    <div class="row mb-3" id="divBranchRow">
+ 
                         <div class="col-md-3">
                             <div class="custom-control custom-radio">
                                 <input type="radio"
@@ -278,33 +280,33 @@
                                 </label>
                             </div>
                         </div>
-
-                        <div class="col-md-5">
-                            <select id="ddlBranch" class="form-control" disabled>
+ 
+                        <div class="col-md-5" id="divBranchInput" style="display:none">
+                            <select id="ddlBranch" class="form-control">
                                 <option value="-1">------ Select ------</option>
                             </select>
                         </div>
-
+ 
                     </div>
-
-                    <!-- DEPARTMENT -->
+ 
+                    <!-- DEPARTMENT (only when session branch = 0) -->
                     <div class="row mb-3" id="divDepartment" style="display:none">
-
+ 
                         <div class="col-md-3">
                             <label class="field-label">Department</label>
                         </div>
-
+ 
                         <div class="col-md-5">
                             <select id="ddlDepartment" class="form-control">
                                 <option value="">Select Department</option>
                             </select>
                         </div>
-
+ 
                     </div>
-
+ 
                     <!-- DATE -->
                     <div class="row">
-
+ 
                         <div class="col-md-3">
                             <label class="field-label">FROM DATE</label>
                             <input type="text"
@@ -312,7 +314,7 @@
                                    class="form-control datepicker"
                                    placeholder="Select From Date">
                         </div>
-
+ 
                         <div class="col-md-3">
                             <label class="field-label">TO DATE</label>
                             <input type="text"
@@ -320,34 +322,34 @@
                                    class="form-control datepicker"
                                    placeholder="Select To Date">
                         </div>
-
+ 
                     </div>
-
+ 
                 </div>
-
+ 
                 <!-- BUTTONS -->
                 <div class="text-center mt-4">
-
+ 
                     <button type="button"
                             class="btn btn-submit custom-btn"
                             id="btnConfirm">
                         <i class="fa fa-search"></i>
                         Confirm
                     </button>
-
+ 
                     <button type="button"
                             class="btn btn-exit custom-btn"
                             id="btnExit">
                         <i class="fa fa-times"></i>
                         Exit
                     </button>
-
+ 
                 </div>
-
+ 
             </div>
         </div>
     </div>
-
+ 
     <!-- LOADER -->
     <div id="loadingOverlay">
         <div class="loader-content">
@@ -356,132 +358,138 @@
             <p>Please wait</p>
         </div>
     </div>
-
+ 
     <script>
         var docViewed = {};
         var suspiciousSubmitted = false;
-
+ 
         var root = '@ViewData["root"]';
         var empCode = '@ViewData["EmpCode"]';
         var baselink = '@ViewData["baseurl"]';
         var sessionBranchId = '@ViewData["BrID"]';
-        window.onload = function () {
-
-            Check();
-
-            // Default Selection
-            $("#rdEmployee").prop("checked", true);
-            $("#txtEmpCode").prop("disabled", false);
-            $("#ddlBranch").prop("disabled", true);
+ 
+        // true  -> user has a fixed branch in session (e.g. 3)
+        // false -> session branch is 0 / empty (can choose branch + department)
+        function hasSessionBranch() {
+            return sessionBranchId !== "0" && sessionBranchId !== "" && sessionBranchId !== null;
+        }
+ 
+        // ---------- EMPLOYEE CODE MODE ----------
+        function showEmployeeMode() {
+ 
+            $("#divEmpInput").show();
+            $("#txtEmpCode").prop("disabled", false).focus();
+ 
+            $("#divBranchInput").hide();
             $("#divDepartment").hide();
-
+ 
+            $("#ddlBranch").val("-1");
+            $("#ddlDepartment").val("");
+        }
+ 
+        // ---------- BRANCH MODE ----------
+        function showBranchMode() {
+ 
+            $("#divEmpInput").hide();
+            $("#txtEmpCode").val("").prop("disabled", true);
+ 
+            $("#divBranchInput").show();
+ 
+            if (hasSessionBranch()) {
+                // Session branch exists (not 0): only Branch select (auto selected & disabled)
+                $("#divDepartment").hide();
+                $("#ddlDepartment").val("");
+            }
+            else {
+                // Session branch is 0: Branch + Department
+                $("#divDepartment").show();
+            }
+ 
+            LoadBranch();
+        }
+ 
+        window.onload = function () {
+ 
+            Check();
+ 
+            // Default: Employee Code mode
+            $("#rdEmployee").prop("checked", true);
+            showEmployeeMode();
+ 
             // Calendar Load
             flatpickr(".datepicker", {
                 dateFormat: "d/M/Y",
                 maxDate: "today"
             });
-
-            // Employee Code Validation
+ 
+            // Employee Code Validation (numbers only, max 6)
             $("#txtEmpCode").on("input", function () {
-
+ 
                 this.value = this.value.replace(/[^0-9]/g, '');
-
+ 
                 if (this.value.length > 6) {
                     this.value = this.value.substring(0, 6);
                 }
             });
-
+ 
             // Employee Radio Click
-            $("#rdEmployee").change(function () {
-
-                $("#txtEmpCode").prop("disabled", false);
-                $("#ddlBranch").prop("disabled", true);
-
-                $("#ddlBranch").val("-1");
-                $("#divDepartment").hide();
-
-                $("#txtEmpCode").focus();
+            $("#rdEmployee").on("change", function () {
+                if (this.checked) {
+                    showEmployeeMode();
+                }
             });
-
+ 
             // Branch Radio Click
-            $("#rdBranch").change(function () {
-
-                $("#txtEmpCode").prop("disabled", true);
-                $("#txtEmpCode").val("");
-
-                $("#ddlBranch").prop("disabled", false);
-
-                LoadBranch(); // Branch Load Function
-            });
-
-            // Branch Change
-            $("#rdBranch").change(function () {
-
-                $("#txtEmpCode").prop("disabled", true);
-                $("#txtEmpCode").val("");
-
-                $("#ddlBranch").prop("disabled", false);
-
-                // If session branch id exists
-                if (sessionBranchId != "0" && sessionBranchId != "") {
-
-                    $("#ddlBranch").empty();
-                    $("#ddlBranch").append(
-                        '<option value="' + sessionBranchId + '" selected>' +
-                        sessionBranchId +
-                        '</option>'
-                    );
-
-                    $("#ddlBranch").prop("disabled", true);
-                }
-                else {
-
-                    LoadBranch();
+            $("#rdBranch").on("change", function () {
+                if (this.checked) {
+                    showBranchMode();
                 }
             });
-
+ 
+            // Exit button
+            $("#btnExit").on("click", function () {
+                goToDashboard();
+            });
         };
-
-       
-
+ 
         function goToDashboard() {
-
+ 
             let url = "";
-
+ 
             if (document.location.hostname === 'localhost') {
                 url = "/Home/Dashboard";
             }
             else {
                 url = baselink + root + "/Home/Dashboard";
             }
-
+ 
             window.location.href = url;
         }
-
+ 
         function GetLink() {
             return document.location.hostname === 'localhost'
                 ? "/HRM/getAPIData"
                 : `/${root}/HRM/getAPIData`;
         }
-
+ 
         function Check() {
-
+ 
             let _link = GetLink();
             let indata = "PUNCHING_DETAILED_RPT^1~" + empCode + "~1";
-
+ 
             $.ajax({
                 type: "GET",
                 url: _link,
                 data: { datas: indata },
-
+ 
                 success: function (response) {
-
+ 
                     let data = typeof response === "string"
                         ? JSON.parse(response)
                         : response;
-
+ 
                     if (data && data.length > 0 && String(data[0].RESULT) === "111") {
-
+ 
                         Swal.fire({
                             text: "You are not authorized to access this page",
                             icon: "error",
@@ -489,82 +497,84 @@
                         }).then(() => {
                             goToDashboard();
                         });
-
+ 
                         return;
                     }
-                    
                 },
-
+ 
                 error: function () {
-                    showSwalAlert("Error loading employee list", "error");
+                    Swal.fire({
+                        icon: "error",
+                        text: "Error checking page access"
+                    });
                 }
             });
         }
+ 
         function LoadBranch() {
-
+ 
             $("#loadingOverlay").css("display", "flex");
-
+ 
             let _link = GetLink();
-
+ 
             let indata = "PUNCHING_DETAILED_RPT^2~" + empCode + "~" + sessionBranchId;
-
+ 
             $.ajax({
                 type: "GET",
                 url: _link,
                 data: { datas: indata },
-
+ 
                 success: function (response) {
-
+ 
                     var data = typeof response === "string"
                         ? JSON.parse(response)
                         : response;
-
+ 
                     $("#ddlBranch").empty();
-
+ 
                     $("#ddlBranch").append(
                         '<option value="-1">------ Select ------</option>'
                     );
-
+ 
                     $.each(data, function (i, item) {
-
+ 
                         $("#ddlBranch").append(
                             '<option value="' + item.BRANCH_ID + '">' +
                             item.BRANCH_LABEL +
                             '</option>'
                         );
-
                     });
-
-                    // If session branch exists select it automatically
-                    if (sessionBranchId != "0" && sessionBranchId != "") {
-
+ 
+                    if (hasSessionBranch()) {
+ 
+                        // Session branch: auto select and lock
                         $("#ddlBranch").val(sessionBranchId);
-
-                        // Disable dropdown same as old WebForms page
                         $("#ddlBranch").prop("disabled", true);
                     }
                     else {
-
+ 
+                        // Session branch 0: user can choose
                         $("#ddlBranch").prop("disabled", false);
                     }
                 },
-
+ 
                 error: function () {
-
+ 
                     Swal.fire({
                         icon: "error",
                         text: "Unable to load branch details"
                     });
                 },
-
+ 
                 complete: function () {
-
+ 
                     $("#loadingOverlay").hide();
                 }
             });
         }
-       
     </script>
-
+ 
 </body>
 </html>
+ 
+Claude finished the response
