@@ -2,7 +2,7 @@ window.onload = function () {
 
     Check();
 
-    // Default Employee Code
+    // Default Employee selection
     $("#rdEmployee").prop("checked", true);
 
     $("#divEmpCode").show();
@@ -10,23 +10,17 @@ window.onload = function () {
 
     $("#divBranchDropdown").hide();
     $("#ddlBranch").prop("disabled", true);
-
     $("#divDepartment").hide();
 
-    // Calendar
     flatpickr(".datepicker", {
         dateFormat: "d/M/Y",
         maxDate: "today"
     });
 
-    // Employee code - numbers only
+    // Employee Code - Numbers only
     $("#txtEmpCode").on("input", function () {
-
         this.value = this.value.replace(/[^0-9]/g, '');
-
-        if (this.value.length > 6) {
-            this.value = this.value.substring(0, 6);
-        }
+        this.value = this.value.substring(0, 6);
     });
 
     // EMPLOYEE RADIO
@@ -46,7 +40,6 @@ window.onload = function () {
         $("#ddlDepartment").append(
             '<option value="">Select Department</option>'
         );
-
     });
 
     // BRANCH RADIO
@@ -65,25 +58,16 @@ window.onload = function () {
             '<option value="">Select Department</option>'
         );
 
-        // Load Branch
+        // Load Branch list
         LoadBranch();
 
-        // SESSION BRANCH CHECK
+        // Check session branch
         if (sessionBranchId == "0") {
 
-            // Session branch 0 - show Department also
             $("#divDepartment").show();
 
             LoadDepartment("0");
-
         }
-        else {
-
-            // Other session branch - Department hide
-            $("#divDepartment").hide();
-
-        }
-
     });
 
     // BRANCH DROPDOWN CHANGE
@@ -91,26 +75,21 @@ window.onload = function () {
 
         var branchId = $(this).val();
 
-        // Clear previous department
         $("#ddlDepartment").empty();
         $("#ddlDepartment").append(
             '<option value="">Select Department</option>'
         );
 
-        // Session 0 and selected branch 0
         if (sessionBranchId == "0" && branchId == "0") {
 
             $("#divDepartment").show();
-
             LoadDepartment(branchId);
 
         }
         else {
 
             $("#divDepartment").hide();
-
         }
-
     });
 
 };
