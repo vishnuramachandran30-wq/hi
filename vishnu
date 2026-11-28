@@ -1,4 +1,3 @@
-
 @{
     ViewData["Title"] = "Punching_Detailed_Rpt";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
@@ -59,16 +58,16 @@
             text-align: center;
         }
 
-        .card-header h5 {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 600;
-            letter-spacing: .5px;
-        }
+            .card-header h5 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+                letter-spacing: .5px;
+            }
 
-        .card-header i {
-            margin-right: 6px;
-        }
+            .card-header i {
+                margin-right: 6px;
+            }
 
         .employee-box {
             background: #e5e8ea;
@@ -96,10 +95,10 @@
             color: #000;
         }
 
-        .form-control:focus {
-            border-color: #1b7571;
-            box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
-        }
+            .form-control:focus {
+                border-color: #1b7571;
+                box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
+            }
 
         select.form-control {
             cursor: pointer;
@@ -127,10 +126,10 @@
             color: #fff;
         }
 
-        .btn-exit:hover {
-            background: #c82333;
-            color: #fff;
-        }
+            .btn-exit:hover {
+                background: #c82333;
+                color: #fff;
+            }
 
         .btn-submit {
             background: #198754;
@@ -138,10 +137,10 @@
             color: #fff;
         }
 
-        .btn-submit:hover {
-            background: #157347;
-            color: #fff;
-        }
+            .btn-submit:hover {
+                background: #157347;
+                color: #fff;
+            }
 
         #loadingOverlay {
             position: fixed;
@@ -164,12 +163,12 @@
             box-shadow: 0 3px 12px rgba(0,0,0,.15);
         }
 
-        .loader-content h5 {
-            color: #1b7571;
-            font-size: 14px;
-            font-weight: 600;
-            margin-top: 10px;
-        }
+            .loader-content h5 {
+                color: #1b7571;
+                font-size: 14px;
+                font-weight: 600;
+                margin-top: 10px;
+            }
 
         .spinner {
             width: 50px;
@@ -181,8 +180,13 @@
         }
 
         @@keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         @@media(max-width:768px) {
@@ -220,6 +224,7 @@
                         <div class="col-md-4">
                             <label class="field-label">REPORT TYPE</label>
                             <select id="ddlCategory" class="form-control">
+                                <option value="0">----select Type----</option>
                                 <option value="1">PRESENT</option>
                                 <option value="2">ABSENT</option>
                                 <option value="3">LATE</option>
@@ -353,301 +358,260 @@
     </div>
 
     <script>
-        // API URL
-        function GetLink() {
-            return '@root' + '/HrAlertNew/getAPIData';
-        }
+        var docViewed = {};
+        var suspiciousSubmitted = false;
 
-        // API CALL
-        function callAPI(datas, callback) {
+        var root = '@ViewData["root"]';
+        var empCode = '@ViewData["EmpCode"]';
+        var baselink = '@ViewData["baseurl"]';
+        var sessionBranchId = '@ViewData["BrID"]';
 
-            $.ajax({
-                url: GetLink(),
-                type: "GET",
-                data: { datas: datas },
-                success: function (response) {
-                    callback(response);
-                },
-                error: function (xhr) {
-                    Swal.fire("Error", "Unable to connect to server.", "error");
-                }
-            });
-        }
+        window.onload = function () {
 
-        // DATE PICKER
-        flatpickr(".datepicker", {
-            dateFormat: "d/M/Y",
-            maxDate: "today"
-        });
+            Check();
 
-        // DEFAULT DATES
-        var today = new Date();
-
-        flatpickr("#txtFromDate", {
-            dateFormat: "d/M/Y",
-            maxDate: "today",
-            defaultDate: today
-        });
-
-        flatpickr("#txtToDate", {
-            dateFormat: "d/M/Y",
-            maxDate: "today",
-            defaultDate: today
-        });
-
-        // INITIAL LOAD
-        $(document).ready(function () {
-
-            loadBranches();
-
+            // Default Selection
             $("#rdEmployee").prop("checked", true);
-
             $("#txtEmpCode").prop("disabled", false);
             $("#ddlBranch").prop("disabled", true);
             $("#divDepartment").hide();
-        });
 
-        // BRANCH LOAD FLAG 2
-        function loadBranches() {
+            // Calendar Load
+            flatpickr(".datepicker", {
+                dateFormat: "d/M/Y",
+                maxDate: "today"
+            });
 
-            callAPI("PUNCHING_DETAILED_RPT^2", function (response) {
+            // Employee Code Validation
+            $("#txtEmpCode").on("input", function () {
 
-                $("#ddlBranch").empty();
-                $("#ddlBranch").append(
-                    $("<option>").val("-1").text("------ Select ------")
-                );
+                this.value = this.value.replace(/[^0-9]/g, '');
 
-                var data = response.branches || response;
-
-                if (Array.isArray(data)) {
-
-                    $.each(data, function (i, item) {
-
-                        var id = item.branch_id;
-                        var name = item.branch_name;
-
-                        if (id !== undefined && name !== undefined) {
-                            $("#ddlBranch").append(
-                                $("<option>").val(id).text(name)
-                            );
-                        }
-                    });
+                if (this.value.length > 6) {
+                    this.value = this.value.substring(0, 6);
                 }
             });
-        }
 
-        // DEPARTMENT LOAD FLAG 5
-        function loadDepartments() {
-
-            callAPI("PUNCHING_DETAILED_RPT^5", function (response) {
-
-                $("#ddlDepartment").empty();
-                $("#ddlDepartment").append(
-                    $("<option>").val("").text("Select Department")
-                );
-
-                var data = response.departments || response;
-
-                if (Array.isArray(data)) {
-
-                    $.each(data, function (i, item) {
-
-                        $("#ddlDepartment").append(
-                            $("<option>")
-                                .val(item.dep_id)
-                                .text(item.dep_name)
-                        );
-                    });
-                }
-            });
-        }
-
-        // EMPLOYEE MODE
-        $("#rdEmployee").change(function () {
-
-            if ($(this).is(":checked")) {
+            // Employee Radio Click
+            $("#rdEmployee").change(function () {
 
                 $("#txtEmpCode").prop("disabled", false);
                 $("#ddlBranch").prop("disabled", true);
 
                 $("#ddlBranch").val("-1");
+
                 $("#divDepartment").hide();
-                $("#ddlDepartment").val("");
-            }
-        });
 
-        // BRANCH MODE
-        $("#rdBranch").change(function () {
+                $("#ddlDepartment").empty();
+                $("#ddlDepartment").append('<option value="">Select Department</option>');
+            });;
 
-            if ($(this).is(":checked")) {
+            // Branch Radio Click
+            $("#rdBranch").change(function () {
 
                 $("#txtEmpCode").prop("disabled", true);
                 $("#txtEmpCode").val("");
 
                 $("#ddlBranch").prop("disabled", false);
-                $("#divDepartment").hide();
-                $("#ddlDepartment").val("");
-            }
-        });
 
-        // BRANCH CHANGE
-        $("#ddlBranch").change(function () {
+                LoadBranch(); // Branch Load Function
+            });
 
-            var branch = $(this).val();
+            // Branch Change
+            $("#rdBranch").change(function () {
 
-            $("#divDepartment").hide();
-            $("#ddlDepartment").val("");
+                $("#txtEmpCode").prop("disabled", true);
+                $("#txtEmpCode").val("");
 
-            // ALL BRANCH
-            if (branch == "0") {
-                $("#divDepartment").show();
-                loadDepartments();
-            }
-        });
+                $("#ddlBranch").prop("disabled", false);
 
-        // EMPLOYEE VALIDATION FLAG 1
-        function validateEmployee(empCode, callback) {
+                if (sessionBranchId == "0") {
 
-            callAPI("PUNCHING_DETAILED_RPT^1~" + empCode, function (response) {
-
-                var count = response.count;
-
-                if (count === undefined && response.result !== undefined) {
-                    count = response.result;
+                    $("#divDepartment").show();   // Show only for BranchId = 0
+                    LoadBranch();
                 }
+                else {
 
-                callback(parseInt(count) > 0);
+                    $("#divDepartment").hide();   // Hide for all other cases
+
+                    $("#ddlDepartment").empty();
+                    $("#ddlDepartment").append('<option value="">Select Department</option>');
+
+                    $("#ddlBranch").empty();
+                    $("#ddlBranch").append(
+                        '<option value="' + sessionBranchId + '" selected>' +
+                        sessionBranchId +
+                        '</option>'
+                    );
+
+                    $("#ddlBranch").prop("disabled", true);
+                }
+            });
+        };
+
+       
+
+        function goToDashboard() {
+
+            let url = "";
+
+            if (document.location.hostname === 'localhost') {
+                url = "/Home/Dashboard";
+            }
+            else {
+                url = baselink + root + "/Home/Dashboard";
+            }
+
+            window.location.href = url;
+        }
+
+        function GetLink() {
+            return document.location.hostname === 'localhost'
+                ? "/HRM/getAPIData"
+                : `/${root}/HRM/getAPIData`;
+        }
+
+        function Check() {
+
+            let _link = GetLink();
+            let indata = "PUNCHING_DETAILED_RPT^1~" + empCode + "~1";
+
+            $.ajax({
+                type: "GET",
+                url: _link,
+                data: { datas: indata },
+
+                success: function (response) {
+
+                    let data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+
+                    if (data && data.length > 0 && String(data[0].RESULT) === "111") {
+
+                        Swal.fire({
+                            text: "You are not authorized to access this page",
+                            icon: "error",
+                            confirmButtonText: "OK"
+                        }).then(() => {
+                            goToDashboard();
+                        });
+
+                        return;
+                    }
+                    
+                },
+
+                error: function () {
+                    showSwalAlert("Error loading employee list", "error");
+                }
             });
         }
+        function LoadBranch() {
 
-        // DATE VALIDATION
-        function validateDates() {
+            $("#loadingOverlay").css("display", "flex");
 
-            var fromDate = $("#txtFromDate").val();
-            var toDate = $("#txtToDate").val();
+            let _link = GetLink();
 
-            if (fromDate == "" || toDate == "") {
-                Swal.fire("Warning", "Please select From Date and To Date.", "warning");
-                return false;
-            }
+            let indata = "PUNCHING_DETAILED_RPT^2~" + empCode + "~" + sessionBranchId;
 
-            var fdate = flatpickr.parseDate(fromDate, "d/M/Y");
-            var tdate = flatpickr.parseDate(toDate, "d/M/Y");
+            $.ajax({
+                type: "GET",
+                url: _link,
+                data: { datas: indata },
 
-            if (!fdate || !tdate) {
-                Swal.fire("Warning", "Invalid date.", "warning");
-                return false;
-            }
+                success: function (response) {
 
-            if (fdate > tdate) {
-                Swal.fire("Warning", "From Date should not be greater than To Date.", "warning");
-                return false;
-            }
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
 
-            var todayDate = new Date();
-            todayDate.setHours(0, 0, 0, 0);
+                    $("#ddlBranch").empty();
 
-            fdate.setHours(0, 0, 0, 0);
-            tdate.setHours(0, 0, 0, 0);
+                    $("#ddlBranch").append(
+                        '<option value="-1">------ Select ------</option>'
+                    );
 
-            if (fdate > todayDate || tdate > todayDate) {
-                Swal.fire("Warning", "Future date is not allowed.", "warning");
-                return false;
-            }
+                    $.each(data, function (i, item) {
 
-            return true;
-        }
+                        $("#ddlBranch").append(
+                            '<option value="' + item.BRANCH_ID + '">' +
+                            item.BRANCH_LABEL +
+                            '</option>'
+                        );
 
-        // CONFIRM
-        $("#btnConfirm").click(function () {
+                    });
 
-            if (!validateDates()) {
-                return;
-            }
+                    // If session branch exists select it automatically
+                    if (sessionBranchId != "0" && sessionBranchId != "") {
 
-            var fdate = $("#txtFromDate").val();
-            var tdate = $("#txtToDate").val();
-            var category = $("#ddlCategory").val();
+                        $("#ddlBranch").val(sessionBranchId);
 
-            // EMPLOYEE MODE
-            if ($("#rdEmployee").is(":checked")) {
+                        // Disable dropdown same as old WebForms page
+                        $("#ddlBranch").prop("disabled", true);
+                    }
+                    else {
 
-                var empCode = $("#txtEmpCode").val().trim();
+                        $("#ddlBranch").prop("disabled", false);
+                    }
+                },
 
-                if (empCode == "") {
-                    Swal.fire("Warning", "Please enter Employee Code.", "warning");
-                    return;
-                }
+                error: function () {
 
-                $("#loadingOverlay").css("display", "flex");
+                    Swal.fire({
+                        icon: "error",
+                        text: "Unable to load branch details"
+                    });
+                },
 
-                validateEmployee(empCode, function (valid) {
+                complete: function () {
 
                     $("#loadingOverlay").hide();
-
-                    if (!valid) {
-                        Swal.fire("Warning", "Invalid Employee Code.", "warning");
-                        return;
-                    }
-
-                    var url = "ReportE.aspx?fdate="
-                        + encodeURIComponent(fdate)
-                        + "&tdate=" + encodeURIComponent(tdate)
-                        + "&category=" + encodeURIComponent(category)
-                        + "&type=1&id=" + encodeURIComponent(empCode);
-
-                    window.location.href = url;
-                });
-
-                return;
-            }
-
-            // BRANCH MODE
-            if ($("#rdBranch").is(":checked")) {
-
-                var branch = $("#ddlBranch").val();
-
-                if (branch == "-1" || branch == null) {
-                    Swal.fire("Warning", "Please select Branch.", "warning");
-                    return;
                 }
+            });
+        }
+        function LoadDepartment(branchId) {
 
-                // ALL BRANCH
-                if (branch == "0") {
+            let _link = GetLink();
 
-                    var department = $("#ddlDepartment").val();
+            let indata = "PUNCHING_DETAILED_RPT^3~" + branchId;
 
-                    if (department == "" || department == null) {
-                        Swal.fire("Warning", "Please select Department.", "warning");
-                        return;
-                    }
+            $.ajax({
+                type: "GET",
+                url: _link,
+                data: { datas: indata },
 
-                    var url = "ReportE.aspx?fdate="
-                        + encodeURIComponent(fdate)
-                        + "&tdate=" + encodeURIComponent(tdate)
-                        + "&category=" + encodeURIComponent(category)
-                        + "&type=2&id=" + encodeURIComponent(branch)
-                        + "&dp=" + encodeURIComponent(department);
+                success: function (response) {
 
-                    window.location.href = url;
-                    return;
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+
+                    $("#ddlDepartment").empty();
+
+                    $("#ddlDepartment").append(
+                        '<option value="">Select Department</option>'
+                    );
+
+                    $.each(data, function (i, item) {
+
+                        $("#ddlDepartment").append(
+                            '<option value="' + item.DEPT_ID + '">' +
+                            item.DEPT_NAME +
+                            '</option>'
+                        );
+                    });
+                },
+
+                error: function () {
+
+                    Swal.fire({
+                        icon: "error",
+                        text: "Unable to load department details"
+                    });
                 }
-
-                // NORMAL BRANCH
-                var url = "ReportE.aspx?fdate="
-                    + encodeURIComponent(fdate)
-                    + "&tdate=" + encodeURIComponent(tdate)
-                    + "&category=" + encodeURIComponent(category)
-                    + "&type=2&id=" + encodeURIComponent(branch);
-
-                window.location.href = url;
-            }
-        });
-
-        // EXIT
-        $("#btnExit").click(function () {
-            window.location.href = '@baseurl' + '../../home.aspx';
-        });
+            });
+        }
     </script>
 
 </body>
