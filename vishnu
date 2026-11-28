@@ -518,7 +518,147 @@ Punching Detailed Rpt · CSHTML
             $("#btnExit").on("click", function () {
                 goToDashboard();
             });
+ 
+            // Confirm button
+            $("#btnConfirm").on("click", function () {
+                ConfirmClick();
+            });
         };
+ 
+        function showWarn(msg) {
+            Swal.fire({
+                icon: "warning",
+                text: msg,
+                confirmButtonText: "OK"
+            });
+            return false;
+        }
+ 
+        function getPickedDate(selector) {
+            var fp = document.querySelector(selector)._flatpickr;
+            return (fp && fp.selectedDates.length > 0) ? fp.selectedDates[0] : null;
+        }
+ 
+        function ConfirmClick() {
+ 
+            var category = $("#ddlCategory").val();
+            var fromDate = $("#txtFromDate").val();
+            var toDate = $("#txtToDate").val();
+            var isEmp = $("#rdEmployee").is(":checked");
+            var isBranch = $("#rdBranch").is(":checked");
+ 
+            // 1. Report type
+            if (category === "0" || category === "" || category === null) {
+                return showWarn("Please select Report Type");
+            }
+ 
+            // 2. Search type (Employee Code / Branch)
+            if (!isEmp && !isBranch) {
+                return showWarn("Please select Employee Code or Branch");
+            }
+ 
+            var indata = "";
+ 
+            if (isEmp) {
+ 
+                // 3a. Employee code
+                var code = $("#txtEmpCode").val().trim();
+ 
+                if (code === "") {
+                    return showWarn("Please enter Employee Code");
+                }
+                if (code.length < 5) {
+                    return showWarn("Please enter a valid Employee Code");
+                }
+ 
+                // 4. Dates
+                if (fromDate === "") { return showWarn("Please select From Date"); }
+                if (toDate === "") { return showWarn("Please select To Date"); }
+ 
+                var f1 = getPickedDate("#txtFromDate");
+                var t1 = getPickedDate("#txtToDate");
+                if (f1 && t1 && f1 > t1) {
+                    return showWarn("From Date cannot be greater than To Date");
+                }
+ 
+                // empcode ~ from ~ to ~ category
+                indata = "PUNCHING_DETAILED_RPT^4~" + code + "~" + fromDate + "~" + toDate + "~" + category;
+            }
+            else {
+ 
+                // 3b. Branch
+                var branchId = $("#ddlBranch").val();
+ 
+                if (branchId === "-1" || branchId === "" || branchId === null) {
+                    return showWarn("Please select Branch");
+                }
+ 
+                var deptId = "";
+ 
+                if (!hasSessionBranch()) {
+                    deptId = $("#ddlDepartment").val();
+ 
+                    if (deptId === "" || deptId === null) {
+                        return showWarn("Please select Department");
+                    }
+                }
+ 
+                // 4. Dates
+                if (fromDate === "") { return showWarn("Please select From Date"); }
+                if (toDate === "") { return showWarn("Please select To Date"); }
+ 
+                var f2 = getPickedDate("#txtFromDate");
+                var t2 = getPickedDate("#txtToDate");
+                if (f2 && t2 && f2 > t2) {
+                    return showWarn("From Date cannot be greater than To Date");
+                }
+ 
+                if (hasSessionBranch()) {
+                    // session branch exists: branchid ~ from ~ to ~ category
+                    indata = "PUNCHING_DETAILED_RPT^4~" + branchId + "~" + fromDate + "~" + toDate + "~" + category;
+                }
+                else {
+                    // session branch 0: branchid ~ deptid ~ from ~ to ~ category
+                    indata = "PUNCHING_DETAILED_RPT^4~" + branchId + "~" + deptId + "~" + fromDate + "~" + toDate + "~" + category;
+                }
+            }
+ 
+            GetReport(indata);
+        }
+ 
+        function GetReport(indata) {
+ 
+            $("#loadingOverlay").css("display", "flex");
+ 
+            $.ajax({
+                type: "GET",
+                url: GetLink(),
+                data: { datas: indata },
+ 
+                success: function (response) {
+ 
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+ 
+                    console.log(indata);
+                    console.log(data);
+ 
+                    // TODO: show report / export using "data"
+                },
+ 
+                error: function () {
+                    Swal.fire({
+                        icon: "error",
+                        text: "Unable to load report"
+                    });
+                },
+ 
+                complete: function () {
+                    $("#loadingOverlay").hide();
+                }
+            });
+        }
  
         function goToDashboard() {
  
