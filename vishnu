@@ -1,6 +1,6 @@
 @{
-    ViewData["Title"] = "EmployeeListReport";
-    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+    ViewData["Title"] = "Employee_List_Report";
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";a
 
     var root = ViewData["root"];
     var baseurl = ViewData["baseurl"];
