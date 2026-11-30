@@ -1,6 +1,6 @@
 @{
     ViewData["Title"] = "Employee_List_Report";
-    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";a
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml"; 
 
     var root = ViewData["root"];
     var baseurl = ViewData["baseurl"];
@@ -290,10 +290,6 @@
 
                 <div class="employee-box">
 
-                    <div class="section-title">
-                        <i class="fas fa-filter"></i> Search Criteria
-                    </div>
-
                     <div class="row">
 
                         <!-- AREA -->
@@ -351,43 +347,6 @@
         </div>
     </div>
 
-    <!-- REPORT -->
-    <div class="pagecontiner" id="reportWrap" style="display:none">
-        <div class="card p-3" id="reportCard">
-
-            <div class="card-body">
-
-                <div class="report-info mb-2">
-                    <span id="rptFor"></span>
-                    <span>Male: <b id="rptMale">0</b></span>
-                    <span>Female: <b id="rptFemale">0</b></span>
-                </div>
-
-                <div class="report-scroll">
-                    <table class="table table-sm table-bordered report-table">
-                        <thead>
-                            <tr>
-                                <th>BRANCH</th>
-                                <th>EMP CODE</th>
-                                <th>EMPLOYEE NAME</th>
-                                <th>JOIN DATE</th>
-                                <th>TYPE</th>
-                                <th>FIRM</th>
-                                <th>DESIGNATION</th>
-                                <th>DEPARTMENT</th>
-                                <th>POST</th>
-                                <th>SEX</th>
-                                <th>DISTRICT</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rptBody"></tbody>
-                    </table>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
     <!-- LOADER -->
     <div id="loadingOverlay">
         <div class="loader-content">
@@ -396,56 +355,145 @@
             <p>Please wait</p>
         </div>
     </div>
-
     <script>
+
+        var docViewed = {};
+        var suspiciousSubmitted = false;
+
         var root = '@ViewData["root"]';
         var empCode = '@ViewData["EmpCode"]';
         var baselink = '@ViewData["baseurl"]';
-        var firmId = '@ViewData["FirmID"]';
+        var sessionBranchId = '@ViewData["BrID"]';
 
-        var PAGE = "EMPLOYEE_LIST_RPT";
+        window.onload = function () {
 
-        // ---------- helpers ----------
-        function GetLink() {
-            return document.location.hostname === 'localhost'
-                ? "/HRM/getAPIData"
-                : `/${root}/HRM/getAPIData`;
-        }
+            LoadArea();
+
+            // Area Change
+            document.getElementById("ddlArea").addEventListener("change", function () {
+
+                var areaId = this.value;
+
+                if (areaId != "") {
+                    LoadBranch(areaId);
+                }
+                else {
+                    $("#ddlBranch").empty();
+                    $("#ddlBranch").append('<option value="">------ Select ------</option>');
+                }
+            });
+
+            // Confirm Button
+            document.getElementById("btnConfirm").addEventListener("click", function () {
+
+                var areaId = $("#ddlArea").val();
+                var branchId = $("#ddlBranch").val();
+                var allBranches = $("#chkAllBranches").is(":checked");
+
+                if (areaId == "" && !allBranches) {
+
+                    Swal.fire({
+                        icon: "warning",
+                        text: "Please Select Area and Branch"
+                    });
+                    return;
+                }
+
+                if (areaId == "") {
+
+                    Swal.fire({
+                        icon: "warning",
+                        text: "Please Select Area"
+                    });
+                    return;
+                }
+
+                if (branchId == "" && !allBranches) {
+
+                    Swal.fire({
+                        icon: "warning",
+                        text: "Please Select Branch"
+                    });
+                    return;
+                }
+
+                LoadReport(areaId, branchId);
+
+            });
+
+            // Exit Button
+            document.getElementById("btnExit").addEventListener("click", function () {
+                goToDashboard();
+            });
+
+            // All Branches Checkbox
+            document.getElementById("chkAllBranches").addEventListener("change", function () {
+
+                if (this.checked) {
+                    document.getElementById("divBranch").style.display = "none";
+                    document.getElementById("ddlBranch").value = "";
+                }
+                else {
+                    document.getElementById("divBranch").style.display = "block";
+                }
+            });
+        };
 
         function goToDashboard() {
-            var url = (document.location.hostname === 'localhost')
-                ? "/Home/Dashboard"
-                : baselink + root + "/Home/Dashboard";
+
+            let url = "";
+
+            if (document.location.hostname === 'localhost') {
+                url = "/Home/Dashboard";
+            }
+            else {
+                url = baselink + root + "/Home/Dashboard";
+            }
 
             window.location.href = url;
         }
 
-        function showWarn(msg) {
-            Swal.fire({ icon: "warning", text: msg, confirmButtonText: "OK" });
-            return false;
+        function GetLink() {
+
+            return document.location.hostname === 'localhost'
+                ? "/HRM/getAPIData"
+                : "/" + root + "/HRM/getAPIData";
         }
 
-        function esc(v) {
-            return $("<div>").text(v === null || v === undefined ? "" : v).html();
-        }
+        function LoadArea() {
 
-        // Read a column from a result row, ignoring upper/lower case
-        function pick(row, ...names) {
-            var keys = Object.keys(row);
-            for (var n = 0; n < names.length; n++) {
-                for (var k = 0; k < keys.length; k++) {
-                    if (keys[k].toUpperCase() === names[n]) {
-                        return row[keys[k]];
-                    }
+            var indata = "EMPLOYEE_DETAILED_RPT^2~" + empCode + "~1";
+
+            $.ajax({
+                type: "GET",
+                url: GetLink(),
+                data: { datas: indata },
+                success: function (response) {
+
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+
+                    $("#ddlArea").empty();
+                    $("#ddlArea").append('<option value="">------ Select ------</option>');
+
+                    $.each(data, function (i, item) {
+
+                        $("#ddlArea").append(
+                            $('<option>', {
+                                value: item.AREA_ID,
+                                text: item.AREA_NAME + ' - ' + item.AREA_ID
+                            })
+                        );
+
+                    });
                 }
-            }
-            return "";
+            });
         }
 
-        // One place for every API call
-        function CallApi(indata, onOk, errText) {
+        function LoadBranch(areaId) {
 
-            $("#loadingOverlay").css("display", "flex");
+            var indata = "EMPLOYEE_DETAILED_RPT^3~" + areaId;
 
             $.ajax({
                 type: "GET",
@@ -453,56 +501,38 @@
                 data: { datas: indata },
 
                 success: function (response) {
-                    var data = typeof response === "string" ? JSON.parse(response) : response;
-                    onOk(data);
-                },
 
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+
+                    $("#ddlBranch").empty();
+                    $("#ddlBranch").append('<option value="">------ Select ------</option>');
+
+                    $.each(data, function (i, item) {
+
+                        $("#ddlBranch").append(
+                            $('<option>', {
+                                value: item.BRANCH_ID,
+                                text: item.BRANCH_NAME
+                            })
+                        );
+
+                    });
+
+                },
                 error: function () {
-                    Swal.fire({ icon: "error", text: errText });
-                },
 
-                complete: function () {
-                    $("#loadingOverlay").hide();
+                    Swal.fire({
+                        icon: "error",
+                        text: "Unable to load branches"
+                    });
                 }
             });
         }
+        function LoadReport(areaId, branchId) {
 
-        // ---------- page load ----------
-        window.onload = function () {
-
-            Check();
-            LoadAreas();
-
-            $("#ddlArea").on("change", function () {
-                HideReport();
-                LoadBranches($(this).val());
-            });
-
-            $("#ddlBranch").on("change", HideReport);
-
-            // "Select all branches in area": hide branch, report is area-wise
-            $("#chkAllBranches").on("change", function () {
-                HideReport();
-                if (this.checked) {
-                    $("#divBranch").hide();
-                } else {
-                    $("#divBranch").show();
-                }
-            });
-
-            $("#btnConfirm").on("click", ConfirmClick);
-            $("#btnExit").on("click", goToDashboard);
-        };
-
-        function HideReport() {
-            $("#reportWrap").hide();
-            $("#rptBody").empty();
-        }
-
-        // flag 1 : page access check
-        function Check() {
-
-            var indata = PAGE + "^1~" + empCode + "~1";
+            var indata = "EMPLOYEE_DETAILED_RPT^4~" + areaId + "~" + branchId;
 
             $.ajax({
                 type: "GET",
@@ -510,142 +540,34 @@
                 data: { datas: indata },
 
                 success: function (response) {
-                    var data = typeof response === "string" ? JSON.parse(response) : response;
 
-                    if (data && data.length > 0 && String(data[0].RESULT) === "111") {
-                        Swal.fire({
-                            text: "You are not authorized to access this page",
-                            icon: "error",
-                            confirmButtonText: "OK"
-                        }).then(function () {
-                            goToDashboard();
-                        });
-                    }
+                    var data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+
+                    console.log("FLAG 4 Response :", data);
+
+                    // Bind Report Here
                 },
 
                 error: function () {
-                    Swal.fire({ icon: "error", text: "Error checking page access" });
+
+                    Swal.fire({
+                        icon: "error",
+                        text: "Error Loading Report"
+                    });
                 }
             });
         }
 
-        // flag 2 : area list
-        function LoadAreas() {
-
-            CallApi(PAGE + "^2~" + empCode + "~" + firmId, function (data) {
-
-                $("#ddlArea").empty().append('<option value="">------ Select ------</option>');
-
-                $.each(data, function (i, r) {
-                    $("#ddlArea").append(
-                        '<option value="' + esc(pick(r, "AREA_ID")) + '">' +
-                        esc(pick(r, "AREA_NAME")) + '</option>');
-                });
-
-            }, "Unable to load area details");
-        }
-
-        // flag 3 : branch list of the selected area
-        function LoadBranches(areaId) {
-
-            $("#ddlBranch").empty().append('<option value="">------ Select ------</option>');
-
-            if (!areaId) { return; }
-
-            CallApi(PAGE + "^3~" + empCode + "~" + firmId + "~" + areaId, function (data) {
-
-                $.each(data, function (i, r) {
-                    $("#ddlBranch").append(
-                        '<option value="' + esc(pick(r, "BRANCH_ID")) + '">' +
-                        esc(pick(r, "BRANCH_NAME")) + '</option>');
-                });
-
-            }, "Unable to load branch details");
-        }
-
-        // ---------- confirm ----------
-        function ConfirmClick() {
-
-            var areaId = $("#ddlArea").val();
-            var allBranches = $("#chkAllBranches").is(":checked");
-
-            if (!areaId) {
-                return showWarn("Please select Area");
-            }
-
-            var indata = "";
-            var label = "";
-
-            if (allBranches) {
-                // flag 5 : area-wise (all branches in the area)
-                indata = PAGE + "^5~" + empCode + "~" + firmId + "~" + areaId;
-                label = "AREA: " + $("#ddlArea option:selected").text();
-            }
-            else {
-                var branchId = $("#ddlBranch").val();
-
-                if (!branchId) {
-                    return showWarn("Please select Branch");
-                }
-
-                // flag 4 : branch-wise
-                indata = PAGE + "^4~" + empCode + "~" + firmId + "~" + branchId;
-                label = "BRANCH: " + $("#ddlBranch option:selected").text();
-            }
-
-            CallApi(indata, function (data) {
-
-                if (data && data.length > 0 && data[0].STATUS === "FAIL") {
-                    Swal.fire({ icon: "error", text: data[0].MSG || "Invalid Entry" });
-                    return;
-                }
-
-                RenderReport(data, label);
-
-            }, "Unable to load report");
-        }
-
-        function RenderReport(data, label) {
-
-            var html = "";
-            var male = 0;
-            var female = 0;
-
-            if (!data || data.length === 0) {
-                html = '<tr><td colspan="11" class="text-center py-4">No records found</td></tr>';
-            }
-            else {
-                $.each(data, function (i, r) {
-
-                    var sex = String(pick(r, "SEX")).toUpperCase();
-                    if (sex === "MALE") { male++; }
-                    else if (sex === "FEMALE") { female++; }
-
-                    html += "<tr>" +
-                        "<td>" + esc(pick(r, "BRANCH_NAME")) + "</td>" +
-                        "<td class='text-center'>" + esc(pick(r, "EMP_CODE")) + "</td>" +
-                        "<td>" + esc(pick(r, "EMP_NAME")) + "</td>" +
-                        "<td>" + esc(pick(r, "JOIN_DATE")) + "</td>" +
-                        "<td>" + esc(pick(r, "TYPE")) + "</td>" +
-                        "<td>" + esc(pick(r, "FIRM_ABBR")) + "</td>" +
-                        "<td>" + esc(pick(r, "DESIGNATION")) + "</td>" +
-                        "<td>" + esc(pick(r, "DEP_NAME")) + "</td>" +
-                        "<td>" + esc(pick(r, "POST_NAME")) + "</td>" +
-                        "<td class='text-center'>" + esc(pick(r, "SEX")) + "</td>" +
-                        "<td>" + esc(pick(r, "DISTRICT_NAME")) + "</td>" +
-                        "</tr>";
-                });
-            }
-
-            $("#rptFor").text(label);
-            $("#rptMale").text(male);
-            $("#rptFemale").text(female);
-            $("#rptBody").html(html);
-            $("#reportWrap").show();
-
-            $("html, body").animate({ scrollTop: $("#reportWrap").offset().top - 10 }, 300);
-        }
     </script>
+   
+   
 
 </body>
 </html>
+
+
+
+
+[{"BRANCH_NAME":"EDAPPALLY","EMP_CODE":321865,"EMP_NAME":"MARY NEENU P S","JOIN_DATE":"16-JUN-2016","TYPE":"REGULAR","FIRM_ABBR":"MAFIL","DESIGNATION":"JR. OFFICER","DEP_NAME":"GOLD LOAN","POST_NAME":"B.H (G)","SEX":"FEMALE","DISTRICT_NAME":"ERNAKULAM"},{"BRANCH_NAME":"EDAPPALLY","EMP_CODE":347332,"EMP_NAME":"KAMESH  M","JOIN_DATE":"21-DEC-2018","TYPE":"REGULAR","FIRM_ABBR":"MAFIL","DESIGNATION":"JR. OFFICER","DEP_NAME":"GOLD LOAN","POST_NAME":"B.H (G)","SEX":"MALE","DISTRICT_NAME":"ERNAKULAM"},{"BRANCH_NAME":"EDAPPALLY","EMP_CODE":999265,"EMP_NAME":"KAMAL  NATH","JOIN_DATE":"20-AUG-2026","TYPE":"REGULAR","FIRM_ABBR":"MAFIL","DESIGNATION":"JR. OFFICER","DEP_NAME":"GOLD LOAN","POST_NAME":"B.H_New (G)","SEX":"MALE","DISTRICT_NAME":"ERNAKULAM"}]
