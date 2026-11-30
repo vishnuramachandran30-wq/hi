@@ -177,8 +177,21 @@
                 vertical-align: middle;
             }
 
-            .report-table tbody tr:nth-child(even) {
-                background: #f5f7f8;
+            .report-table .branch-row td {
+                background: #d7ebe9;
+                color: #1b7571;
+                font-weight: 700;
+                font-size: 12px;
+                text-transform: uppercase;
+            }
+
+            .report-table .subtotal-row td {
+                background: #f1f3f4;
+                font-weight: 700;
+            }
+
+            .report-table .subtotal-row span {
+                margin-right: 22px;
             }
 
         .custom-btn {
@@ -358,18 +371,22 @@
 
             <div class="card-body">
 
-                <!-- counts on the left -->
-                <div class="report-info mb-2">
-                    <span>Total: <b id="rptTotal">0</b></span>
-                    <span>Male: <b id="rptMale">0</b></span>
-                    <span>Female: <b id="rptFemale">0</b></span>
+                <!-- counts on the left, Export button on the right -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="report-info">
+                        <span>Total: <b id="rptTotal">0</b></span>
+                        <span>Male: <b id="rptMale">0</b></span>
+                        <span>Female: <b id="rptFemale">0</b></span>
+                    </div>
+                    <button type="button" class="btn btn-submit custom-btn" id="btnExport">
+                        <i class="fa fa-file-excel"></i> Export
+                    </button>
                 </div>
 
                 <div class="report-scroll">
                     <table class="table table-sm table-bordered report-table">
                         <thead>
                             <tr>
-                                <th>BRANCH</th>
                                 <th>EMP CODE</th>
                                 <th>EMPLOYEE NAME</th>
                                 <th>JOIN DATE</th>
@@ -626,45 +643,78 @@
             $("#rptBody").empty();
         }
 
+        function CountSex(rows) {
+            var male = 0, female = 0;
+
+            $.each(rows, function (i, r) {
+                var sex = String(r.SEX === null || r.SEX === undefined ? "" : r.SEX).toUpperCase();
+                if (sex === "MALE") { male++; }
+                else if (sex === "FEMALE") { female++; }
+            });
+
+            return { total: rows.length, male: male, female: female };
+        }
+
         function RenderReport(data) {
 
             var html = "";
-            var total = 0;
-            var male = 0;
-            var female = 0;
+            var all = CountSex(data || []);
 
             if (!data || data.length === 0) {
-                html = '<tr><td colspan="11" class="text-center py-4">No records found</td></tr>';
+                html = '<tr><td colspan="10" class="text-center py-4">No records found</td></tr>';
             }
             else {
-                total = data.length;
+                // group the rows by branch (keeps the order the branches arrive in)
+                var order = [];
+                var groups = {};
 
                 $.each(data, function (i, r) {
+                    var key = r.BRANCH_NAME === null || r.BRANCH_NAME === undefined ? "" : r.BRANCH_NAME;
 
-                    var sex = String(r.SEX === null || r.SEX === undefined ? "" : r.SEX).toUpperCase();
+                    if (!groups[key]) {
+                        groups[key] = [];
+                        order.push(key);
+                    }
+                    groups[key].push(r);
+                });
 
-                    if (sex === "MALE") { male++; }
-                    else if (sex === "FEMALE") { female++; }
+                $.each(order, function (g, branch) {
 
-                    html += "<tr>" +
-                        "<td>" + esc(r.BRANCH_NAME) + "</td>" +
-                        "<td class='text-center'>" + esc(r.EMP_CODE) + "</td>" +
-                        "<td>" + esc(r.EMP_NAME) + "</td>" +
-                        "<td>" + esc(r.JOIN_DATE) + "</td>" +
-                        "<td>" + esc(r.TYPE) + "</td>" +
-                        "<td>" + esc(r.FIRM_ABBR) + "</td>" +
-                        "<td>" + esc(r.DESIGNATION) + "</td>" +
-                        "<td>" + esc(r.DEP_NAME) + "</td>" +
-                        "<td>" + esc(r.POST_NAME) + "</td>" +
-                        "<td class='text-center'>" + esc(r.SEX) + "</td>" +
-                        "<td>" + esc(r.DISTRICT_NAME) + "</td>" +
-                        "</tr>";
+                    var rows = groups[branch];
+                    var c = CountSex(rows);
+
+                    // branch name on top
+                    html += '<tr class="branch-row"><td colspan="10">' + esc(branch) + '</td></tr>';
+
+                    // employees of that branch
+                    $.each(rows, function (i, r) {
+                        html += "<tr>" +
+                            "<td class='text-center'>" + esc(r.EMP_CODE) + "</td>" +
+                            "<td>" + esc(r.EMP_NAME) + "</td>" +
+                            "<td>" + esc(r.JOIN_DATE) + "</td>" +
+                            "<td>" + esc(r.TYPE) + "</td>" +
+                            "<td>" + esc(r.FIRM_ABBR) + "</td>" +
+                            "<td>" + esc(r.DESIGNATION) + "</td>" +
+                            "<td>" + esc(r.DEP_NAME) + "</td>" +
+                            "<td>" + esc(r.POST_NAME) + "</td>" +
+                            "<td class='text-center'>" + esc(r.SEX) + "</td>" +
+                            "<td>" + esc(r.DISTRICT_NAME) + "</td>" +
+                            "</tr>";
+                    });
+
+                    // total, male, female of that branch
+                    html += '<tr class="subtotal-row"><td colspan="10">' +
+                        '<span>Total: ' + c.total + '</span>' +
+                        '<span>Male: ' + c.male + '</span>' +
+                        '<span>Female: ' + c.female + '</span>' +
+                        '</td></tr>';
                 });
             }
 
-            $("#rptTotal").text(total);
-            $("#rptMale").text(male);
-            $("#rptFemale").text(female);
+            // whole report (all branches together)
+            $("#rptTotal").text(all.total);
+            $("#rptMale").text(all.male);
+            $("#rptFemale").text(all.female);
             $("#rptBody").html(html);
             $("#reportWrap").show();
 
