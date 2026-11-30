@@ -152,10 +152,11 @@
             font-size: 12px;
             font-weight: 600;
             color: #263238;
+            text-align: left;
         }
 
             .report-info span {
-                margin-right: 18px;
+                margin-right: 22px;
             }
 
         .report-scroll {
@@ -347,6 +348,48 @@
         </div>
     </div>
 
+    <!-- REPORT -->
+    <div class="pagecontiner" id="reportWrap" style="display:none">
+        <div class="card p-3" id="reportCard">
+
+            <div class="card-header">
+                <h5><i class="fas fa-table"></i> Employee Report</h5>
+            </div>
+
+            <div class="card-body">
+
+                <!-- counts on the left -->
+                <div class="report-info mb-2">
+                    <span>Total: <b id="rptTotal">0</b></span>
+                    <span>Male: <b id="rptMale">0</b></span>
+                    <span>Female: <b id="rptFemale">0</b></span>
+                </div>
+
+                <div class="report-scroll">
+                    <table class="table table-sm table-bordered report-table">
+                        <thead>
+                            <tr>
+                                <th>BRANCH</th>
+                                <th>EMP CODE</th>
+                                <th>EMPLOYEE NAME</th>
+                                <th>JOIN DATE</th>
+                                <th>TYPE</th>
+                                <th>FIRM</th>
+                                <th>DESIGNATION</th>
+                                <th>DEPARTMENT</th>
+                                <th>POST</th>
+                                <th>SEX</th>
+                                <th>DISTRICT</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rptBody"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <!-- LOADER -->
     <div id="loadingOverlay">
         <div class="loader-content">
@@ -372,6 +415,8 @@
             // Area Change
             document.getElementById("ddlArea").addEventListener("change", function () {
 
+                HideReport();
+
                 var areaId = this.value;
 
                 if (areaId != "") {
@@ -381,6 +426,11 @@
                     $("#ddlBranch").empty();
                     $("#ddlBranch").append('<option value="">------ Select ------</option>');
                 }
+            });
+
+            // Branch Change
+            document.getElementById("ddlBranch").addEventListener("change", function () {
+                HideReport();
             });
 
             // Confirm Button
@@ -428,6 +478,8 @@
 
             // All Branches Checkbox
             document.getElementById("chkAllBranches").addEventListener("change", function () {
+
+                HideReport();
 
                 if (this.checked) {
                     document.getElementById("divBranch").style.display = "none";
@@ -530,9 +582,12 @@
                 }
             });
         }
+
         function LoadReport(areaId, branchId) {
 
             var indata = "EMPLOYEE_DETAILED_RPT^4~" + areaId + "~" + branchId;
+
+            $("#loadingOverlay").css("display", "flex");
 
             $.ajax({
                 type: "GET",
@@ -545,9 +600,7 @@
                         ? JSON.parse(response)
                         : response;
 
-                    console.log("FLAG 4 Response :", data);
-
-                    // Bind Report Here
+                    RenderReport(data);
                 },
 
                 error: function () {
@@ -556,18 +609,69 @@
                         icon: "error",
                         text: "Error Loading Report"
                     });
+                },
+
+                complete: function () {
+                    $("#loadingOverlay").hide();
                 }
             });
         }
 
+        function esc(v) {
+            return $("<div>").text(v === null || v === undefined ? "" : v).html();
+        }
+
+        function HideReport() {
+            $("#reportWrap").hide();
+            $("#rptBody").empty();
+        }
+
+        function RenderReport(data) {
+
+            var html = "";
+            var total = 0;
+            var male = 0;
+            var female = 0;
+
+            if (!data || data.length === 0) {
+                html = '<tr><td colspan="11" class="text-center py-4">No records found</td></tr>';
+            }
+            else {
+                total = data.length;
+
+                $.each(data, function (i, r) {
+
+                    var sex = String(r.SEX === null || r.SEX === undefined ? "" : r.SEX).toUpperCase();
+
+                    if (sex === "MALE") { male++; }
+                    else if (sex === "FEMALE") { female++; }
+
+                    html += "<tr>" +
+                        "<td>" + esc(r.BRANCH_NAME) + "</td>" +
+                        "<td class='text-center'>" + esc(r.EMP_CODE) + "</td>" +
+                        "<td>" + esc(r.EMP_NAME) + "</td>" +
+                        "<td>" + esc(r.JOIN_DATE) + "</td>" +
+                        "<td>" + esc(r.TYPE) + "</td>" +
+                        "<td>" + esc(r.FIRM_ABBR) + "</td>" +
+                        "<td>" + esc(r.DESIGNATION) + "</td>" +
+                        "<td>" + esc(r.DEP_NAME) + "</td>" +
+                        "<td>" + esc(r.POST_NAME) + "</td>" +
+                        "<td class='text-center'>" + esc(r.SEX) + "</td>" +
+                        "<td>" + esc(r.DISTRICT_NAME) + "</td>" +
+                        "</tr>";
+                });
+            }
+
+            $("#rptTotal").text(total);
+            $("#rptMale").text(male);
+            $("#rptFemale").text(female);
+            $("#rptBody").html(html);
+            $("#reportWrap").show();
+
+            $("html, body").animate({ scrollTop: $("#reportWrap").offset().top - 10 }, 300);
+        }
+
     </script>
-   
-   
 
 </body>
 </html>
-
-
-
-
-[{"BRANCH_NAME":"EDAPPALLY","EMP_CODE":321865,"EMP_NAME":"MARY NEENU P S","JOIN_DATE":"16-JUN-2016","TYPE":"REGULAR","FIRM_ABBR":"MAFIL","DESIGNATION":"JR. OFFICER","DEP_NAME":"GOLD LOAN","POST_NAME":"B.H (G)","SEX":"FEMALE","DISTRICT_NAME":"ERNAKULAM"},{"BRANCH_NAME":"EDAPPALLY","EMP_CODE":347332,"EMP_NAME":"KAMESH  M","JOIN_DATE":"21-DEC-2018","TYPE":"REGULAR","FIRM_ABBR":"MAFIL","DESIGNATION":"JR. OFFICER","DEP_NAME":"GOLD LOAN","POST_NAME":"B.H (G)","SEX":"MALE","DISTRICT_NAME":"ERNAKULAM"},{"BRANCH_NAME":"EDAPPALLY","EMP_CODE":999265,"EMP_NAME":"KAMAL  NATH","JOIN_DATE":"20-AUG-2026","TYPE":"REGULAR","FIRM_ABBR":"MAFIL","DESIGNATION":"JR. OFFICER","DEP_NAME":"GOLD LOAN","POST_NAME":"B.H_New (G)","SEX":"MALE","DISTRICT_NAME":"ERNAKULAM"}]
