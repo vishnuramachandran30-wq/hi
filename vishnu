@@ -181,19 +181,28 @@
                 background: #d7ebe9;
                 color: #1b7571;
                 font-weight: 700;
-                font-size: 12px;
+                font-size: 13px;
                 text-transform: uppercase;
+                text-align: center;
             }
 
             .report-table .subtotal-row td {
                 background: #f1f3f4;
                 font-weight: 700;
+                text-align: center;
             }
 
             .report-table .subtotal-row span {
-                margin-right: 22px;
+                margin: 0 14px;
             }
 
+            .report-table .col-head-row td {
+                background: #1b7571;
+                color: #fff;
+                font-weight: 600;
+                border-color: #1b7571;
+            }
+    
         .custom-btn {
             min-width: 100px;
             height: 32px;
@@ -393,20 +402,6 @@
 
                 <div class="report-scroll">
                     <table class="table table-sm table-bordered report-table">
-                        <thead>
-                            <tr>
-                                <th>EMP CODE</th>
-                                <th>EMPLOYEE NAME</th>
-                                <th>JOIN DATE</th>
-                                <th>TYPE</th>
-                                <th>FIRM</th>
-                                <th>DESIGNATION</th>
-                                <th>DEPARTMENT</th>
-                                <th>POST</th>
-                                <th>SEX</th>
-                                <th>DISTRICT</th>
-                            </tr>
-                        </thead>
                         <tbody id="rptBody"></tbody>
                     </table>
                 </div>
@@ -732,10 +727,23 @@
                     var rows = groups[branch];
                     var c = CountSex(rows);
 
-                    // branch name on top
+                    // 1. branch name (centre)
                     html += '<tr class="branch-row"><td colspan="10">' + esc(branch) + '</td></tr>';
 
-                    // employees of that branch
+                    // 2. total, male, female of that branch
+                    html += '<tr class="subtotal-row"><td colspan="10">' +
+                        '<span>Total Employees: ' + c.total + '</span>' +
+                        '<span>Male: ' + c.male + '</span>' +
+                        '<span>Female: ' + c.female + '</span>' +
+                        '</td></tr>';
+
+                    // 3. column headings
+                    html += '<tr class="col-head-row">' +
+                        '<td>EMP CODE</td><td>EMPLOYEE NAME</td><td>JOIN DATE</td><td>TYPE</td>' +
+                        '<td>FIRM</td><td>DESIGNATION</td><td>DEPARTMENT</td><td>POST</td>' +
+                        '<td>SEX</td><td>DISTRICT</td></tr>';
+
+                    // 4. employee details
                     $.each(rows, function (i, r) {
                         html += "<tr>" +
                             "<td class='text-center'>" + esc(r.EMP_CODE) + "</td>" +
@@ -750,13 +758,6 @@
                             "<td>" + esc(r.DISTRICT_NAME) + "</td>" +
                             "</tr>";
                     });
-
-                    // total, male, female of that branch
-                    html += '<tr class="subtotal-row"><td colspan="10">' +
-                        '<span>Total: ' + c.total + '</span>' +
-                        '<span>Male: ' + c.male + '</span>' +
-                        '<span>Female: ' + c.female + '</span>' +
-                        '</td></tr>';
                 });
             }
 
