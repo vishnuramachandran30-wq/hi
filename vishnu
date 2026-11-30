@@ -306,15 +306,23 @@
 
                     <div class="row">
 
-                        <!-- AREA -->
-                        <div class="col-md-6 mb-3">
+                        <!-- AREA (normal mode: Area -> Branch) -->
+                        <div class="col-md-6 mb-3" id="divArea">
                             <label class="field-label">AREA</label>
                             <select id="ddlArea" class="form-control">
                                 <option value="">------ Select ------</option>
                             </select>
                         </div>
 
-                        <!-- BRANCH (hidden when "all branches in area" is ticked) -->
+                        <!-- AREA (shown only when "select all branches in area" is ticked) -->
+                        <div class="col-md-6 mb-3" id="divAllArea" style="display:none">
+                            <label class="field-label">AREA</label>
+                            <select id="ddlAllArea" class="form-control">
+                                <option value="">------ Select ------</option>
+                            </select>
+                        </div>
+
+                        <!-- BRANCH (normal mode only) -->
                         <div class="col-md-6 mb-3" id="divBranch">
                             <label class="field-label">BRANCH</label>
                             <select id="ddlBranch" class="form-control">
@@ -453,12 +461,30 @@
             // Confirm Button
             document.getElementById("btnConfirm").addEventListener("click", function () {
 
-                var areaId = $("#ddlArea").val();
-                var branchId = $("#ddlBranch").val();
                 var allBranches = $("#chkAllBranches").is(":checked");
 
-                if (areaId == "" && !allBranches) {
+                // ticked: only the Area dropdown -> all branches of the area (flag 5)
+                if (allBranches) {
 
+                    var allAreaId = $("#ddlAllArea").val();
+
+                    if (allAreaId == "") {
+                        Swal.fire({
+                            icon: "warning",
+                            text: "Please Select Area"
+                        });
+                        return;
+                    }
+
+                    LoadReport(allAreaId, "");
+                    return;
+                }
+
+                // not ticked: Area -> Branch (flag 4)
+                var areaId = $("#ddlArea").val();
+                var branchId = $("#ddlBranch").val();
+
+                if (areaId == "" && branchId == "") {
                     Swal.fire({
                         icon: "warning",
                         text: "Please Select Area and Branch"
@@ -467,7 +493,6 @@
                 }
 
                 if (areaId == "") {
-
                     Swal.fire({
                         icon: "warning",
                         text: "Please Select Area"
@@ -475,8 +500,7 @@
                     return;
                 }
 
-                if (branchId == "" && !allBranches) {
-
+                if (branchId == "") {
                     Swal.fire({
                         icon: "warning",
                         text: "Please Select Branch"
@@ -493,17 +517,30 @@
                 goToDashboard();
             });
 
-            // All Branches Checkbox
+            // All Area dropdown change
+            document.getElementById("ddlAllArea").addEventListener("change", function () {
+                HideReport();
+            });
+
+            // "Select all branches in area" checkbox: clear every value and swap the dropdowns
             document.getElementById("chkAllBranches").addEventListener("change", function () {
 
                 HideReport();
 
+                $("#ddlArea").val("");
+                $("#ddlBranch").empty();
+                $("#ddlBranch").append('<option value="">------ Select ------</option>');
+                $("#ddlAllArea").val("");
+
                 if (this.checked) {
-                    document.getElementById("divBranch").style.display = "none";
-                    document.getElementById("ddlBranch").value = "";
+                    $("#divArea").hide();
+                    $("#divBranch").hide();
+                    $("#divAllArea").show();
                 }
                 else {
-                    document.getElementById("divBranch").style.display = "block";
+                    $("#divAllArea").hide();
+                    $("#divArea").show();
+                    $("#divBranch").show();
                 }
             });
         };
@@ -556,6 +593,9 @@
                         );
 
                     });
+
+                    // same area list for the "all branches" dropdown
+                    $("#ddlAllArea").html($("#ddlArea").html());
                 }
             });
         }
