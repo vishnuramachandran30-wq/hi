@@ -602,7 +602,16 @@
 
         function LoadReport(areaId, branchId) {
 
-            var indata = "EMPLOYEE_DETAILED_RPT^4~" + areaId + "~" + branchId;
+            var indata = "";
+
+            if ($("#chkAllBranches").is(":checked")) {
+                // all branches in the area -> flag 5, only area id
+                indata = "EMPLOYEE_DETAILED_RPT^5~" + areaId;
+            }
+            else {
+                // single branch -> flag 4, area id + branch id
+                indata = "EMPLOYEE_DETAILED_RPT^4~" + areaId + "~" + branchId;
+            }
 
             $("#loadingOverlay").css("display", "flex");
 
