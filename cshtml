@@ -1,1 +1,19 @@
-private readonly DataEncryption _encryption;
+public HrAlertNewController(
+    ILogger<HrAlertNewController> logger,
+    DecryptionRepo repo,
+    GetDataRepo grepo,
+    PostDataRepo Prepo,
+    IConfiguration configuration,
+    DataEncryption encryption)
+{
+    _logger = logger;
+    _repo = repo;
+    _Grepo = grepo;
+    _Prepo = Prepo;
+    _configuration = configuration;
+    _encryption = encryption;
+
+    baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
+    rootfolder = _configuration.GetValue<string>("BasValues:root");
+    OTPacc_id = _configuration.GetValue<int>("BasValues:otp_acc_id");
+}
