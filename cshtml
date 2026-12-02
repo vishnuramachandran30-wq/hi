@@ -1,0 +1,63 @@
+
+using System.Security.Cryptography;
+using System.Text;
+
+public class DataEncryption
+{
+    private readonly IConfiguration _configuration;
+
+    public DataEncryption(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
+    public string Encrypt(string plainText)
+    {
+        string key = _configuration["Encryption:Key"];
+
+        byte[] keyBytes = Convert.FromBase64String(key);
+
+        using (Aes aes = Aes.Create())
+        {
+            aes.Key = keyBytes;
+            aes.GenerateIV();
+
+            using (var encryptor = aes.CreateEncryptor())
+            {
+                byte[] inputBytes = Encoding.UTF8.GetBytes(plainText);
+
+                byte[] encrypted = encryptor.TransformFinalBlock(
+                    inputBytes, 0, inputBytes.Length);
+
+                return Convert.ToBase64String(aes.IV) + ":" +
+                       Convert.ToBase64String(encrypted);
+            }
+        }
+    }
+
+    public string Decrypt(string encryptedText)
+    {
+        string key = _configuration["Encryption:Key"];
+
+        byte[] keyBytes = Convert.FromBase64String(key);
+
+        string[] parts = encryptedText.Split(':');
+
+        byte[] iv = Convert.FromBase64String(parts[0]);
+        byte[] cipherBytes = Convert.FromBase64String(parts[1]);
+
+        using (Aes aes = Aes.Create())
+        {
+            aes.Key = keyBytes;
+            aes.IV = iv;
+
+            using (var decryptor = aes.CreateDecryptor())
+            {
+                byte[] decrypted = decryptor.TransformFinalBlock(
+                    cipherBytes, 0, cipherBytes.Length);
+
+                return Encoding.UTF8.GetString(decrypted);
+            }
+        }
+    }
+}
