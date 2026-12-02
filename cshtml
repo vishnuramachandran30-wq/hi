@@ -1,19 +1,29 @@
-public HrAlertNewController(
-    ILogger<HrAlertNewController> logger,
-    DecryptionRepo repo,
-    GetDataRepo grepo,
-    PostDataRepo Prepo,
-    IConfiguration configuration,
-    DataEncryption encryption)
+ public string getAPIData(string datas)
 {
-    _logger = logger;
-    _repo = repo;
-    _Grepo = grepo;
-    _Prepo = Prepo;
-    _configuration = configuration;
-    _encryption = encryption;
+    try
+    {
+        // Step 4: Encrypted data decrypt ചെയ്യുന്നു
+        string decryptedData = _encryption.Decrypt(datas);
 
-    baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
-    rootfolder = _configuration.GetValue<string>("BasValues:root");
-    OTPacc_id = _configuration.GetValue<int>("BasValues:otp_acc_id");
+        string[] DataArray = decryptedData.Split('^');
+
+        string flag = DataArray[0];
+        string indata = DataArray[1];
+
+        string ApiPath = "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
+        ApiPath = baseurl + ApiPath;
+
+        var token = HttpContext.Session.GetString("TokenValAPI");
+
+        var resData = _Grepo.GetInternalPageData(indata, flag, ApiPath, token);
+
+        resData = resData.Replace(@"{""RESP"":", @"");
+
+        return resData;
+    }
+    catch (Exception ex)
+    {
+        _logger.LogError(ex, "Error in getAPIData");
+        return null;
+    }
 }
