@@ -1,29 +1,78 @@
- public string getAPIData(string datas)
+
+using System.Security.Cryptography;
+using System.Text;
+
+public class DataEncryption
 {
-    try
+    private readonly IConfiguration _configuration;
+
+    public DataEncryption(IConfiguration configuration)
     {
-        // Step 4: Encrypted data decrypt ചെയ്യുന്നു
-        string decryptedData = _encryption.Decrypt(datas);
-
-        string[] DataArray = decryptedData.Split('^');
-
-        string flag = DataArray[0];
-        string indata = DataArray[1];
-
-        string ApiPath = "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
-        ApiPath = baseurl + ApiPath;
-
-        var token = HttpContext.Session.GetString("TokenValAPI");
-
-        var resData = _Grepo.GetInternalPageData(indata, flag, ApiPath, token);
-
-        resData = resData.Replace(@"{""RESP"":", @"");
-
-        return resData;
+        _configuration = configuration;
     }
-    catch (Exception ex)
+
+    public string Encrypt(string plainText)
     {
-        _logger.LogError(ex, "Error in getAPIData");
-        return null;
+        string key = _configuration["Encryption1:Key"];
+
+        byte[] keyBytes = Convert.FromBase64String(key);
+
+        using (Aes aes = Aes.Create())
+        {
+            aes.Key = keyBytes;
+            aes.GenerateIV();
+
+            using (var encryptor = aes.CreateEncryptor())
+            {
+                byte[] inputBytes = Encoding.UTF8.GetBytes(plainText);
+
+                byte[] encrypted = encryptor.TransformFinalBlock(
+                    inputBytes, 0, inputBytes.Length);
+
+                return Convert.ToBase64String(aes.IV) + ":" +
+                       Convert.ToBase64String(encrypted);
+            }
+        }
+    }
+
+    public string Decrypt(string encryptedText)
+    {
+        string key = _configuration["Encryption1:Key"];
+
+        if (string.IsNullOrEmpty(key))
+        {
+            throw new Exception("Encryption:Key not found in appsettings.json");
+        }
+
+        byte[] keyBytes = Convert.FromBase64String(key);
+
+        if (string.IsNullOrEmpty(encryptedText))
+        {
+            throw new Exception("Encrypted text is null or empty");
+        }
+
+        string[] parts = encryptedText.Split(':');
+
+        if (parts.Length != 2)
+        {
+            throw new Exception("Invalid encrypted text format");
+        }
+
+        byte[] iv = Convert.FromBase64String(parts[0]);
+        byte[] cipherBytes = Convert.FromBase64String(parts[1]);
+
+        using (Aes aes = Aes.Create())
+        {
+            aes.Key = keyBytes;
+            aes.IV = iv;
+
+            using (var decryptor = aes.CreateDecryptor())
+            {
+                byte[] decrypted = decryptor.TransformFinalBlock(
+                    cipherBytes, 0, cipherBytes.Length);
+
+                return Encoding.UTF8.GetString(decrypted);
+            }
+        }
     }
 }
