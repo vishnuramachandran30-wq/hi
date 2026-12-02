@@ -1,15 +1,32 @@
-[HttpGet]
-public IActionResult GetSessionKey()
-{
-    // ninte login session name ivide kodukkuka
-    if (string.IsNullOrEmpty(HttpContext.Session.GetString("EmpCode")))
-        return Unauthorized();
+var sessionKey = null;
 
-    var key = HttpContext.Session.GetString("EncKey");
-    if (string.IsNullOrEmpty(key))
-    {
-        key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-        HttpContext.Session.SetString("EncKey", key);
-    }
-    return Json(new { key });
+function loadKey(cb) {
+    var url = document.location.hostname === 'localhost'
+        ? "/HrAlertNew/GetSessionKey"
+        : "/" + root + "/HrAlertNew/GetSessionKey";
+
+    $.get(url, function (res) {
+        sessionKey = res.key;
+        cb();
+    }).fail(function () {
+        Swal.fire({ icon: "error", text: "Session expired. Please login again." });
+    });
+}
+
+function encryptData(plainText) {
+    var key = CryptoJS.enc.Base64.parse(sessionKey);
+    var iv = CryptoJS.lib.WordArray.random(16);
+
+    var encrypted = CryptoJS.AES.encrypt(plainText, key, {
+        iv: iv,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7
+    });
+
+    return CryptoJS.enc.Base64.stringify(iv) + ":" +
+           encrypted.ciphertext.toString(CryptoJS.enc.Base64);
+}
+
+function esc(s) {
+    return $("<div>").text(s ?? '').html();
 }
