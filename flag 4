@@ -12,7 +12,6 @@
 
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
 
-    <!-- ✅ ADD JQUERY (REQUIRED) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -21,10 +20,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
+    <!-- CryptoJS (needed by encryption.js) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+
+    <!-- Common encryption (session key based, no hard-coded key) -->
+    <script src="~/js/encryption.js"></script>
 
     <style>
 
@@ -86,7 +91,7 @@
         /* Separate Heading */
 
         .section-title {
-            margin: 10px 10px 10px; /* increased bottom gap */
+            margin: 10px 10px 10px;
             font-size: 13px;
             font-weight: 600;
             color: black;
@@ -447,8 +452,7 @@
 
             </div>
 
-
-            <!-- Button Row with extra top gap -->
+            <!-- Button Row -->
             <div class="col-md-12 text-center mt-3">
 
                 <button type="button"
@@ -472,83 +476,90 @@
             </div>
         </div>
     </div>
-        <div id="reportContent"></div>
-        <div class="modal fade"
-             id="checklistModal"
-             tabindex="-1">
 
-            <div class="modal-dialog modal-lg">
+    <div id="reportContent"></div>
 
-                <div class="modal-content">
+    <div class="modal fade"
+         id="checklistModal"
+         tabindex="-1">
 
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            Checklist Details
-                        </h5>
+        <div class="modal-dialog modal-lg">
 
-                        <button type="button"
-                                class="btn-close"
-                                data-bs-dismiss="modal">
-                        </button>
-                    </div>
+            <div class="modal-content">
 
-                    <div class="modal-body"
-                         id="checklistBody">
-                    </div>
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Checklist Details
+                    </h5>
 
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <div class="modal-body"
+                     id="checklistBody">
                 </div>
 
             </div>
+
         </div>
+    </div>
 
-        <script>
+    <script>
 
-            var root = '@ViewData["root"]';
-            var baselink = '@ViewData["baseurl"]';
+        var root = '@ViewData["root"]';
+        var baselink = '@ViewData["baseurl"]';
 
-            $(document).ready(function () {
+        // Global (was inside document.ready earlier, so other functions could not see it properly)
+        var fullData = [];
 
-                // Calendar
-                var fullData = [];
-                flatpickr("#txtFromDate", {
-                    dateFormat: "d/m/Y",
-                    maxDate: "today"
-                });
+        $(document).ready(function () {
 
-                flatpickr("#txtToDate", {
-                    dateFormat: "d/m/Y",
-                    maxDate: "today"
-                });
+            // Get session key from server (used to encrypt requests)
+            loadKey(function () { });
 
-                // View Button
+            // Calendar
+            flatpickr("#txtFromDate", {
+                dateFormat: "d/m/Y",
+                maxDate: "today"
+            });
 
-                $("#btnView").click(function () {
+            flatpickr("#txtToDate", {
+                dateFormat: "d/m/Y",
+                maxDate: "today"
+            });
 
-                    let fromDate = $("#txtFromDate").val().trim();
-                    let toDate = $("#txtToDate").val().trim();
+            // View Button
 
-                    if (fromDate == "") {
+            $("#btnView").click(function () {
 
-                        Swal.fire({
-                            icon: "warning",
-                            text: "Please select From Date."
-                        });
+                let fromDate = $("#txtFromDate").val().trim();
+                let toDate = $("#txtToDate").val().trim();
 
-                        return;
-                    }
+                if (fromDate == "") {
 
-                    if (toDate == "") {
+                    Swal.fire({
+                        icon: "warning",
+                        text: "Please select From Date."
+                    });
 
-                        Swal.fire({
-                            icon: "warning",
-                            text: "Please select To Date."
-                        });
+                    return;
+                }
 
-                        return;
-                    }
+                if (toDate == "") {
 
-                    let from = new Date(fromDate.split("/").reverse().join("-"));
-                    let to = new Date(toDate.split("/").reverse().join("-"));
+                    Swal.fire({
+                        icon: "warning",
+                        text: "Please select To Date."
+                    });
+
+                    return;
+                }
+
+                let from = new Date(fromDate.split("/").reverse().join("-"));
+                let to = new Date(toDate.split("/").reverse().join("-"));
 
                 if (from > to) {
 
@@ -566,111 +577,120 @@
 
                     return;
                 }
-                    LoadReport();
 
-                });
+                LoadReport();
 
-                // Export Button
+            });
 
-                $("#btnExport").click(function () {
+            // Export Button
 
-                    let table = $("#tblReport");
+            $("#btnExport").click(function () {
 
-                    if (table.length == 0) {
+                let table = $("#tblReport");
+
+                if (table.length == 0) {
+
+                    Swal.fire({
+                        icon: "warning",
+                        text: "No report data available for export."
+                    });
+
+                    return;
+                }
+
+                ExportToExcel();
+
+            });
+
+            // Exit Button
+
+            $("#btnExit").click(function () {
+
+                goToDashboard();
+
+            });
+
+            // View checklist (no inline onclick with data)
+            $(document).on("click", ".btn-checklist", function () {
+                showChecklist($(this).attr("data-emp"));
+            });
+
+        });
+
+        function GetLink() {
+            return document.location.hostname === 'localhost'
+                ? "/HrAlertNew/getAPIData"
+                : `/${root}/HrAlertNew/getAPIData`;
+        }
+
+        function goToDashboard() {
+
+            let url = "";
+
+            if (document.location.hostname === 'localhost') {
+
+                url = "/Home/Dashboard";
+            }
+            else {
+
+                url = baselink + root + "/Home/Dashboard";
+            }
+
+            window.location.href = url;
+        }
+
+        function LoadReport() {
+
+            // Key not loaded yet -> load and come back
+            if (!sessionKey) {
+                loadKey(LoadReport);
+                return;
+            }
+
+            let fromDate = FormatOracleDate($("#txtFromDate").val());
+            let toDate = FormatOracleDate($("#txtToDate").val());
+
+            let indata = "HR_ALERT_GET^14~" + fromDate + "~" + toDate;
+
+            let encryptedData = encryptData(indata);
+
+            $.ajax({
+                type: "GET",
+                url: GetLink(),
+                data: { datas: encryptedData },
+
+                success: function (response) {
+
+                    let data = typeof response === "string"
+                        ? JSON.parse(response)
+                        : response;
+
+                    if (!data || data.length == 0) {
 
                         Swal.fire({
-                            icon: "warning",
-                            text: "No report data available for export."
+                            icon: "info",
+                            text: "No data found."
                         });
+
+                        fullData = [];
+                        $("#reportContent").html("");
 
                         return;
                     }
 
-                    ExportToExcel();
+                    fullData = data;
+                    RenderReport(data);
+                },
 
-                });
+                error: function () {
 
-                // Exit Button
-
-                $("#btnExit").click(function () {
-
-                    goToDashboard();
-
-                });
-
+                    Swal.fire({
+                        icon: "error",
+                        text: "Error loading report."
+                    });
+                }
             });
-
-            function GetLink() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/getAPIData"
-                    : `/${root}/HrAlertNew/getAPIData`;
-            }
-
-            function goToDashboard() {
-
-                let url = "";
-
-                if (document.location.hostname === 'localhost') {
-
-                    url = "/Home/Dashboard";
-                }
-                else {
-
-                    url = baselink + root + "/Home/Dashboard";
-                }
-
-                window.location.href = url;
-            }
-
-            function LoadReport() {
-
-                let fromDate = FormatOracleDate($("#txtFromDate").val());
-                let toDate = FormatOracleDate($("#txtToDate").val());
-
-                let indata = "HR_ALERT_GET^14~" + fromDate + "~" + toDate;
-
-
-                $.ajax({
-                    type: "GET",
-                    url: GetLink(),
-                    data: { datas: indata },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (!data || data.length == 0) {
-
-                            Swal.fire({
-                                icon: "info",
-                                text: "No data found."
-                            });
-
-                            $("#reportContent").html("");
-                            $("#reportHeading").hide();
-                            $("#reportDiv").hide();
-
-                            return;
-                        }
-
-                        fullData = data;
-                        RenderReport(data);
-
-                        $("#reportHeading").show();
-                        $("#reportDiv").show();
-                    },
-
-                    error: function () {
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Error loading report."
-                        });
-                    }
-                });
-            }
+        }
 
         function RenderReport(data) {
 
@@ -703,21 +723,20 @@
 
             $.each(employees, function (key, row) {
 
+                // esc() prevents XSS
                 html += `
                 <tr>
-                    <td>${row.EMP_CODE}</td>
-                    <td>${row.EMP_NAME}</td>
-                    <td>${row.BRANCH_NAME}</td>
-                    <td>${row.DESIGNATION}</td>
-                            <td class="alert-reason-col">
-            ${row.ALERT_REASON || '-'}
-        </td>
-\                    <td>${row.ASSIGN_DT || '-'}</td>
-                    <td>${row.STATUS || '-'}</td>
+                    <td>${esc(row.EMP_CODE)}</td>
+                    <td>${esc(row.EMP_NAME)}</td>
+                    <td>${esc(row.BRANCH_NAME)}</td>
+                    <td>${esc(row.DESIGNATION)}</td>
+                    <td class="alert-reason-col">${esc(row.ALERT_REASON || '-')}</td>
+                    <td>${esc(row.ASSIGN_DT || '-')}</td>
+                    <td>${esc(row.STATUS || '-')}</td>
                     <td class="text-center">
                         <button type="button"
-                                class="btn btn-info btn-sm"
-                                onclick="showChecklist('${row.EMP_CODE}')">
+                                class="btn btn-info btn-sm btn-checklist"
+                                data-emp="${esc(row.EMP_CODE)}">
                             <i class="fa fa-eye"></i> View
                         </button>
                     </td>
@@ -732,36 +751,35 @@
             $("#reportContent").html(html);
         }
 
-            function FormatLabel(text) {
+        function FormatLabel(text) {
 
-                return text
-                    .replace(/_/g, ' ')
-                    .toLowerCase()
-                    .replace(/\b\w/g, function (c) {
+            return text
+                .replace(/_/g, ' ')
+                .toLowerCase()
+                .replace(/\b\w/g, function (c) {
 
-                        return c.toUpperCase();
-                    });
-            }
+                    return c.toUpperCase();
+                });
+        }
 
-            
+        function FormatOracleDate(dateStr) {
 
-            function FormatOracleDate(dateStr) {
+            var parts = dateStr.split('/');
 
-                var parts = dateStr.split('/');
+            var day = parts[0];
 
-                var day = parts[0];
+            var monthNames = [
+                "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+            ];
 
-                var monthNames = [
-                    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-                    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
-                ];
+            var month = monthNames[parseInt(parts[1]) - 1];
 
-                var month = monthNames[parseInt(parts[1]) - 1];
+            var year = parts[2];
 
-                var year = parts[2];
+            return day + "-" + month + "-" + year;
+        }
 
-                return day + "-" + month + "-" + year;
-            }
         function showChecklist(empCode) {
 
             let rows = fullData.filter(x => x.EMP_CODE == empCode);
@@ -769,7 +787,7 @@
             // Check checklist data exists
             let validChecklist = rows.filter(x =>
                 x.CHECKLIST != null &&
-                x.CHECKLIST.trim() !== ""
+                String(x.CHECKLIST).trim() !== ""
             );
 
             if (validChecklist.length === 0) {
@@ -800,9 +818,9 @@
                 html += `
                 <tr>
                     <td>${index + 1}</td>
-                    <td>${row.CHECKLIST}</td>
-                    <td>${row.CHECKLIST_REMARK || ''}</td>
-                    <td>${row.CHECKLIST_STATUS}</td>
+                    <td>${esc(row.CHECKLIST)}</td>
+                    <td>${esc(row.CHECKLIST_REMARK || '')}</td>
+                    <td>${esc(row.CHECKLIST_STATUS)}</td>
                 </tr>`;
             });
 
@@ -818,6 +836,7 @@
 
             modal.show();
         }
+
         function ExportToExcel() {
 
             let grouped = {};
@@ -826,11 +845,11 @@
 
                 let emp = row.EMP_CODE;
 
-
                 if (!grouped[emp]) {
 
                     grouped[emp] = {
                         EMP_CODE: row.EMP_CODE,
+                        EMP_NAME: row.EMP_NAME,
                         BRANCH_NAME: row.BRANCH_NAME,
                         DESIGNATION: row.DESIGNATION,
                         ALERT_REASON: row.ALERT_REASON,
@@ -848,9 +867,9 @@
 
                 grouped[emp].CHECKLIST_DETAILS += `
                     <tr>
-                        <td>${row.CHECKLIST || ''}</td>
-                        <td>${row.CHECKLIST_REMARK || ''}</td>
-                        <td>${row.CHECKLIST_STATUS || ''}</td>
+                        <td>${esc(row.CHECKLIST || '')}</td>
+                        <td>${esc(row.CHECKLIST_REMARK || '')}</td>
+                        <td>${esc(row.CHECKLIST_STATUS || '')}</td>
                     </tr>`;
             });
 
@@ -861,7 +880,7 @@
                     <th>Employee Name</th>
                     <th>Branch Name</th>
                     <th>Designation</th>
-                    <th>Alert Reason</th
+                    <th>Alert Reason</th>
                     <th>Assign Date</th>
                     <th>Status</th>
                     <th>Checklist Details</th>
@@ -873,13 +892,13 @@
 
                 html += `
                 <tr>
-                    <td>${row.EMP_CODE}</td>
-                    <td>${row.EMP_NAME}</td>
-                    <td>${row.BRANCH_NAME}</td>
-                    <td>${row.DESIGNATION}</td>
-                             <td>${row.ALERT_REASON || '-'}</td>
-            <td>${row.ASSIGN_DT || '-'}</td>
-                    <td>${row.STATUS}</td>
+                    <td>${esc(row.EMP_CODE)}</td>
+                    <td>${esc(row.EMP_NAME)}</td>
+                    <td>${esc(row.BRANCH_NAME)}</td>
+                    <td>${esc(row.DESIGNATION)}</td>
+                    <td>${esc(row.ALERT_REASON || '-')}</td>
+                    <td>${esc(row.ASSIGN_DT || '-')}</td>
+                    <td>${esc(row.STATUS)}</td>
                     <td>${row.CHECKLIST_DETAILS}</td>
                 </tr>`;
             });
@@ -900,7 +919,10 @@
             document.body.removeChild(link);
         }
 
-        </script>
+        // NOTE: encryptData(), loadKey() and esc() are in ~/js/encryption.js
+        // No encryption key is stored in this page.
+
+    </script>
 
 </body>
 </html>
