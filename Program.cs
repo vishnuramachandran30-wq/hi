@@ -4,7 +4,7 @@ SELECT x.emp_code,
        x.branch_name,
        x.designation,
        x.alert_reason,
-       x.alert_generation_date,
+       x.entr_dt as alert generation_date,
        x.checklist,
        x.checklist_remark,
        x.checklist_status,
@@ -62,7 +62,7 @@ SELECT x.emp_code,
                b.branch_name,
                d.designation,
                A.alert_reason,
-               TO_CHAR(z.alert_generation_date, 'DD-MON-YYYY') AS alert_generation_date,
+               TO_CHAR(z.entr_dt, 'DD-MON-YYYY') AS alert_generation_date,
                NULL AS checklist,
                NULL AS checklist_remark,
                'Not Verified' AS checklist_status,
@@ -176,11 +176,11 @@ SELECT x.emp_code,
           JOIN tbl_ma_common_alert z
             ON z.emp_code = Y.EMP_CODE
          WHERE z.module_id = 3444633
-           AND z.alert_generation_date >= TO_DATE('01-DEC-2026', 'DD-MON-YYYY')
-           AND z.alert_generation_date <  TO_DATE('03-DEC-2026', 'DD-MON-YYYY') + 1
+           AND z.entr_dt >= TO_DATE('01-DEC-2026', 'DD-MON-YYYY')
+           AND z.entr_dt <  TO_DATE('03-DEC-2026', 'DD-MON-YYYY') + 1
            AND NOT EXISTS (SELECT 1
                              FROM TBL_HRALERT_INSERT H
                             WHERE TO_CHAR(H.EMP_CODE) = A.EMP_CODE)
        ) x
  ORDER BY NVL(TO_DATE(x.assign_dt, 'DD-MON-YYYY'),
-              TO_DATE(x.alert_generation_date, 'DD-MON-YYYY')) DESC;
+              TO_DATE(x.entr_dt, 'DD-MON-YYYY')) DESC;
