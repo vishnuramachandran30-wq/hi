@@ -12,7 +12,6 @@
 
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
 
-    <!-- ✅ ADD JQUERY (REQUIRED) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -21,10 +20,16 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
+    <!-- CryptoJS (needed by encryption.js) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+
+    <!-- Common encryption (session key based, no hard-coded key) -->
+    <script src="~/js/encryption.js"></script>
 
     <style>
 
@@ -86,7 +91,7 @@
         /* Separate Heading */
 
         .section-title {
-            margin: 10px 10px 10px; /* increased bottom gap */
+            margin: 10px 10px 10px;
             font-size: 13px;
             font-weight: 600;
             color: black;
@@ -148,6 +153,10 @@
             background: #ffffff !important;
             color: #000 !important;
             opacity: 1;
+        }
+
+        textarea.form-control {
+            height: auto;
         }
 
         /* Buttons */
@@ -409,7 +418,6 @@
         }
 
     </style>
-    </style>
 </head>
 
 <body>
@@ -420,6 +428,7 @@
             <div class="card-header">
                 <h5><i class="fas fa-file-alt"></i> EMPLOYEE CONFIRM </h5>
             </div>
+
             <!-- Assignment Details Heading -->
             <div class="section-title">
                 <i class="fas fa-user"></i>  Assignment Details
@@ -447,6 +456,7 @@
                 </div>
 
             </div>
+
             <!-- Employee Details -->
             <div class="section-title" id="empHeading" style="display:none;">
                 <i class="fas fa-user"></i> Employee Details
@@ -470,7 +480,6 @@
                         <input type="text" id="txtBranch" class="form-control" readonly />
                     </div>
 
-
                 </div>
 
                 <div class="row">
@@ -484,18 +493,18 @@
                         <label class="field-label">Post</label>
                         <input type="text" id="txtPost" class="form-control" readonly />
                     </div>
-                    <div class="row">
-                        <div class="col-md-12 mb-2">
-                            <label class="field-label">RHA Remark</label>
-                            <textarea id="txtRemark" class="form-control" rows="3" readonly></textarea>
-                        </div>
-                    </div>
-
-
 
                 </div>
 
+                <div class="row">
+                    <div class="col-md-12 mb-2">
+                        <label class="field-label">RHA Remark</label>
+                        <textarea id="txtRemark" class="form-control" rows="3" readonly></textarea>
+                    </div>
+                </div>
+
             </div>
+
             <!-- Alert Specific Details -->
             <div class="section-title" id="alertHeading" style="display:none;">
                 <i class="fas fa-info-circle"></i>
@@ -509,6 +518,7 @@
                 <div id="alertContent"></div>
 
             </div>
+
             <div id="checklistSection" style="display:none;">
 
                 <div class="section-title">
@@ -524,8 +534,7 @@
 
             </div>
 
-
-            <!-- Button Row with extra top gap -->
+            <!-- Button Row -->
             <div class="col-md-12 text-center">
 
                 <button type="button"
@@ -544,6 +553,7 @@
 
             </div>
         </div>
+
         <script>
 
             var docViewed = {};
@@ -556,31 +566,13 @@
             var root = '@ViewData["root"]';
             var empCode = '@ViewData["EmpCode"]';
             var baselink = '@ViewData["baseurl"]';
+
             $(document).ready(function () {
 
-                LoadAlert();
-
+                // Get session key from server first, then load data
+                loadKey(LoadAlert);
 
                 $("#txtRemark").val("");
-
-
-                $("#txtRemark").on("input", function () {
-
-                    let value = $(this).val();
-
-                    let cleanedValue = value.replace(/[^a-zA-Z0-9 ,.\-\/]/g, '');
-
-                    if (value !== cleanedValue) {
-                        $(this).val(cleanedValue);
-
-                        Swal.fire({
-                            icon: "warning",
-                            text: "Special characters are not allowed."
-                        });
-                    }
-
-                    $("#charCount").text(cleanedValue.length);
-                });
 
                 // ===== ALERT CATEGORY CHANGE =====
 
@@ -598,10 +590,8 @@
                     $("#alertDetailsDiv").hide();
                     $("#alertContent").html("");
 
-                    $("#assignHeading").hide();
-                    $("#assignDetailsDiv").hide();
-
                     $("#checklistSection").hide();
+                    $("#btnFinalSubmit").hide();
                     $("#checklistContainer").html("");
 
                     if (alertId) {
@@ -626,26 +616,16 @@
                     $("#alertDetailsDiv").hide();
                     $("#alertContent").html("");
 
-                    $("#assignHeading").hide();
-                    $("#assignDetailsDiv").hide();
+                    $("#checklistSection").hide();
+                    $("#btnFinalSubmit").hide();
+                    $("#checklistContainer").html("");
 
                     if (selectedEmpCode) {
 
-                        LoadEmployeeDetails(alertId,selectedEmpCode);
+                        LoadEmployeeDetails(alertId, selectedEmpCode);
                         LoadAlertDetails(alertId, selectedEmpCode);
                         LoadChecklist(alertId, selectedEmpCode);
                     }
-                });
-
-                // ===== ASSIGN EMPLOYEE CHANGE =====
-
-                $("#ddlAssignEmp").on("change", function () {
-
-                    var selected = $(this).find("option:selected");
-
-                    $("#txtAssignBranch").val(
-                        selected.attr("data-branch") || ""
-                    );
                 });
 
                 // ===== EXIT BUTTON =====
@@ -690,19 +670,20 @@
 
                 window.location.href = url;
             }
+
             function LoadAlert() {
 
                 let _link = GetLink();
                 let indata = "HR_ALERT_GET^7~" + empCode + "~1";
 
+                let encryptedData = encryptData(indata);
+
                 $.ajax({
                     type: "GET",
                     url: _link,
-                    data: { datas: indata },
+                    data: { datas: encryptedData },
 
                     success: function (response) {
-
-                        console.log("LoadAlert Response :", response);
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -764,9 +745,7 @@
                         });
                     },
 
-                    error: function (xhr, status, error) {
-
-                        console.log("LoadAlert Error :", error);
+                    error: function () {
 
                         Swal.fire({
                             icon: "error",
@@ -780,18 +759,17 @@
                 });
             }
 
-
-
             function LoadEmployeesByAlert(alertId) {
 
                 let _link = GetLink();
                 let indata = "HR_ALERT_GET^8~" + empCode + "~" + alertId;
 
+                let encryptedData = encryptData(indata);
 
                 $.ajax({
                     type: "GET",
                     url: _link,
-                    data: { datas: indata },
+                    data: { datas: encryptedData },
 
                     success: function (response) {
 
@@ -838,7 +816,6 @@
                             showSwalAlert(
                                 "No employees found for this alert category. Please select another category.",
                                 "info"
-
                             );
                         }
                     },
@@ -855,20 +832,18 @@
                 });
             }
 
-            function LoadEmployeeDetails(alertId,empCode) {
-
-                alertId = alertId || $("#ddlAlertType").val();
+            function LoadEmployeeDetails(alertId, selEmpCode) {
 
                 let _link = GetLink();
 
-                let indata = "HR_ALERT_GET^15~" + empCode + "~" + alertId;
+                let indata = "HR_ALERT_GET^15~" + selEmpCode + "~" + alertId;
 
-
+                let encryptedData = encryptData(indata);
 
                 $.ajax({
                     type: "GET",
                     url: _link,
-                    data: { datas: indata },
+                    data: { datas: encryptedData },
 
                     success: function (response) {
 
@@ -914,20 +889,20 @@
                 });
             }
 
-            function LoadAlertDetails(alertId, empCode) {
+            function LoadAlertDetails(alertId, selEmpCode) {
 
                 let _link = GetLink();
 
-                let indata = "HR_ALERT_GET^4~" + empCode + "~" + alertId;
+                let indata = "HR_ALERT_GET^4~" + selEmpCode + "~" + alertId;
+
+                let encryptedData = encryptData(indata);
 
                 $.ajax({
                     type: "GET",
                     url: _link,
-                    data: { datas: indata },
+                    data: { datas: encryptedData },
 
                     success: function (response) {
-
-                        console.log("Alert Response :", response);
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -938,7 +913,6 @@
                             $("#alertHeading").hide();
                             $("#alertDetailsDiv").hide();
                             $("#alertContent").html("");
-
 
                             return;
                         }
@@ -953,14 +927,9 @@
 
                         $("#alertHeading").show();
                         $("#alertDetailsDiv").show();
-                        $("#assignHeading").show();
-                        $("#assignDetailsDiv").show();
-
                     },
 
-                    error: function (xhr, status, error) {
-
-                        console.log(error);
+                    error: function () {
 
                         $("#alertHeading").hide();
                         $("#alertDetailsDiv").hide();
@@ -972,6 +941,7 @@
                     }
                 });
             }
+
             function RenderAlertDetails() {
 
                 if (!allAlertData || allAlertData.length === 0) {
@@ -985,20 +955,19 @@
                 let pageData = allAlertData.slice(start, end);
 
                 let html = `
-                                                                    <div class="table-responsive">
-                                                                                <table class="table table-sm">
-
-                                                                            <thead>
-                                                                                <tr>`;
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>`;
 
                 $.each(pageData[0], function (key) {
-                    html += `<th>${FormatLabel(key)}</th>`;
+                    html += `<th>${esc(FormatLabel(key))}</th>`;
                 });
 
                 html += `
-                                                                                </tr>
-                                                                            </thead>
-                                                                            <tbody>`;
+                                </tr>
+                            </thead>
+                            <tbody>`;
 
                 $.each(pageData, function (i, row) {
 
@@ -1006,7 +975,8 @@
 
                     $.each(row, function (key, value) {
 
-                        html += `<td>${value ?? ''}</td>`;
+                        // esc() prevents XSS
+                        html += `<td>${esc(value)}</td>`;
 
                     });
 
@@ -1014,37 +984,37 @@
                 });
 
                 html += `
-                                                                            </tbody>
-                                                                        </table>
-                                                                    </div>`;
+                            </tbody>
+                        </table>
+                    </div>`;
 
                 let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
 
                 html += `<div class="d-flex justify-content-end align-items-center mt-2">`;
 
                 html += `
-                                                                    <button class="btn btn-light btn-sm mr-1"
-                                                                            onclick="PreviousPage()"
-                                                                            ${currentPage == 1 ? 'disabled' : ''}>
-                                                                        <i class="fas fa-angle-left"></i>
-                                                                    </button>`;
+                    <button class="btn btn-light btn-sm mr-1"
+                            onclick="PreviousPage()"
+                            ${currentPage == 1 ? 'disabled' : ''}>
+                        <i class="fas fa-angle-left"></i>
+                    </button>`;
 
                 for (let i = 1; i <= totalPages; i++) {
 
                     html += `
-                                                                        <button class="btn btn-sm mr-1 page-btn
-                                                                                ${i === currentPage ? 'btn-success' : 'btn-light'}"
-                                                                                onclick="GoToPage(${i})">
-                                                                            ${i}
-                                                                        </button>`;
+                        <button class="btn btn-sm mr-1 page-btn
+                                ${i === currentPage ? 'btn-success' : 'btn-light'}"
+                                onclick="GoToPage(${i})">
+                            ${i}
+                        </button>`;
                 }
 
                 html += `
-                                                                    <button class="btn btn-light btn-sm"
-                                                                            onclick="NextPage()"
-                                                                            ${currentPage == totalPages ? 'disabled' : ''}>
-                                                                        <i class="fas fa-angle-right"></i>
-                                                                    </button>`;
+                    <button class="btn btn-light btn-sm"
+                            onclick="NextPage()"
+                            ${currentPage == totalPages ? 'disabled' : ''}>
+                        <i class="fas fa-angle-right"></i>
+                    </button>`;
 
                 html += `</div>`;
 
@@ -1080,22 +1050,26 @@
                     RenderAlertDetails();
                 }
             }
+
             function GoToPage(pageNo) {
 
                 currentPage = pageNo;
                 RenderAlertDetails();
 
             }
-            function LoadChecklist(alertId, empCode) {
+
+            function LoadChecklist(alertId, selEmpCode) {
 
                 let _link = GetLink();
 
-                let indata = "HR_ALERT_GET^9~" + empCode + "~" + alertId;
+                let indata = "HR_ALERT_GET^9~" + selEmpCode + "~" + alertId;
+
+                let encryptedData = encryptData(indata);
 
                 $.ajax({
                     type: "GET",
                     url: _link,
-                    data: { datas: indata },
+                    data: { datas: encryptedData },
 
                     success: function (response) {
 
@@ -1130,6 +1104,7 @@
                     }
                 });
             }
+
             function RenderChecklist(data) {
 
                 let html = `
@@ -1147,10 +1122,10 @@
                 $.each(data, function (i, item) {
 
                     html += `
-                    <tr data-id="${item.ID}">
+                    <tr data-id="${esc(item.ID)}">
                         <td>${i + 1}</td>
 
-                        <td>${item.CHECKLIST}</td>
+                        <td>${esc(item.CHECKLIST)}</td>
 
                         <td>
                             <select class="form-control checklistStatus">
@@ -1170,9 +1145,7 @@
 
                 html += `
                     </tbody>
-                </table>
-
-                `;
+                </table>`;
 
                 $("#checklistContainer").html(html);
 
@@ -1217,6 +1190,7 @@
                         }
                     });
             }
+
             function SubmitChecklist() {
 
                 let alertId = $("#ddlShiftChange").val();
@@ -1298,10 +1272,12 @@
                     selectedEmpCode + "~" +
                     checklistString;
 
+                let encryptedData = encryptData(datas);
+
                 $.ajax({
                     type: "GET",
                     url: GetLink(),
-                    data: { datas: datas },
+                    data: { datas: encryptedData },
 
                     success: function (response) {
 
@@ -1330,9 +1306,7 @@
                         }
                     },
 
-                    error: function (xhr, status, error) {
-
-                        console.log(error);
+                    error: function () {
 
                         Swal.fire({
                             icon: "error",
@@ -1342,7 +1316,8 @@
                 });
             }
 
-           
+            // NOTE: encryptData(), loadKey() and esc() are in ~/js/encryption.js
+            // No encryption key is stored in this page.
 
         </script>
 
