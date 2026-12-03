@@ -4,7 +4,7 @@ SELECT x.emp_code,
        x.branch_name,
        x.designation,
        x.alert_reason,
-       x.entr_dt as alert generation_date,
+       x.alert_generation_date,
        x.checklist,
        x.checklist_remark,
        x.checklist_status,
@@ -183,4 +183,4 @@ SELECT x.emp_code,
                             WHERE TO_CHAR(H.EMP_CODE) = A.EMP_CODE)
        ) x
  ORDER BY NVL(TO_DATE(x.assign_dt, 'DD-MON-YYYY'),
-              TO_DATE(x.entr_dt, 'DD-MON-YYYY')) DESC;
+              TO_DATE(x.alert_generation_date, 'DD-MON-YYYY')) DESC;
