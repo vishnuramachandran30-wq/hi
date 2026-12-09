@@ -1,0 +1,26 @@
+private static readonly Dictionary<string, (string Flag, bool IsPost)> Actions = new()
+{
+    ["alert_list"] = ("HR_ALERT_GET", false),
+};
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+[EnableRateLimiting("ApiPolicy")]
+public async Task<IActionResult> Secure(string action, string param)
+{
+    if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+        return Unauthorized();
+
+    if (!Actions.TryGetValue(action, out var a) || string.IsNullOrWhiteSpace(param))
+        return BadRequest();
+
+    var plain = a.Flag + "^" + param;
+
+    string result;
+    if (a.IsPost)
+        result = (string)await postAPIData(plain);
+    else
+        result = getAPIData(_encryption.Encrypt(plain));
+
+    return Content(result ?? "", "application/json");
+}
