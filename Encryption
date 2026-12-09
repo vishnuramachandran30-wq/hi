@@ -1,0 +1,32 @@
+var sessionKey = null;
+
+function loadKey(cb) {
+    var url = document.location.hostname === 'localhost'
+        ? "/HrAlertNew/GetSessionKey"
+        : "/" + root + "/HrAlertNew/GetSessionKey";
+
+    $.get(url, function (res) {
+        sessionKey = res.key;
+        cb();
+    }).fail(function () {
+        Swal.fire({ icon: "error", text: "Session expired. Please login again." });
+    });
+}
+
+function encryptData(plainText) {
+    var key = CryptoJS.enc.Base64.parse(sessionKey);
+    var iv = CryptoJS.lib.WordArray.random(16);
+
+    var encrypted = CryptoJS.AES.encrypt(plainText, key, {
+        iv: iv,
+        mode: CryptoJS.mode.CBC,
+        padding: CryptoJS.pad.Pkcs7
+    });
+
+    return CryptoJS.enc.Base64.stringify(iv) + ":" +
+        encrypted.ciphertext.toString(CryptoJS.enc.Base64);
+}
+
+function esc(s) {
+    return $("<div>").text(s ?? '').html();
+}
