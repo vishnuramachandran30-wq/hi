@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using NPOI.HSSF.UserModel;
 using OfficeOpenXml;
+using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel;
+
 using System.Security.Cryptography;
 using static ICSharpCode.SharpZipLib.Zip.ExtendedUnixData;
 
@@ -57,7 +59,7 @@ namespace AppSuiteMVC.Controllers
             return View();
         }
 
-
+        [EnableRateLimiting("ApiPolicy")]
         public string getAPIData(string datas)
         {
             try
