@@ -8,15 +8,13 @@ using NPOI.HSSF.UserModel;
 using OfficeOpenXml;
 using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel;
-
+using AppSuiteMVC.Services;
 using System.Security.Cryptography;
-using static ICSharpCode.SharpZipLib.Zip.ExtendedUnixData;
 
 namespace AppSuiteMVC.Controllers
 {
     public class HrAlertNewController : Controller
     {
-
         private readonly ILogger<HrAlertNewController> _logger;
         private readonly DecryptionRepo _repo;
         private readonly GetDataRepo _Grepo;
@@ -25,40 +23,153 @@ namespace AppSuiteMVC.Controllers
         private readonly string rootfolder;
         private readonly int OTPacc_id;
         private readonly DataEncryption _encryption;
+        private readonly EncryptionService _requestEncryption;
 
         private readonly IConfiguration _configuration;
-
 
         public object Session { get; private set; }
         public string MainHeadID = "1";
         public string ResponseData = "";
 
+        // Flags allowed through the Secure action (whitelist).
+        // Add every flag your 4 pages send (the text before '^').
+        private static readonly HashSet<string> GetFlags = new()
+        {
+            "HR_ALERT_GET"
+        };
+
+        private static readonly HashSet<string> PostFlags = new()
+        {
+            // add post flags here if any page uses postAPIData
+        };
+
         public HrAlertNewController(
-    ILogger<HrAlertNewController> logger,
-    DecryptionRepo repo,
-    GetDataRepo grepo,
-    PostDataRepo prepo,
-    IConfiguration configuration,
-    DataEncryption encryption)
+      ILogger<HrAlertNewController> logger,
+      DecryptionRepo repo,
+      GetDataRepo grepo,
+      PostDataRepo prepo,
+      IConfiguration configuration,
+      DataEncryption encryption,
+      EncryptionService requestEncryption)
         {
             _logger = logger;
             _repo = repo;
             _Grepo = grepo;
             _Prepo = prepo;
             _configuration = configuration;
+
+            // Existing encryption
             _encryption = encryption;
+
+            // New RSA + AES-GCM request encryption
+            _requestEncryption = requestEncryption;
 
             baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
             rootfolder = _configuration.GetValue<string>("BasValues:root");
             OTPacc_id = _configuration.GetValue<int>("BasValues:otp_acc_id");
         }
 
-
         public IActionResult Index()
         {
             return View();
         }
 
+        // ------------------------------------------------------------
+        // Single entry point used by the views (SecurePost in encryption.js)
+        // View -> Secure -> Encrypt (server side) -> getAPIData / postAPIData -> API
+        // ------------------------------------------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("ApiPolicy")]
+        public async Task<IActionResult> Secure(
+    [FromForm] string kind,
+    [FromForm] EncryptedPayload payload)
+        {
+            if (string.IsNullOrEmpty(
+                HttpContext.Session.GetString("ecode")))
+            {
+                return Unauthorized();
+            }
+
+            if (kind != "get" && kind != "post")
+            {
+                return BadRequest("Invalid request type.");
+            }
+
+            if (payload == null ||
+                string.IsNullOrWhiteSpace(payload.EncryptedKey) ||
+                string.IsNullOrWhiteSpace(payload.CipherText) ||
+                string.IsNullOrWhiteSpace(payload.Nonce) ||
+                string.IsNullOrWhiteSpace(payload.Tag))
+            {
+                return BadRequest("Invalid encrypted payload.");
+            }
+
+            string indata;
+
+            try
+            {
+                indata = _requestEncryption.Decrypt(payload);
+            }
+            catch (Exception ex) when (
+                ex is CryptographicException ||
+                ex is FormatException ||
+                ex is ArgumentException)
+            {
+                return BadRequest("Invalid encrypted request.");
+            }
+
+            if (string.IsNullOrWhiteSpace(indata) ||
+                indata.Length > 2000)
+            {
+                return BadRequest("Invalid request data.");
+            }
+
+            var parts = indata.Split('^', 2);
+
+            if (parts.Length != 2 ||
+                string.IsNullOrWhiteSpace(parts[0]) ||
+                string.IsNullOrWhiteSpace(parts[1]))
+            {
+                return BadRequest("Invalid request format.");
+            }
+
+            string flag = parts[0];
+
+            string result;
+
+            try
+            {
+                if (kind == "get" && GetFlags.Contains(flag))
+                {
+                    result = getAPIData(
+                        _encryption.Encrypt(indata));
+                }
+                else if (kind == "post" && PostFlags.Contains(flag))
+                {
+                    result = (await postAPIData(indata))?.ToString();
+                }
+                else
+                {
+                    return BadRequest("Invalid API flag.");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Secure request failed");
+
+                return StatusCode(500);
+            }
+
+            return Content(
+                string.IsNullOrEmpty(result) ? "[]" : result,
+                "application/json");
+        }
+        // ------------------------------------------------------------
+        // Existing methods: bodies unchanged, only [NonAction] added so
+        // they can no longer be called directly from the browser.
+        // ------------------------------------------------------------
+        [NonAction]
         [EnableRateLimiting("ApiPolicy")]
         public string getAPIData(string datas)
         {
@@ -91,6 +202,7 @@ namespace AppSuiteMVC.Controllers
             }
         }
 
+        [NonAction]
         public async Task<dynamic> postAPIData(string datas)
         {
             string ApiPath = "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
@@ -114,111 +226,44 @@ namespace AppSuiteMVC.Controllers
                 }
                 return null;
             }
-
-
         }
 
+        // ------------------------------------------------------------
+        // Page actions (unchanged)
+        // ------------------------------------------------------------
         public IActionResult Rha_assign_page(string datas)
         {
-            string flag = datas;
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-
-            ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empcode = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var branchname = HttpContext.Session.GetString("BrName");
-            var UserId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-
-            ViewData["BrID"] = brID;
-            MenuListModel model = new MenuListModel();
-            model = (MenuListModel)_Grepo.GetMainMenuData(UserId, baseurl, MainHeadID);
-
-            ViewData["EmpCode"] = UserId;
-            ViewData["EmpName"] = empname;
-            ViewData["BrId"] = brID;
-
-            return View(model);
+            return BuildPage(datas);
         }
+
         public IActionResult auditor_confirm_page(string datas)
         {
-            string flag = datas;
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-
-            ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empcode = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var branchname = HttpContext.Session.GetString("BrName");
-            var UserId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-
-            ViewData["BrID"] = brID;
-            MenuListModel model = new MenuListModel();
-            model = (MenuListModel)_Grepo.GetMainMenuData(UserId, baseurl, MainHeadID);
-
-            ViewData["EmpCode"] = UserId;
-            ViewData["EmpName"] = empname;
-            ViewData["BrId"] = brID;
-
-            return View(model);
+            return BuildPage(datas);
         }
+
         public IActionResult Rha_Reassign_page(string datas)
         {
-            string flag = datas;
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-
-            ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empcode = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var branchname = HttpContext.Session.GetString("BrName");
-            var UserId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-
-            ViewData["BrID"] = brID;
-            MenuListModel model = new MenuListModel();
-            model = (MenuListModel)_Grepo.GetMainMenuData(UserId, baseurl, MainHeadID);
-
-            ViewData["EmpCode"] = UserId;
-            ViewData["EmpName"] = empname;
-            ViewData["BrId"] = brID;
-
-            return View(model);
+            return BuildPage(datas);
         }
+
         public IActionResult hr_alert_report(string datas)
         {
-            string flag = datas;
+            return BuildPage(datas);
+        }
+
+        private IActionResult BuildPage(string datas)
+        {
             ViewData["baseurl"] = baseurl;
             ViewData["root"] = rootfolder;
             ViewData["HeadName"] = datas;
 
             ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empcode = HttpContext.Session.GetString("ecode");
             var empname = HttpContext.Session.GetString("EmpName");
-            var branchname = HttpContext.Session.GetString("BrName");
             var UserId = HttpContext.Session.GetString("UserId");
             var brID = HttpContext.Session.GetString("BrID");
 
             ViewBag.session = HttpContext.Session.GetString("SessionVal");
             ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
 
             ViewData["BrID"] = brID;
             MenuListModel model = new MenuListModel();
@@ -231,26 +276,12 @@ namespace AppSuiteMVC.Controllers
             return View(model);
         }
 
-        public IActionResult EncryptData(string plainText)
+        [HttpGet]
+        public IActionResult GetPublicKey()
         {
-            var encrypted = _encryption.Encrypt(plainText);
-            return Json(encrypted);
+            return Content(
+                _requestEncryption.GetPublicKey(),
+                "text/plain");
         }
-
-        public IActionResult GetSessionKey()
-        {
-            // ninte login session name ivide kodukkuka
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
-                return Unauthorized();
-
-            var key = HttpContext.Session.GetString("EncKey");
-            if (string.IsNullOrEmpty(key))
-            {
-                key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
-                HttpContext.Session.SetString("EncKey", key);
-            }
-            return Json(new { key });
-        }
-
     }
 }
