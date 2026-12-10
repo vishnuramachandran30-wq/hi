@@ -1,1 +1,13 @@
-builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
+using System.Security.Cryptography;
+
+using RSA rsa = RSA.Create(3072);
+
+File.WriteAllText(
+    "hralert-private.pem",
+    rsa.ExportPkcs8PrivateKeyPem()
+);
+
+File.WriteAllText(
+    "hralert-public.pem",
+    rsa.ExportSubjectPublicKeyInfoPem()
+);
