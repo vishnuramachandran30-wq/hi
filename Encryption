@@ -1,32 +1,229 @@
-var sessionKey = null;
+// ~/js/encryption.js
+// RSA-OAEP + AES-GCM request encryption
+// RSA private key remains on server.
+// A new AES-256-GCM key is generated for every request.
 
-function loadKey(cb) {
-    var url = document.location.hostname === 'localhost'
-        ? "/HrAlertNew/GetSessionKey"
-        : "/" + root + "/HrAlertNew/GetSessionKey";
-
-    $.get(url, function (res) {
-        sessionKey = res.key;
-        cb();
-    }).fail(function () {
-        Swal.fire({ icon: "error", text: "Session expired. Please login again." });
-    });
+function SecureUrl() {
+    return document.location.hostname === "localhost"
+        ? "/HrAlertNew/Secure"
+        : "/" + root + "/HrAlertNew/Secure";
 }
 
-function encryptData(plainText) {
-    var key = CryptoJS.enc.Base64.parse(sessionKey);
-    var iv = CryptoJS.lib.WordArray.random(16);
-
-    var encrypted = CryptoJS.AES.encrypt(plainText, key, {
-        iv: iv,
-        mode: CryptoJS.mode.CBC,
-        padding: CryptoJS.pad.Pkcs7
-    });
-
-    return CryptoJS.enc.Base64.stringify(iv) + ":" +
-        encrypted.ciphertext.toString(CryptoJS.enc.Base64);
+function PublicKeyUrl() {
+    return document.location.hostname === "localhost"
+        ? "/HrAlertNew/GetPublicKey"
+        : "/" + root + "/HrAlertNew/GetPublicKey";
 }
 
+
+// Convert ArrayBuffer / Uint8Array to Base64
+function arrayBufferToBase64(buffer) {
+
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+
+    for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+
+    return btoa(binary);
+}
+
+
+// Import RSA public key
+async function importPublicKey(pem) {
+
+    const base64 = pem
+        .replace(/-----BEGIN PUBLIC KEY-----/g, "")
+        .replace(/-----END PUBLIC KEY-----/g, "")
+        .replace(/\s/g, "");
+
+    const binary = atob(base64);
+
+    const bytes = Uint8Array.from(
+        binary,
+        c => c.charCodeAt(0)
+    );
+
+    return crypto.subtle.importKey(
+        "spki",
+        bytes.buffer,
+        {
+            name: "RSA-OAEP",
+            hash: "SHA-256"
+        },
+        false,
+        ["encrypt"]
+    );
+}
+
+
+// Encrypt request using AES-GCM + RSA-OAEP
+async function EncryptRequest(indata) {
+
+    // Get RSA public key from server
+    const pem = await $.ajax({
+        url: PublicKeyUrl(),
+        type: "GET",
+        dataType: "text"
+    });
+
+    const publicKey = await importPublicKey(pem);
+
+    // Generate new AES key for every request
+    const aesKey = await crypto.subtle.generateKey(
+        {
+            name: "AES-GCM",
+            length: 256
+        },
+        true,
+        ["encrypt"]
+    );
+
+    // Generate random 12-byte nonce
+    const nonce = crypto.getRandomValues(
+        new Uint8Array(12)
+    );
+
+    // Convert plaintext into bytes
+    const plainBytes = new TextEncoder().encode(indata);
+
+    // AES-GCM encryption
+    const encrypted = await crypto.subtle.encrypt(
+        {
+            name: "AES-GCM",
+            iv: nonce,
+            tagLength: 128
+        },
+        aesKey,
+        plainBytes
+    );
+
+    const encryptedBytes = new Uint8Array(encrypted);
+
+    // Separate ciphertext and authentication tag
+    const cipherText = encryptedBytes.slice(
+        0,
+        encryptedBytes.length - 16
+    );
+
+    const tag = encryptedBytes.slice(
+        encryptedBytes.length - 16
+    );
+
+    // Export AES key
+    const rawAesKey = await crypto.subtle.exportKey(
+        "raw",
+        aesKey
+    );
+
+    // Encrypt AES key using RSA public key
+    const encryptedKey = await crypto.subtle.encrypt(
+        {
+            name: "RSA-OAEP"
+        },
+        publicKey,
+        rawAesKey
+    );
+
+    return {
+        EncryptedKey: arrayBufferToBase64(encryptedKey),
+        CipherText: arrayBufferToBase64(cipherText),
+        Nonce: arrayBufferToBase64(nonce),
+        Tag: arrayBufferToBase64(tag)
+    };
+}
+
+
+// Secure POST request
+// Existing calls SecurePost("get", indata) remain unchanged.
+
+function SecurePost(kind, indata) {
+
+    const deferred = $.Deferred();
+
+    const token = $(
+        'input[name="__RequestVerificationToken"]'
+    ).first().val();
+
+    if (!token) {
+
+        console.error("Antiforgery token missing.");
+
+        deferred.reject({
+            status: 400,
+            responseText: "Antiforgery token missing"
+        });
+
+        return deferred.promise();
+    }
+
+    if (!indata || typeof indata !== "string") {
+
+        deferred.reject({
+            status: 400,
+            responseText: "Invalid request data"
+        });
+
+        return deferred.promise();
+    }
+
+    EncryptRequest(indata)
+        .then(function (payload) {
+
+            $.ajax({
+                type: "POST",
+
+                url: SecureUrl(),
+
+                data: {
+                    kind: kind,
+                    EncryptedKey: payload.EncryptedKey,
+                    CipherText: payload.CipherText,
+                    Nonce: payload.Nonce,
+                    Tag: payload.Tag
+                },
+
+                dataType: "json",
+
+                headers: {
+                    "RequestVerificationToken": token
+                }
+
+            })
+                .done(function (response) {
+                    deferred.resolve(response);
+                })
+                .fail(function (xhr) {
+
+                    console.error(
+                        "Secure API failed:",
+                        xhr.status,
+                        xhr.responseText
+                    );
+
+                    deferred.reject(xhr);
+                });
+
+        })
+        .catch(function (error) {
+
+            console.error("Request encryption failed:", error);
+
+            deferred.reject({
+                status: 0,
+                responseText: "Request encryption failed"
+            });
+
+        });
+
+    return deferred.promise();
+}
+
+
+// XSS-safe HTML text
 function esc(s) {
-    return $("<div>").text(s ?? '').html();
+    return $("<div>")
+        .text(s ?? "")
+        .html();
 }
