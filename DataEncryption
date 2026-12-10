@@ -3,26 +3,48 @@ using System.Text;
 
 public class DataEncryption
 {
-    private readonly IHttpContextAccessor _http;
+    private readonly byte[] _key;
 
-    public DataEncryption(IHttpContextAccessor http)
+    // Key lives only on the server: appsettings.json ("Encryption1:Key")
+    // or environment variable Encryption1__Key. It is never sent to the browser.
+    public DataEncryption(IConfiguration cfg)
     {
-        _http = http;
-    }
+        string? b64 = cfg["Encryption1:Key"];
 
-    private byte[] GetKey()
-    {
-        var key = _http.HttpContext?.Session.GetString("EncKey");
-        if (string.IsNullOrEmpty(key))
-            throw new UnauthorizedAccessException("Session key not found");
-        return Convert.FromBase64String(key);
+        if (string.IsNullOrWhiteSpace(b64))
+        {
+            string? keyPath = cfg["Encryption1:KeyPath"];
+
+            if (string.IsNullOrWhiteSpace(keyPath))
+            {
+                throw new InvalidOperationException(
+                    "Encryption1:KeyPath is missing.");
+            }
+
+            if (!File.Exists(keyPath))
+            {
+                throw new FileNotFoundException(
+                    "AES key file not found.",
+                    keyPath);
+            }
+
+            b64 = File.ReadAllText(keyPath).Trim();
+        }
+
+        _key = Convert.FromBase64String(b64);
+
+        if (_key.Length != 32)
+        {
+            throw new InvalidOperationException(
+                "AES key must be 32 bytes.");
+        }
     }
 
     public string Encrypt(string plainText)
     {
         using (Aes aes = Aes.Create())
         {
-            aes.Key = GetKey();
+            aes.Key = _key;
             aes.GenerateIV();
 
             using (var encryptor = aes.CreateEncryptor())
@@ -48,7 +70,7 @@ public class DataEncryption
 
         using (Aes aes = Aes.Create())
         {
-            aes.Key = GetKey();
+            aes.Key = _key;
             aes.IV = iv;
 
             using (var decryptor = aes.CreateDecryptor())
