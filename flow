@@ -1,20 +1,20 @@
-Based on your existing HRMS architecture, the simplest implementation is:
-View
-  ↓
-SecurePost()
-  ↓
-Encrypt
-  ↓
-Controller Action
-  ↓
-Decrypt
-  ↓
-getAPIData(datas)
-or
-postAPIData(datas)
-  ↓
-API
-Do NOT modify your existing:
-getAPIData(string datas)
-postAPIData(string datas)
-methods.
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*",
+  "BasValues": {
+    "BaseUrl": "https://uatapp.manappuram.net/",
+    "root": "ModHrmsApp",
+    "otp_acc_id": "3"
+  },
+  "Encryption1": {
+    "KeyPath": "D:\\HRMS_Encryption\\aes_key.txt"
+  },
+  "EncryptionSettings": {
+    "PrivateKeyPath": "D:\\HRMS_Encryption\\private_key.pem"
+  }
+}
