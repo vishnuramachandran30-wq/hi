@@ -1,227 +1,61 @@
-using AppSuiteMVC.Models;
-using AppSuiteMVC.Models.MenuModel;
-using AppSuiteMVC.Repository;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
-using NPOI.HSSF.UserModel;
-using OfficeOpenXml;
-using Microsoft.AspNetCore.RateLimiting;
-using System.ComponentModel;
+using System.Security.Cryptography;
+using System.Text;
 
-namespace AppSuiteMVC.Controllers
+public class DataEncryption
 {
-    public class HrAlertNewController : Controller
+    private readonly byte[] _key;
+
+    // Key lives only on the server: appsettings.json ("Encryption1:Key")
+    // or environment variable Encryption1__Key. It is never sent to the browser.
+    public DataEncryption(IConfiguration cfg)
     {
-        private readonly ILogger<HrAlertNewController> _logger;
-        private readonly DecryptionRepo _repo;
-        private readonly GetDataRepo _Grepo;
-        private readonly PostDataRepo _Prepo;
-        private readonly string baseurl;
-        private readonly string rootfolder;
-        private readonly int OTPacc_id;
-        private readonly DataEncryption _encryption;
+        var b64 = cfg["Encryption1:Key"];
+        if (string.IsNullOrEmpty(b64))
+            throw new InvalidOperationException("Encryption1:Key is missing.");
 
-        private readonly IConfiguration _configuration;
+        _key = Convert.FromBase64String(b64);
+        if (_key.Length != 32)
+            throw new InvalidOperationException("Encryption1:Key must be 32 bytes (Base64).");
+    }
 
-        public object Session { get; private set; }
-        public string MainHeadID = "1";
-        public string ResponseData = "";
-
-        // Flags allowed through the Secure action (whitelist).
-        // Add every flag your 4 pages send (the text before '^').
-        private static readonly HashSet<string> GetFlags = new()
+    public string Encrypt(string plainText)
+    {
+        using (Aes aes = Aes.Create())
         {
-            "HR_ALERT_GET"
-        };
+            aes.Key = _key;
+            aes.GenerateIV();
 
-        private static readonly HashSet<string> PostFlags = new()
-        {
-            // add post flags here if any page uses postAPIData
-        };
-
-        public HrAlertNewController(
-            ILogger<HrAlertNewController> logger,
-            DecryptionRepo repo,
-            GetDataRepo grepo,
-            PostDataRepo prepo,
-            IConfiguration configuration,
-            DataEncryption encryption)
-        {
-            _logger = logger;
-            _repo = repo;
-            _Grepo = grepo;
-            _Prepo = prepo;
-            _configuration = configuration;
-            _encryption = encryption;
-
-            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
-            rootfolder = _configuration.GetValue<string>("BasValues:root");
-            OTPacc_id = _configuration.GetValue<int>("BasValues:otp_acc_id");
-        }
-
-        public IActionResult Index()
-        {
-            return View();
-        }
-
-        // ------------------------------------------------------------
-        // Single entry point used by the views (SecurePost in encryption.js)
-        // View -> Secure -> Encrypt (server side) -> getAPIData / postAPIData -> API
-        // ------------------------------------------------------------
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [EnableRateLimiting("ApiPolicy")]
-        public async Task<IActionResult> Secure(string kind, string indata)
-        {
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
-                return Unauthorized();
-
-            if (string.IsNullOrWhiteSpace(indata) || indata.Length > 2000)
-                return BadRequest();
-
-            var parts = indata.Split('^', 2);
-            if (parts.Length != 2)
-                return BadRequest();
-
-            string flag = parts[0];
-            string result;
-
-            try
+            using (var encryptor = aes.CreateEncryptor())
             {
-                if (kind == "get" && GetFlags.Contains(flag))
-                {
-                    // getAPIData expects an encrypted "FLAG^params" string
-                    result = getAPIData(_encryption.Encrypt(indata));
-                }
-                else if (kind == "post" && PostFlags.Contains(flag))
-                {
-                    // postAPIData expects plain "FLAG^params"
-                    result = (await postAPIData(indata))?.ToString();
-                }
-                else
-                {
-                    return BadRequest();
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Secure action failed");
-                return StatusCode(500);
-            }
-
-            return Content(string.IsNullOrEmpty(result) ? "[]" : result, "application/json");
-        }
-
-        // ------------------------------------------------------------
-        // Existing methods: bodies unchanged, only [NonAction] added so
-        // they can no longer be called directly from the browser.
-        // ------------------------------------------------------------
-        [NonAction]
-        [EnableRateLimiting("ApiPolicy")]
-        public string getAPIData(string datas)
-        {
-            try
-            {
-                string decryptedData = _encryption.Decrypt(datas);
-
-                string[] DataArray = decryptedData.Split('^');
-
-                string flag = DataArray[0];
-                string indata = DataArray[1];
-
-                string ApiPath = baseurl +
-                    "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
-
-                var token = HttpContext.Session.GetString("TokenValAPI");
-
-                var resData = _Grepo.GetInternalPageData(
-                    indata,
-                    flag,
-                    ApiPath,
-                    token);
-
-                return resData;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, ex.Message);
-                return null;
+                byte[] input = Encoding.UTF8.GetBytes(plainText);
+                byte[] enc = encryptor.TransformFinalBlock(input, 0, input.Length);
+                return Convert.ToBase64String(aes.IV) + ":" + Convert.ToBase64String(enc);
             }
         }
+    }
 
-        [NonAction]
-        public async Task<dynamic> postAPIData(string datas)
+    public string Decrypt(string encryptedText)
+    {
+        if (string.IsNullOrEmpty(encryptedText))
+            throw new Exception("Encrypted text is null or empty");
+
+        string[] parts = encryptedText.Split(':');
+        if (parts.Length != 2)
+            throw new Exception("Invalid encrypted text format");
+
+        byte[] iv = Convert.FromBase64String(parts[0]);
+        byte[] cipher = Convert.FromBase64String(parts[1]);
+
+        using (Aes aes = Aes.Create())
         {
-            string ApiPath = "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
-            ApiPath = baseurl + ApiPath;
-            var token = HttpContext.Session.GetString("TokenValAPI");
+            aes.Key = _key;
+            aes.IV = iv;
 
-            string[] DataArray = datas.Split('^');
-            string flag = DataArray[0];
-            string indata = DataArray[1];
-
-            try
+            using (var decryptor = aes.CreateDecryptor())
             {
-                var response = await _Prepo.PostInternalPageData(indata, flag, ApiPath, token);
-                return response.ToString();
+                byte[] dec = decryptor.TransformFinalBlock(cipher, 0, cipher.Length);
+                return Encoding.UTF8.GetString(dec);
             }
-            catch (Exception ex)
-            {
-                if (ex.Message.Contains("Token has expired"))
-                {
-                    return null;
-                }
-                return null;
-            }
-        }
-
-        // ------------------------------------------------------------
-        // Page actions (unchanged)
-        // ------------------------------------------------------------
-        public IActionResult Rha_assign_page(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        public IActionResult auditor_confirm_page(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        public IActionResult Rha_Reassign_page(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        public IActionResult hr_alert_report(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        private IActionResult BuildPage(string datas)
-        {
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-
-            ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var UserId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-            ViewData["BrID"] = brID;
-            MenuListModel model = new MenuListModel();
-            model = (MenuListModel)_Grepo.GetMainMenuData(UserId, baseurl, MainHeadID);
-
-            ViewData["EmpCode"] = UserId;
-            ViewData["EmpName"] = empname;
-            ViewData["BrId"] = brID;
-
-            return View(model);
         }
     }
 }
