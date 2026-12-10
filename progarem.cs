@@ -5,9 +5,12 @@ using AppSuiteMVC.Repository;
 using DotNetEnv;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using NPOI.HPSF;
+using AppSuiteMVC.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 var mvcBuilder = builder.Services.AddRazorPages();
+
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -16,7 +19,8 @@ builder.Services.AddTransient<GetDataRepo>();
 builder.Services.AddTransient<PostDataRepo>();
 builder.Services.AddHttpClient<ApiService>();
 builder.Services.AddTransient<CommonFunctions>();
-builder.Services.AddTransient<DecryptEncrypt>();
+builder.Services.AddSingleton<EncryptionService>();
+
 builder.Services.AddTransient<Util>();
 builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 builder.Services.AddScoped<DataEncryption>();
@@ -38,7 +42,7 @@ builder.Services.AddRateLimiter(options =>
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    options.OnRejected = async(context, token) =>
+    options.OnRejected = async (context, token) =>
     {
         context.HttpContext.Response.StatusCode = 429;
 
@@ -77,6 +81,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
     options.Cookie.SameSite = SameSiteMode.Strict;
 });
+
 
 var app = builder.Build();
 
