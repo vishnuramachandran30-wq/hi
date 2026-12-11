@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "auditor_confirm_page";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
 }
@@ -20,15 +20,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-    <!-- CryptoJS (needed by encryption.js) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
-    <!-- Common encryption (session key based, no hard-coded key) -->
+    <!-- RSA-OAEP + AES-GCM request encryption: SecurePost(), esc() -->
     <script src="~/js/encryption.js"></script>
 
     <style>
@@ -47,20 +44,18 @@
             padding: 15px;
         }
 
-        /* Main Card */
-
         .card {
             width: 100%;
             max-width: 900px;
             border: 0;
             border-radius: 10px;
             background: #fff;
-            box-shadow: 0 3px 15px rgba(0,0,0);
+            box-shadow: 0 3px 15px rgba(0,0,0,.15);
             overflow: hidden;
         }
 
         .card-header {
-            background: linear-gradient(135deg,#1b7571,#1b7571);
+            background: #1b7571;
             color: #fff;
             padding: 14px;
             border-bottom: none;
@@ -78,34 +73,19 @@
                 margin-right: 6px;
             }
 
-        /* Top Section */
-
-        .emp-container {
-            background: #e5e8ea;
-            border: 1px solid #dfe6ed;
-            border-radius: 8px;
-            margin: 15px;
-            padding: 12px 15px;
-        }
-
-        /* Separate Heading */
-
         .section-title {
-            margin: 10px 10px 10px;
+            margin: 10px;
             font-size: 13px;
             font-weight: 600;
             color: black;
             text-transform: uppercase;
             letter-spacing: .5px;
             padding-left: 10px;
-            margin-top: 10px;
         }
 
             .section-title i {
                 margin-right: 5px;
             }
-
-        /* Employee Details Box */
 
         .employee-box {
             background: #e5e8ea;
@@ -115,8 +95,6 @@
             margin: 0 15px 15px;
         }
 
-        /* Label */
-
         .field-label {
             display: block;
             font-size: 11px;
@@ -124,8 +102,6 @@
             color: #000000a8;
             margin-bottom: 3px;
         }
-
-        /* Controls */
 
         .form-control {
             height: 30px;
@@ -139,16 +115,16 @@
 
             .form-control:focus {
                 background: #ffffff !important;
-                border-color: #fff;
+                border-color: #1b7571;
                 box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
             }
 
         select.form-control {
             cursor: pointer;
-            background: #ffffff !important;
         }
 
         input[readonly],
+        textarea[readonly],
         .form-control[readonly] {
             background: #ffffff !important;
             color: #000 !important;
@@ -158,8 +134,6 @@
         textarea.form-control {
             height: auto;
         }
-
-        /* Buttons */
 
         .custom-btn {
             min-width: 100px;
@@ -195,119 +169,12 @@
                 color: #fff;
             }
 
-        .row.mt-5 {
-            margin-top: 10px !important;
-            margin-bottom: 20px;
-        }
-
-        /* Table Styling */
-
-        .report-heading {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1b7571;
-            border-left: 4px solid #1b7571;
-            padding-left: 8px;
-            margin-bottom: 10px;
-        }
-
-        .report-table-wrapper {
-            background: #ffffff;
-            border-radius: 8px;
-            border: 1px solid #e1e8ed;
-            padding: 10px;
-            box-shadow: 0 2px 6px rgba(0,0,0,.04);
-        }
-
-        #tblReport {
-            margin-bottom: 0;
-        }
-
-            #tblReport th {
-                background: #1b7571;
-                color: #fff;
-                text-align: center;
-                font-size: 12px;
-                font-weight: 600;
-                padding: 8px;
-            }
-
-            #tblReport td {
-                font-size: 12px;
-                padding: 6px;
-                vertical-align: middle;
-                background: #ffffff;
-            }
-
-            #tblReport th,
-            #tblReport td {
-                white-space: nowrap;
-            }
-
-        /* Loader */
-
-        #loadingOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 100%;
-            background: rgba(255,255,255,.85);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .loader-content {
-            background: #fff;
-            border-radius: 8px;
-            padding: 25px 35px;
-            text-align: center;
-            box-shadow: 0 3px 12px rgba(0,0,0,.15);
-        }
-
-            .loader-content h5 {
-                color: #1b7571;
-                font-size: 14px;
-                font-weight: 600;
-                margin-top: 10px;
-            }
-
-            .loader-content p {
-                font-size: 12px;
-                color: #666;
-                margin-top: 5px;
-            }
-
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #e5e5e5;
-            border-top: 5px solid #1b7571;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @@keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Responsive */
-
         @@media(max-width:768px) {
 
             .card {
                 margin-top: 15px;
             }
 
-            .emp-container,
             .employee-box {
                 margin: 10px;
                 padding: 10px;
@@ -317,47 +184,18 @@
                 width: 100%;
                 margin-bottom: 8px;
             }
-
-            .section-title {
-                margin-left: 10px;
-            }
         }
 
-        .pagination-icon-btn {
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border-radius: 50%;
-            border: 1px solid #ced4da;
-        }
+        /* Alert details table + pagination */
 
-            .pagination-icon-btn i {
-                font-size: 11px;
-            }
-
-        .page-btn {
-            min-width: 24px;
-            height: 24px;
-            padding: 0;
-            font-size: 10px;
-            line-height: 22px;
-        }
-
-        .btn-sm {
-            font-size: 10px !important;
-            padding: 2px 6px !important;
-        }
-        /* Remove gap below table */
         #alertContent .table {
             margin-bottom: 2px !important;
         }
 
-        /* Pagination container */
         #alertContent .d-flex {
             margin-top: 2px !important;
         }
 
-        /* Small page buttons */
         .page-btn,
         #alertContent .btn-sm {
             min-width: 18px !important;
@@ -368,7 +206,6 @@
             margin-right: 2px !important;
         }
 
-            /* Small arrow icons */
             .page-btn i,
             #alertContent .btn-sm i {
                 font-size: 8px !important;
@@ -381,6 +218,7 @@
             #alertContent table th,
             #alertContent table td {
                 border: 1px solid #000 !important;
+                white-space: nowrap;
             }
 
             #alertContent table th {
@@ -390,27 +228,12 @@
                 font-weight: 600;
             }
 
-        .checklist-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        /* Checklist table */
 
-            .checklist-table th,
-            .checklist-table td {
-                border: 1px solid #000;
-                padding: 6px;
-                font-size: 12px;
-            }
-
-            .checklist-table th {
-                background: #676e6e;
-                color: #fff;
-                text-align: center;
-            }
-
-        .checklist-remark {
-            width: 100%;
-            height: 30px;
+        #checklistContainer table th {
+            background: #676e6e;
+            color: #fff;
+            text-align: center;
         }
 
         .table-bordered td, .table-bordered th {
@@ -422,46 +245,47 @@
 
 <body>
 
+    @* Required by SecurePost(): it reads input[name="__RequestVerificationToken"] *@
+    @Html.AntiForgeryToken()
+
     <div class="pagecontiner">
         <div class="card p-3">
 
             <div class="card-header">
-                <h5><i class="fas fa-file-alt"></i> EMPLOYEE CONFIRM </h5>
+                <h5><i class="fas fa-file-alt"></i> EMPLOYEE CONFIRM</h5>
             </div>
 
-            <!-- Assignment Details Heading -->
+            <!-- Assignment Details -->
             <div class="section-title">
-                <i class="fas fa-user"></i>  Assignment Details
+                <i class="fas fa-user"></i> Assignment Details
             </div>
 
-            <!-- Assignment Box -->
-            <div class="emp-container employee-box">
-
+            <div class="employee-box">
                 <div class="row">
 
                     <div class="col-md-4 mb-2">
-                        <label class="field-label">Alert Category</label>
+                        <label class="field-label" for="ddlShiftChange">Alert Category</label>
                         <select id="ddlShiftChange" class="form-control">
                             <option value="">----Select Alert Category----</option>
                         </select>
                     </div>
 
                     <div class="col-md-4 mb-2" id="empDiv" style="display:none;">
-                        <label class="field-label">Employee Code</label>
+                        <label class="field-label" for="ddlEmpCode">Employee Code</label>
                         <select id="ddlEmpCode" class="form-control">
                             <option value="">----Select Employee----</option>
                         </select>
                     </div>
 
                 </div>
-
             </div>
 
             <!-- Employee Details -->
             <div class="section-title" id="empHeading" style="display:none;">
                 <i class="fas fa-user"></i> Employee Details
             </div>
-            <div class="emp-container employee-box" id="empDetailsDiv" style="display:none;">
+
+            <div class="employee-box" id="empDetailsDiv" style="display:none;">
 
                 <div class="row mt-3">
 
@@ -511,25 +335,19 @@
                 <span id="alertTitle">Alert Details</span>
             </div>
 
-            <div class="emp-container employee-box"
-                 id="alertDetailsDiv"
-                 style="display:none;">
-
+            <div class="employee-box" id="alertDetailsDiv" style="display:none;">
                 <div id="alertContent"></div>
-
             </div>
 
+            <!-- Checklist -->
             <div id="checklistSection" style="display:none;">
 
                 <div class="section-title">
-                    <i class="fas fa-clipboard-check"></i>
-                    Checklist Verification
+                    <i class="fas fa-clipboard-check"></i> Checklist Verification
                 </div>
 
-                <div class="emp-container employee-box">
-
+                <div class="employee-box">
                     <div id="checklistContainer"></div>
-
                 </div>
 
             </div>
@@ -540,786 +358,520 @@
                 <button type="button"
                         id="btnFinalSubmit"
                         class="btn custom-btn btn-submit"
-                        onclick="SubmitChecklist();"
                         style="display:none;">
                     <i class="fas fa-check-circle"></i> Submit
                 </button>
 
-                <button type="button"
-                        id="btnExit"
-                        class="btn custom-btn btn-exit">
+                <button type="button" id="btnExit" class="btn custom-btn btn-exit">
                     <i class="fas fa-sign-out-alt"></i> Exit
                 </button>
 
             </div>
         </div>
+    </div>
 
-        <script>
+    <script>
 
-            var docViewed = {};
-            var suspiciousSubmitted = false;
+        var allAlertData = [];
+        var currentPage = 1;
+        var rowsPerPage = 3;
 
-            var allAlertData = [];
-            var currentPage = 1;
-            var rowsPerPage = 3;
+        // 'root' is also used by encryption.js (SecureUrl / PublicKeyUrl)
+        var root = '@ViewData["root"]';
+        var empCode = '@ViewData["EmpCode"]';
+        var baselink = '@ViewData["baseurl"]';
 
-            var root = '@ViewData["root"]';
-            var empCode = '@ViewData["EmpCode"]';
-            var baselink = '@ViewData["baseurl"]';
+        var SUBMIT_BTN_HTML = '<i class="fas fa-check-circle"></i> Submit';
 
-            $(document).ready(function () {
+        $(document).ready(function () {
 
-                // Get session key from server first, then load data
-                loadKey(LoadAlert);
+            LoadAlert();
 
-                $("#txtRemark").val("");
+            $("#txtRemark").val("");
 
-                // ===== ALERT CATEGORY CHANGE =====
+            // ===== ALERT CATEGORY CHANGE =====
+            $("#ddlShiftChange").on("change", function () {
 
-                $("#ddlShiftChange").on("change", function () {
+                var alertId = $(this).val();
 
-                    let alertId = $(this).val();
+                $("#ddlEmpCode").empty()
+                    .append('<option value="">-- Select Employee --</option>');
 
-                    $("#ddlEmpCode").empty()
-                        .append('<option value="">-- Select Employee --</option>');
+                ResetBelowEmployee();
 
-                    $("#empHeading").hide();
-                    $("#empDetailsDiv").hide();
-
-                    $("#alertHeading").hide();
-                    $("#alertDetailsDiv").hide();
-                    $("#alertContent").html("");
-
-                    $("#checklistSection").hide();
-                    $("#btnFinalSubmit").hide();
-                    $("#checklistContainer").html("");
-
-                    if (alertId) {
-                        LoadEmployeesByAlert(alertId);
-                    }
-                    else {
-                        $("#empDiv").hide();
-                    }
-                });
-
-                // ===== EMPLOYEE CHANGE =====
-
-                $("#ddlEmpCode").on("change", function () {
-
-                    let selectedEmpCode = $(this).val();
-                    let alertId = $("#ddlShiftChange").val();
-
-                    $("#empHeading").hide();
-                    $("#empDetailsDiv").hide();
-
-                    $("#alertHeading").hide();
-                    $("#alertDetailsDiv").hide();
-                    $("#alertContent").html("");
-
-                    $("#checklistSection").hide();
-                    $("#btnFinalSubmit").hide();
-                    $("#checklistContainer").html("");
-
-                    if (selectedEmpCode) {
-
-                        LoadEmployeeDetails(alertId, selectedEmpCode);
-                        LoadAlertDetails(alertId, selectedEmpCode);
-                        LoadChecklist(alertId, selectedEmpCode);
-                    }
-                });
-
-                // ===== EXIT BUTTON =====
-
-                $("#btnExit").on("click", function () {
-
-                    goToDashboard();
-
-                });
-
-            });
-
-            function GetLink() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/getAPIData"
-                    : `/${root}/HrAlertNew/getAPIData`;
-            }
-
-            function GetLink1() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/postAPIData"
-                    : `/${root}/HrAlertNew/postAPIData`;
-            }
-
-            function showSwalAlert(txt, icons) {
-                Swal.fire({
-                    text: txt,
-                    icon: icons
-                });
-            }
-
-            function goToDashboard() {
-
-                let url = "";
-
-                if (document.location.hostname === 'localhost') {
-                    url = "/Home/Dashboard";
+                if (alertId) {
+                    LoadEmployeesByAlert(alertId);
                 }
                 else {
-                    url = baselink + root + "/Home/Dashboard";
+                    $("#empDiv").hide();
                 }
+            });
 
-                window.location.href = url;
-            }
+            // ===== EMPLOYEE CHANGE =====
+            $("#ddlEmpCode").on("change", function () {
 
-            function LoadAlert() {
+                var selectedEmpCode = $(this).val();
+                var alertId = $("#ddlShiftChange").val();
 
-                let _link = GetLink();
-                let indata = "HR_ALERT_GET^7~" + empCode + "~1";
+                ResetBelowEmployee();
 
-                let encryptedData = encryptData(indata);
+                if (selectedEmpCode) {
+                    LoadEmployeeDetails(alertId, selectedEmpCode);
+                    LoadAlertDetails(alertId, selectedEmpCode);
+                    LoadChecklist(alertId, selectedEmpCode);
+                }
+            });
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
+            // ===== CHECKLIST REMARK RULES (delegated, bound once) =====
+            $(document).on("keypress", ".checklistRemark", function (e) {
 
-                    success: function (response) {
+                if ($(this).val().length === 0) {
 
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
+                    var ch = String.fromCharCode(e.which);
 
-                        // Unauthorized User
-                        if (data &&
-                            data.length > 0 &&
-                            (data[0].STATUS_CODE == 1 || data[0].STATUS_CODE == 222)) {
+                    if (!/[A-Za-z]/.test(ch)) {
+                        e.preventDefault();
+                        showSwalAlert("Remark should start with an alphabet.", "warning");
+                        return false;
+                    }
+                }
+            });
 
-                            Swal.fire({
-                                icon: "warning",
-                                text: "You are not authorized to access this page."
-                            }).then(function () {
+            $(document).on("input", ".checklistRemark", function () {
 
-                                goToDashboard();
+                var value = $(this).val();
+                var cleanedValue = value.replace(/[^a-zA-Z0-9 .,\-\/]/g, "");
 
-                            });
+                if (value !== cleanedValue) {
+                    $(this).val(cleanedValue);
+                    showSwalAlert("Special characters are not allowed.", "warning");
+                }
+            });
 
-                            return;
-                        }
+            // ===== BUTTONS =====
+            $("#btnFinalSubmit").on("click", SubmitChecklist);
+            $("#btnExit").on("click", goToDashboard);
+        });
 
-                        // No Data Found
-                        if (!data || data.length === 0) {
+        // ---------- helpers ----------
 
-                            Swal.fire({
-                                icon: "info",
-                                text: "No Alert Category found."
-                            }).then(function () {
+        function ResetBelowEmployee() {
+            $("#empHeading, #empDetailsDiv").hide();
+            $("#alertHeading, #alertDetailsDiv").hide();
+            $("#alertContent").html("");
+            $("#checklistSection").hide();
+            $("#btnFinalSubmit").hide();
+            $("#checklistContainer").html("");
+            $("#txtRemark").val("");
+        }
 
-                                goToDashboard();
+        // Every call goes through SecurePost -> HrAlertNew/Secure
+        function CallApi(indata) {
+            return SecurePost("get", indata).then(function (response) {
+                return typeof response === "string" ? JSON.parse(response) : response;
+            });
+        }
 
-                            });
+        function showSwalAlert(txt, icons) {
+            Swal.fire({ text: txt, icon: icons });
+        }
 
-                            return;
-                        }
+        function goToDashboard() {
+            window.location.href = document.location.hostname === 'localhost'
+                ? "/Home/Dashboard"
+                : baselink + root + "/Home/Dashboard";
+        }
 
-                        let $dropdown = $("#ddlShiftChange");
+        // ---------- data loading ----------
 
-                        $dropdown.empty();
+        function LoadAlert() {
 
+            CallApi("HR_ALERT_GET^7~" + empCode + "~1")
+                .done(function (data) {
+
+                    // Unauthorized user
+                    if (data && data.length > 0 &&
+                        (data[0].STATUS_CODE == 1 || data[0].STATUS_CODE == 222)) {
+
+                        Swal.fire({
+                            icon: "warning",
+                            text: "You are not authorized to access this page."
+                        }).then(goToDashboard);
+
+                        return;
+                    }
+
+                    // No data
+                    if (!data || data.length === 0) {
+
+                        Swal.fire({
+                            icon: "info",
+                            text: "No Alert Category found."
+                        }).then(goToDashboard);
+
+                        return;
+                    }
+
+                    var $dropdown = $("#ddlShiftChange");
+
+                    $dropdown.empty().append(
+                        $("<option>").val("").text("----Select Alert Category----")
+                    );
+
+                    $.each(data, function (i, item) {
                         $dropdown.append(
                             $("<option>")
-                                .val("")
-                                .text("----Select Alert Category----")
+                                .val(item.ID)
+                                .text(item.ALERT_REASON)
+                                .attr("data-heading", item.ALERT_REASON + " Details")
                         );
+                    });
+                })
+                .fail(function () {
+
+                    Swal.fire({
+                        icon: "error",
+                        text: "Unable to load Alert Category."
+                    }).then(goToDashboard);
+                });
+        }
+
+        function LoadEmployeesByAlert(alertId) {
+
+            CallApi("HR_ALERT_GET^8~" + empCode + "~" + alertId)
+                .done(function (data) {
+
+                    var $empDropdown = $("#ddlEmpCode");
+
+                    $empDropdown.empty().append(
+                        $("<option>").val("").text("-- Select Employee --")
+                    );
+
+                    if (data && data.length > 0) {
 
                         $.each(data, function (i, item) {
 
-                            $dropdown.append(
+                            var code = item.EMP_CODE || item.EMPCODE || item.ID;
+                            var name = item.EMP_NAME || item.EMPNAME || "";
+
+                            $empDropdown.append(
                                 $("<option>")
-                                    .val(item.ID)
-                                    .text(item.ALERT_REASON)
-                                    .attr(
-                                        "data-heading",
-                                        item.ALERT_REASON + " Details"
-                                    )
+                                    .val(code)
+                                    .text(name ? code + " - " + name : code)
                             );
                         });
-                    },
 
-                    error: function () {
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Unable to load Alert Category."
-                        }).then(function () {
-
-                            goToDashboard();
-
-                        });
+                        $("#empDiv").show();
                     }
-                });
-            }
-
-            function LoadEmployeesByAlert(alertId) {
-
-                let _link = GetLink();
-                let indata = "HR_ALERT_GET^8~" + empCode + "~" + alertId;
-
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        let $empDropdown = $("#ddlEmpCode");
-
-                        $empDropdown.empty();
-                        $empDropdown.append(
-                            $("<option>")
-                                .val("")
-                                .text("-- Select Employee --")
-                        );
-
-                        $("#empHeading").hide();
-                        $("#empDetailsDiv").hide();
-
-                        if (data && data.length > 0) {
-
-                            $.each(data, function (i, item) {
-
-                                let code = item.EMP_CODE || item.EMPCODE || item.ID;
-                                let name = item.EMP_NAME || item.EMPNAME || "";
-
-                                let displayText = name
-                                    ? code + " - " + name
-                                    : code;
-
-                                $empDropdown.append(
-                                    $("<option>")
-                                        .val(code)
-                                        .text(displayText)
-                                );
-                            });
-
-                            $("#empDiv").show();
-                        }
-                        else {
-
-                            $("#empDiv").hide();
-                            $("#ddlShiftChange").val("");
-                            showSwalAlert(
-                                "No employees found for this alert category. Please select another category.",
-                                "info"
-                            );
-                        }
-                    },
-
-                    error: function () {
+                    else {
 
                         $("#empDiv").hide();
+                        $("#ddlShiftChange").val("");
 
                         showSwalAlert(
-                            "Error loading employee list",
-                            "error"
+                            "No employees found for this alert category. Please select another category.",
+                            "info"
                         );
                     }
+                })
+                .fail(function () {
+                    $("#empDiv").hide();
+                    showSwalAlert("Error loading employee list", "error");
                 });
-            }
+        }
 
-            function LoadEmployeeDetails(alertId, selEmpCode) {
+        function LoadEmployeeDetails(alertId, selEmpCode) {
 
-                let _link = GetLink();
+            CallApi("HR_ALERT_GET^15~" + selEmpCode + "~" + alertId)
+                .done(function (data) {
 
-                let indata = "HR_ALERT_GET^15~" + selEmpCode + "~" + alertId;
+                    if (data && data.length > 0) {
 
-                let encryptedData = encryptData(indata);
+                        var emp = data[0];
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
+                        $("#txtEmpCode").val(emp.EMP_CODE);
+                        $("#txtEmpName").val(emp.EMP_NAME);
+                        $("#txtBranch").val(emp.BRANCH_DTL);
+                        $("#txtDesignation").val(emp.DESIGNATION);
+                        $("#txtPost").val(emp.POST_NAME);
+                        $("#txtRemark").val(emp.ASSIGN_REMARK);
 
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (data && data.length > 0) {
-
-                            let emp = data[0];
-
-                            $("#txtEmpCode").val(emp.EMP_CODE);
-                            $("#txtEmpName").val(emp.EMP_NAME);
-                            $("#txtBranch").val(emp.BRANCH_DTL);
-                            $("#txtDesignation").val(emp.DESIGNATION);
-                            $("#txtPost").val(emp.POST_NAME);
-                            $("#txtRemark").val(emp.ASSIGN_REMARK);
-                            $("#empHeading").show();
-                            $("#empDetailsDiv").show();
-                        }
-                        else {
-
-                            $("#empHeading").hide();
-                            $("#empDetailsDiv").hide();
-
-                            Swal.fire({
-                                icon: 'info',
-                                text: 'Employee details not found'
-                            });
-                        }
-                    },
-
-                    error: function () {
-
-                        $("#empHeading").hide();
-                        $("#empDetailsDiv").hide();
-
-                        Swal.fire({
-                            icon: 'error',
-                            text: 'Error loading employee details'
-                        });
+                        $("#empHeading, #empDetailsDiv").show();
                     }
-                });
-            }
-
-            function LoadAlertDetails(alertId, selEmpCode) {
-
-                let _link = GetLink();
-
-                let indata = "HR_ALERT_GET^4~" + selEmpCode + "~" + alertId;
-
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (!data || data.length === 0) {
-
-                            $("#alertHeading").hide();
-                            $("#alertDetailsDiv").hide();
-                            $("#alertContent").html("");
-
-                            return;
-                        }
-
-                        $("#alertTitle").text(
-                            $("#ddlShiftChange option:selected").text() + " Details"
-                        );
-
-                        allAlertData = data;
-                        currentPage = 1;
-                        RenderAlertDetails();
-
-                        $("#alertHeading").show();
-                        $("#alertDetailsDiv").show();
-                    },
-
-                    error: function () {
-
-                        $("#alertHeading").hide();
-                        $("#alertDetailsDiv").hide();
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Error loading alert details"
-                        });
+                    else {
+                        $("#empHeading, #empDetailsDiv").hide();
+                        showSwalAlert("Employee details not found", "info");
                     }
+                })
+                .fail(function () {
+                    $("#empHeading, #empDetailsDiv").hide();
+                    showSwalAlert("Error loading employee details", "error");
                 });
-            }
+        }
 
-            function RenderAlertDetails() {
+        function LoadAlertDetails(alertId, selEmpCode) {
 
-                if (!allAlertData || allAlertData.length === 0) {
-                    $("#alertContent").html("");
-                    return;
-                }
+            CallApi("HR_ALERT_GET^4~" + selEmpCode + "~" + alertId)
+                .done(function (data) {
 
-                let start = (currentPage - 1) * rowsPerPage;
-                let end = start + rowsPerPage;
+                    if (!data || data.length === 0) {
+                        $("#alertHeading, #alertDetailsDiv").hide();
+                        $("#alertContent").html("");
+                        return;
+                    }
 
-                let pageData = allAlertData.slice(start, end);
+                    $("#alertTitle").text(
+                        $("#ddlShiftChange option:selected").text() + " Details"
+                    );
 
-                let html = `
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <thead>
-                                            <tr>`;
-
-                $.each(pageData[0], function (key) {
-                    html += `<th>${esc(FormatLabel(key))}</th>`;
-                });
-
-                html += `
-                                            </tr>
-                                        </thead>
-                                        <tbody>`;
-
-                $.each(pageData, function (i, row) {
-
-                    html += "<tr>";
-
-                    $.each(row, function (key, value) {
-
-                        // esc() prevents XSS
-                        html += `<td>${esc(value)}</td>`;
-
-                    });
-
-                    html += "</tr>";
-                });
-
-                html += `
-                                        </tbody>
-                                    </table>
-                                </div>`;
-
-                let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
-
-                html += `<div class="d-flex justify-content-end align-items-center mt-2">`;
-
-                html += `
-                                <button class="btn btn-light btn-sm mr-1"
-                                        onclick="PreviousPage()"
-                                        ${currentPage == 1 ? 'disabled' : ''}>
-                                    <i class="fas fa-angle-left"></i>
-                                </button>`;
-
-                for (let i = 1; i <= totalPages; i++) {
-
-                    html += `
-                                    <button class="btn btn-sm mr-1 page-btn
-                                            ${i === currentPage ? 'btn-success' : 'btn-light'}"
-                                            onclick="GoToPage(${i})">
-                                        ${i}
-                                    </button>`;
-                }
-
-                html += `
-                                <button class="btn btn-light btn-sm"
-                                        onclick="NextPage()"
-                                        ${currentPage == totalPages ? 'disabled' : ''}>
-                                    <i class="fas fa-angle-right"></i>
-                                </button>`;
-
-                html += `</div>`;
-
-                $("#alertContent").html(html);
-            }
-
-            function FormatLabel(text) {
-
-                return text
-                    .replace(/_/g, ' ')
-                    .toLowerCase()
-                    .replace(/\b\w/g, function (c) {
-                        return c.toUpperCase();
-                    });
-            }
-
-            function NextPage() {
-
-                let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
-
-                if (currentPage < totalPages) {
-
-                    currentPage++;
+                    allAlertData = data;
+                    currentPage = 1;
                     RenderAlertDetails();
-                }
-            }
 
-            function PreviousPage() {
+                    $("#alertHeading, #alertDetailsDiv").show();
+                })
+                .fail(function () {
+                    $("#alertHeading, #alertDetailsDiv").hide();
+                    showSwalAlert("Error loading alert details", "error");
+                });
+        }
 
-                if (currentPage > 1) {
+        function LoadChecklist(alertId, selEmpCode) {
 
-                    currentPage--;
-                    RenderAlertDetails();
-                }
-            }
+            CallApi("HR_ALERT_GET^9~" + selEmpCode + "~" + alertId)
+                .done(function (data) {
 
-            function GoToPage(pageNo) {
-
-                currentPage = pageNo;
-                RenderAlertDetails();
-
-            }
-
-            function LoadChecklist(alertId, selEmpCode) {
-
-                let _link = GetLink();
-
-                let indata = "HR_ALERT_GET^9~" + selEmpCode + "~" + alertId;
-
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (!data || data.length === 0) {
-
-                            $("#checklistSection").hide();
-                            $("#btnFinalSubmit").hide();
-                            $("#checklistContainer").html("");
-
-                            return;
-                        }
-
-                        RenderChecklist(data);
-
-                        $("#checklistSection").show();
-                        $("#btnFinalSubmit").show();
-                    },
-
-                    error: function () {
-
+                    if (!data || data.length === 0) {
                         $("#checklistSection").hide();
                         $("#btnFinalSubmit").hide();
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Error loading checklist"
-                        });
+                        $("#checklistContainer").html("");
+                        return;
                     }
+
+                    RenderChecklist(data);
+
+                    $("#checklistSection").show();
+                    $("#btnFinalSubmit").show();
+                })
+                .fail(function () {
+                    $("#checklistSection").hide();
+                    $("#btnFinalSubmit").hide();
+                    showSwalAlert("Error loading checklist", "error");
                 });
+        }
+
+        // ---------- alert details table ----------
+
+        function RenderAlertDetails() {
+
+            if (!allAlertData || allAlertData.length === 0) {
+                $("#alertContent").html("");
+                return;
             }
 
-            function RenderChecklist(data) {
+            var start = (currentPage - 1) * rowsPerPage;
+            var pageData = allAlertData.slice(start, start + rowsPerPage);
 
-                let html = `
-                            <table class="table table-bordered">
-                                <thead>
-                                    <tr>
-                                        <th width="5%">No</th>
-                                        <th width="45%">Checklist</th>
-                                        <th width="15%">Status</th>
-                                        <th width="35%">Remark</th>
-                                    </tr>
-                                </thead>
-                                <tbody>`;
+            var html = '<div class="table-responsive"><table class="table table-sm"><thead><tr>';
 
-                $.each(data, function (i, item) {
+            $.each(pageData[0], function (key) {
+                html += "<th>" + esc(FormatLabel(key)) + "</th>";
+            });
 
-                    html += `
-                                <tr data-id="${esc(item.ID)}">
-                                    <td>${i + 1}</td>
+            html += "</tr></thead><tbody>";
 
-                                    <td>${esc(item.CHECKLIST)}</td>
-
-                                    <td>
-                                        <select class="form-control checklistStatus">
-                                            <option value="">Select</option>
-                                            <option value="1">Verified</option>
-                                            <option value="0">Not Verified</option>
-                                        </select>
-                                    </td>
-
-                                    <td>
-                                        <input type="text"
-                                               class="form-control checklistRemark"
-                                               maxlength="250" />
-                                    </td>
-                                </tr>`;
+            $.each(pageData, function (i, row) {
+                html += "<tr>";
+                $.each(row, function (key, value) {
+                    html += "<td>" + esc(value) + "</td>";
                 });
+                html += "</tr>";
+            });
 
-                html += `
-                                </tbody>
-                            </table>`;
+            html += "</tbody></table></div>";
 
-                $("#checklistContainer").html(html);
+            var totalPages = Math.ceil(allAlertData.length / rowsPerPage);
 
-                $(document).off("keypress", ".checklistRemark")
-                    .on("keypress", ".checklistRemark", function (e) {
+            html += '<div class="d-flex justify-content-end align-items-center mt-2">';
 
-                        let value = $(this).val();
+            html += '<button class="btn btn-light btn-sm mr-1" onclick="PreviousPage()"'
+                + (currentPage == 1 ? " disabled" : "") + '><i class="fas fa-angle-left"></i></button>';
 
-                        if (value.length === 0) {
-
-                            let char = String.fromCharCode(e.which);
-
-                            if (!/[A-Za-z]/.test(char)) {
-
-                                e.preventDefault();
-
-                                Swal.fire({
-                                    icon: "warning",
-                                    text: "Remark should start with an alphabet."
-                                });
-
-                                return false;
-                            }
-                        }
-                    });
-
-                $(document).off("input", ".checklistRemark")
-                    .on("input", ".checklistRemark", function () {
-
-                        let value = $(this).val();
-
-                        let cleanedValue = value.replace(/[^a-zA-Z0-9 .,\-/]/g, '');
-
-                        if (value !== cleanedValue) {
-
-                            $(this).val(cleanedValue);
-
-                            Swal.fire({
-                                icon: "warning",
-                                text: "Special characters are not allowed."
-                            });
-                        }
-                    });
+            for (var i = 1; i <= totalPages; i++) {
+                html += '<button class="btn btn-sm mr-1 page-btn '
+                    + (i === currentPage ? "btn-success" : "btn-light")
+                    + '" onclick="GoToPage(' + i + ')">' + i + "</button>";
             }
 
-            function SubmitChecklist() {
+            html += '<button class="btn btn-light btn-sm" onclick="NextPage()"'
+                + (currentPage == totalPages ? " disabled" : "") + '><i class="fas fa-angle-right"></i></button>';
 
-                let alertId = $("#ddlShiftChange").val();
-                let selectedEmpCode = $("#ddlEmpCode").val();
-                let loginEmpCode = empCode;
+            html += "</div>";
 
-                if (!alertId) {
-                    Swal.fire({
-                        icon: "warning",
-                        text: "Please select Alert Category."
-                    });
-                    return;
-                }
+            $("#alertContent").html(html);
+        }
 
-                if (!selectedEmpCode) {
-                    Swal.fire({
-                        icon: "warning",
-                        text: "Please select Employee."
-                    });
-                    return;
-                }
+        function FormatLabel(text) {
+            return String(text)
+                .replace(/_/g, " ")
+                .toLowerCase()
+                .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        }
 
-                let checklistRows = [];
-                let isValid = true;
+        function NextPage() {
+            var totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                RenderAlertDetails();
+            }
+        }
 
-                $("#checklistContainer tbody tr").each(function () {
+        function PreviousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                RenderAlertDetails();
+            }
+        }
 
-                    let checklistId = $(this).attr("data-id");
-                    let status = $(this).find(".checklistStatus").val();
-                    let remark = ($(this).find(".checklistRemark").val() || "").trim();
+        function GoToPage(pageNo) {
+            currentPage = pageNo;
+            RenderAlertDetails();
+        }
 
-                    if (status === "") {
+        // ---------- checklist ----------
 
-                        Swal.fire({
-                            icon: "warning",
-                            text: "Please select Status for all checklist items."
-                        });
+        function RenderChecklist(data) {
 
-                        isValid = false;
-                        return false;
-                    }
+            var html =
+                '<table class="table table-bordered">' +
+                "<thead><tr>" +
+                '<th width="5%">No</th>' +
+                '<th width="45%">Checklist</th>' +
+                '<th width="15%">Status</th>' +
+                '<th width="35%">Remark</th>' +
+                "</tr></thead><tbody>";
 
-                    if (remark === "") {
+            $.each(data, function (i, item) {
 
-                        Swal.fire({
-                            icon: "warning",
-                            text: "Please enter Remark for all checklist items."
-                        });
+                html +=
+                    '<tr data-id="' + esc(item.ID) + '">' +
+                    "<td>" + (i + 1) + "</td>" +
+                    "<td>" + esc(item.CHECKLIST) + "</td>" +
+                    "<td>" +
+                    '<select class="form-control checklistStatus">' +
+                    '<option value="">Select</option>' +
+                    '<option value="1">Verified</option>' +
+                    '<option value="0">Not Verified</option>' +
+                    "</select>" +
+                    "</td>" +
+                    "<td>" +
+                    '<input type="text" class="form-control checklistRemark" maxlength="250" />' +
+                    "</td>" +
+                    "</tr>";
+            });
 
-                        isValid = false;
-                        return false;
-                    }
+            html += "</tbody></table>";
 
-                    checklistRows.push(
-                        checklistId + "|" + status + "|" + remark
-                    );
-                });
+            $("#checklistContainer").html(html);
+        }
 
-                if (!isValid) {
-                    return;
-                }
+        function ResetSubmitButton() {
+            $("#btnFinalSubmit").prop("disabled", false).html(SUBMIT_BTN_HTML);
+        }
 
-                if (checklistRows.length === 0) {
+        function SubmitChecklist() {
 
-                    Swal.fire({
-                        icon: "warning",
-                        text: "No checklist items found to submit."
-                    });
+            var alertId = $("#ddlShiftChange").val();
+            var selectedEmpCode = $("#ddlEmpCode").val();
 
-                    return;
-                }
-
-                let checklistString = checklistRows.join("$");
-
-                let datas =
-                    "HR_ALERT_GET^10~" +
-                    loginEmpCode + "~" +
-                    alertId + "~" +
-                    selectedEmpCode + "~" +
-                    checklistString;
-
-                let encryptedData = encryptData(datas);
-
-                $.ajax({
-                    type: "GET",
-                    url: GetLink(),
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (data && data.length > 0) {
-
-                            Swal.fire({
-                                icon: data[0].STATUS == 1 ? "success" : "error",
-                                text: data[0].MSG
-                            }).then(function () {
-
-                                location.reload();
-
-                            });
-
-                        }
-                        else {
-
-                            Swal.fire({
-                                icon: "error",
-                                text: "Invalid response received from server."
-                            });
-                        }
-                    },
-
-                    error: function () {
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Error while submitting checklist."
-                        });
-                    }
-                });
+            if (!alertId) {
+                showSwalAlert("Please select Alert Category.", "warning");
+                return;
             }
 
-            // NOTE: encryptData(), loadKey() and esc() are in ~/js/encryption.js
-            // No encryption key is stored in this page.
+            if (!selectedEmpCode) {
+                showSwalAlert("Please select Employee.", "warning");
+                return;
+            }
 
-        </script>
+            var checklistRows = [];
+            var errorMsg = "";
+
+            $("#checklistContainer tbody tr").each(function () {
+
+                var checklistId = $(this).attr("data-id");
+                var status = $(this).find(".checklistStatus").val();
+                var remark = ($(this).find(".checklistRemark").val() || "").trim();
+
+                if (status === "") {
+                    errorMsg = "Please select Status for all checklist items.";
+                    return false;
+                }
+
+                if (remark === "") {
+                    errorMsg = "Please enter Remark for all checklist items.";
+                    return false;
+                }
+
+                // Paste can bypass the keypress rule, so check again here
+                if (!/^[A-Za-z]/.test(remark)) {
+                    errorMsg = "Remark should start with an alphabet.";
+                    return false;
+                }
+
+                // '|' and '$' are the delimiters of the payload
+                if (/[|$~^]/.test(remark)) {
+                    errorMsg = "Special characters are not allowed in Remark.";
+                    return false;
+                }
+
+                checklistRows.push(checklistId + "|" + status + "|" + remark);
+            });
+
+            if (errorMsg) {
+                showSwalAlert(errorMsg, "warning");
+                return;
+            }
+
+            if (checklistRows.length === 0) {
+                showSwalAlert("No checklist items found to submit.", "warning");
+                return;
+            }
+
+            var datas =
+                "HR_ALERT_GET^10~" +
+                empCode + "~" +
+                alertId + "~" +
+                selectedEmpCode + "~" +
+                checklistRows.join("$");
+
+            $("#btnFinalSubmit").prop("disabled", true)
+                .html('<i class="fas fa-spinner fa-spin"></i> Processing...');
+
+            CallApi(datas)
+                .done(function (data) {
+
+                    if (data && data.length > 0) {
+
+                        Swal.fire({
+                            icon: data[0].STATUS == 1 ? "success" : "error",
+                            text: data[0].MSG
+                        }).then(function () {
+                            location.reload();
+                        });
+                    }
+                    else {
+                        ResetSubmitButton();
+                        showSwalAlert("Invalid response received from server.", "error");
+                    }
+                })
+                .fail(function () {
+                    ResetSubmitButton();
+                    showSwalAlert("Error while submitting checklist.", "error");
+                });
+        }
+
+    </script>
 
 </body>
 </html>
