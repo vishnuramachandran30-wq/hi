@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Rha_Reassign_page";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
 }
@@ -18,8 +18,6 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
     <link rel="stylesheet" href="~/css/index.css">
@@ -27,7 +25,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
-    <!-- Common encryption (session key based, no hard-coded key) -->
+    <!-- RSA-OAEP + AES-GCM request encryption: SecurePost(), esc() -->
     <script src="~/js/encryption.js"></script>
 
     <style>
@@ -54,12 +52,12 @@
             border: 0;
             border-radius: 10px;
             background: #fff;
-            box-shadow: 0 3px 15px rgba(0,0,0);
+            box-shadow: 0 3px 15px rgba(0,0,0,.15);
             overflow: hidden;
         }
 
         .card-header {
-            background: linear-gradient(135deg,#1b7571,#1b7571);
+            background: #1b7571;
             color: #fff;
             padding: 14px;
             border-bottom: none;
@@ -90,14 +88,13 @@
         /* Separate Heading */
 
         .section-title {
-            margin: 10px 10px 10px;
+            margin: 10px;
             font-size: 13px;
             font-weight: 600;
             color: black;
             text-transform: uppercase;
             letter-spacing: .5px;
             padding-left: 10px;
-            margin-top: 10px;
         }
 
             .section-title i {
@@ -136,15 +133,18 @@
             color: #000;
         }
 
+        textarea.form-control {
+            height: auto;
+        }
+
             .form-control:focus {
                 background: #ffffff !important;
-                border-color: #fff;
+                border-color: #1b7571;
                 box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
             }
 
         select.form-control {
             cursor: pointer;
-            background: #ffffff !important;
         }
 
         input[readonly],
@@ -190,110 +190,6 @@
                 color: #fff;
             }
 
-        .row.mt-5 {
-            margin-top: 10px !important;
-            margin-bottom: 20px;
-        }
-
-        /* Table Styling */
-
-        .report-heading {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1b7571;
-            border-left: 4px solid #1b7571;
-            padding-left: 8px;
-            margin-bottom: 10px;
-        }
-
-        .report-table-wrapper {
-            background: #ffffff;
-            border-radius: 8px;
-            border: 1px solid #e1e8ed;
-            padding: 10px;
-            box-shadow: 0 2px 6px rgba(0,0,0,.04);
-        }
-
-        #tblReport {
-            margin-bottom: 0;
-        }
-
-            #tblReport th {
-                background: #1b7571;
-                color: #fff;
-                text-align: center;
-                font-size: 12px;
-                font-weight: 600;
-                padding: 8px;
-            }
-
-            #tblReport td {
-                font-size: 12px;
-                padding: 6px;
-                vertical-align: middle;
-                background: #ffffff;
-            }
-
-            #tblReport th,
-            #tblReport td {
-                white-space: nowrap;
-            }
-
-        /* Loader */
-
-        #loadingOverlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 100%;
-            background: rgba(255,255,255,.85);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .loader-content {
-            background: #fff;
-            border-radius: 8px;
-            padding: 25px 35px;
-            text-align: center;
-            box-shadow: 0 3px 12px rgba(0,0,0,.15);
-        }
-
-            .loader-content h5 {
-                color: #1b7571;
-                font-size: 14px;
-                font-weight: 600;
-                margin-top: 10px;
-            }
-
-            .loader-content p {
-                font-size: 12px;
-                color: #666;
-                margin-top: 5px;
-            }
-
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #e5e5e5;
-            border-top: 5px solid #1b7571;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @@keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
         /* Responsive */
 
         @@media(max-width:768px) {
@@ -318,41 +214,16 @@
             }
         }
 
-        .pagination-icon-btn {
-            width: 28px;
-            height: 28px;
-            padding: 0;
-            border-radius: 50%;
-            border: 1px solid #ced4da;
-        }
+        /* Alert details table + pagination */
 
-            .pagination-icon-btn i {
-                font-size: 11px;
-            }
-
-        .page-btn {
-            min-width: 24px;
-            height: 24px;
-            padding: 0;
-            font-size: 10px;
-            line-height: 22px;
-        }
-
-        .btn-sm {
-            font-size: 10px !important;
-            padding: 2px 6px !important;
-        }
-        /* Remove gap below table */
         #alertContent .table {
             margin-bottom: 2px !important;
         }
 
-        /* Pagination container */
         #alertContent .d-flex {
             margin-top: 2px !important;
         }
 
-        /* Small page buttons */
         .page-btn,
         #alertContent .btn-sm {
             min-width: 18px !important;
@@ -363,7 +234,6 @@
             margin-right: 2px !important;
         }
 
-            /* Small arrow icons */
             .page-btn i,
             #alertContent .btn-sm i {
                 font-size: 8px !important;
@@ -376,6 +246,7 @@
             #alertContent table th,
             #alertContent table td {
                 border: 1px solid #000 !important;
+                white-space: nowrap;
             }
 
             #alertContent table th {
@@ -390,45 +261,46 @@
 
 <body>
 
+    @* Required by SecurePost(): it reads input[name="__RequestVerificationToken"] *@
+    @Html.AntiForgeryToken()
+
     <div class="pagecontiner">
         <div class="card p-3">
 
             <div class="card-header">
-                <h5><i class="fas fa-file-alt"></i> EMPLOYEE  RE-ASSIGN </h5>
+                <h5><i class="fas fa-file-alt"></i> EMPLOYEE RE-ASSIGN</h5>
             </div>
 
-            <!-- Assignment Details Heading -->
+            <!-- Assignment Details -->
             <div class="section-title">
-                <i class="fas fa-user"></i>  Assignment Details
+                <i class="fas fa-user"></i> Assignment Details
             </div>
 
-            <!-- Assignment Box -->
             <div class="emp-container employee-box">
-
                 <div class="row">
 
                     <div class="col-md-4 mb-2">
-                        <label class="field-label">Alert Category</label>
+                        <label class="field-label" for="ddlShiftChange">Alert Category</label>
                         <select id="ddlShiftChange" class="form-control">
                             <option value="">----Select Alert Category----</option>
                         </select>
                     </div>
 
                     <div class="col-md-4 mb-2" id="empDiv" style="display:none;">
-                        <label class="field-label">Employee Code</label>
+                        <label class="field-label" for="ddlEmpCode">Employee Code</label>
                         <select id="ddlEmpCode" class="form-control">
                             <option value="">----Select Employee----</option>
                         </select>
                     </div>
 
                 </div>
-
             </div>
 
             <!-- Employee Details -->
             <div class="section-title" id="empHeading" style="display:none;">
                 <i class="fas fa-user"></i> Employee Details
             </div>
+
             <div class="emp-container employee-box" id="empDetailsDiv" style="display:none;">
 
                 <div class="row mt-3">
@@ -472,27 +344,21 @@
                 <span id="alertTitle">Alert Details</span>
             </div>
 
-            <div class="emp-container employee-box"
-                 id="alertDetailsDiv"
-                 style="display:none;">
-
+            <div class="emp-container employee-box" id="alertDetailsDiv" style="display:none;">
                 <div id="alertContent"></div>
-
             </div>
 
-            <!-- Assigned Employee Details -->
+            <!-- Assigned Employee -->
             <div class="section-title" id="assignHeading" style="display:none;">
                 <i class="fas fa-user-check"></i> Assigned Employee
             </div>
 
-            <div class="emp-container employee-box"
-                 id="assignDetailsDiv"
-                 style="display:none;">
+            <div class="emp-container employee-box" id="assignDetailsDiv" style="display:none;">
 
                 <div class="row">
 
                     <div class="col-md-4 mb-2">
-                        <label class="field-label">Assign Employee Code</label>
+                        <label class="field-label" for="ddlAssignEmp">Assign Employee Code</label>
                         <select id="ddlAssignEmp" class="form-control">
                             <option value="">-- Select Employee --</option>
                         </select>
@@ -500,10 +366,7 @@
 
                     <div class="col-md-4 mb-2">
                         <label class="field-label">Branch</label>
-                        <input type="text"
-                               id="txtAssignBranch"
-                               class="form-control"
-                               readonly />
+                        <input type="text" id="txtAssignBranch" class="form-control" readonly />
                     </div>
 
                 </div>
@@ -511,7 +374,7 @@
                 <div class="row">
 
                     <div class="col-md-12 mb-2">
-                        <label class="field-label">Remark</label>
+                        <label class="field-label" for="txtRemark">Remark</label>
                         <textarea id="txtRemark"
                                   class="form-control"
                                   maxlength="100"
@@ -533,718 +396,469 @@
                 <button type="button"
                         id="btnAssign"
                         class="btn custom-btn btn-submit"
-                        style="display:none;"
-                        onclick="AssignEmployee();">
+                        style="display:none;">
                     <i class="fas fa-check"></i> Assign
                 </button>
 
-                <button type="button"
-                        id="btnExit"
-                        class="btn custom-btn btn-exit">
+                <button type="button" id="btnExit" class="btn custom-btn btn-exit">
                     <i class="fas fa-sign-out-alt"></i> Exit
                 </button>
 
             </div>
         </div>
+    </div>
 
-        <script>
+    <script>
 
-            var docViewed = {};
-            var suspiciousSubmitted = false;
+        var allAlertData = [];
+        var currentPage = 1;
+        var rowsPerPage = 3;
 
-            var allAlertData = [];
-            var currentPage = 1;
-            var rowsPerPage = 3;
+        // 'root' is also used by encryption.js (SecureUrl / PublicKeyUrl)
+        var root = '@ViewData["root"]';
+        var empCode = '@ViewData["EmpCode"]';
+        var baselink = '@ViewData["baseurl"]';
 
-            var root = '@ViewData["root"]';
-            var empCode = '@ViewData["EmpCode"]';
-            var baselink = '@ViewData["baseurl"]';
+        var ASSIGN_BTN_HTML = '<i class="fas fa-check"></i> Assign';
 
-            $(document).ready(function () {
+        $(document).ready(function () {
 
-                // Get session key from server first, then load data
-                loadKey(LoadAlert);
+            LoadAlert();
 
-                $("#txtRemark").val("");
+            $("#txtRemark").val("");
 
-                $("#txtRemark").on("input", function () {
+            $("#txtRemark").on("input", function () {
 
-                    let value = $(this).val();
+                var value = $(this).val();
+                var cleanedValue = value.replace(/[^a-zA-Z0-9 ,.\-\/]/g, '');
 
-                    let cleanedValue = value.replace(/[^a-zA-Z0-9 ,.\-\/]/g, '');
+                if (value !== cleanedValue) {
+                    $(this).val(cleanedValue);
+                    showSwalAlert("Special characters are not allowed.", "warning");
+                }
 
-                    if (value !== cleanedValue) {
-                        $(this).val(cleanedValue);
+                $("#charCount").text(cleanedValue.length);
+            });
+
+            // ===== ALERT CATEGORY CHANGE =====
+            $("#ddlShiftChange").on("change", function () {
+
+                var alertId = $(this).val();
+
+                $("#ddlEmpCode").empty()
+                    .append('<option value="">-- Select Employee --</option>');
+
+                ResetBelowEmployee();
+
+                if (alertId) {
+                    LoadEmployeesByAlert(alertId);
+                }
+                else {
+                    $("#empDiv").hide();
+                }
+            });
+
+            // ===== EMPLOYEE CHANGE =====
+            $("#ddlEmpCode").on("change", function () {
+
+                var selectedEmpCode = $(this).val();
+                var alertId = $("#ddlShiftChange").val();
+
+                ResetBelowEmployee();
+
+                if (selectedEmpCode) {
+                    LoadEmployeeDetails(selectedEmpCode);
+                    LoadAlertDetails(alertId, selectedEmpCode);
+                }
+            });
+
+            // ===== ASSIGN EMPLOYEE CHANGE =====
+            $("#ddlAssignEmp").on("change", function () {
+                var selected = $(this).find("option:selected");
+                $("#txtAssignBranch").val(selected.attr("data-branch") || "");
+            });
+
+            // ===== BUTTONS =====
+            $("#btnAssign").on("click", AssignEmployee);
+            $("#btnExit").on("click", goToDashboard);
+        });
+
+        // ---------- helpers ----------
+
+        function ResetBelowEmployee() {
+            $("#empHeading, #empDetailsDiv").hide();
+            $("#alertHeading, #alertDetailsDiv").hide();
+            $("#alertContent").html("");
+            $("#assignHeading, #assignDetailsDiv").hide();
+            $("#btnAssign").hide();
+            $("#txtRemark").val("");
+            $("#charCount").text("0");
+        }
+
+        // Every call goes through SecurePost -> HrAlertNew/Secure
+        // Returns a promise that resolves with the parsed JSON array.
+        function CallApi(indata) {
+            return SecurePost("get", indata).then(function (response) {
+                return typeof response === "string" ? JSON.parse(response) : response;
+            });
+        }
+
+        function showSwalAlert(txt, icons) {
+            Swal.fire({ text: txt, icon: icons });
+        }
+
+        function goToDashboard() {
+            window.location.href = document.location.hostname === 'localhost'
+                ? "/Home/Dashboard"
+                : baselink + root + "/Home/Dashboard";
+        }
+
+        function ResetAssignButton() {
+            $("#btnAssign").prop("disabled", false).html(ASSIGN_BTN_HTML);
+        }
+
+        // ---------- data loading ----------
+
+        function LoadAlert() {
+
+            CallApi("HR_ALERT_GET^11~" + empCode + "~1")
+                .done(function (data) {
+
+                    // Unauthorized user check
+                    if (data && data.length > 0 && data[0].STATUS_CODE == 222) {
 
                         Swal.fire({
                             icon: "warning",
-                            text: "Special characters are not allowed."
-                        });
+                            title: "Access Denied",
+                            text: "You are not authorized to access this page.",
+                            confirmButtonText: "OK"
+                        }).then(goToDashboard);
+
+                        return;
                     }
 
-                    $("#charCount").text(cleanedValue.length);
-                });
+                    var $dropdown = $("#ddlShiftChange");
 
-                // ===== ALERT CATEGORY CHANGE =====
-
-                $("#ddlShiftChange").on("change", function () {
-
-                    let alertId = $(this).val();
-
-                    $("#ddlEmpCode").empty()
-                        .append('<option value="">-- Select Employee --</option>');
-
-                    $("#empHeading").hide();
-                    $("#empDetailsDiv").hide();
-
-                    $("#alertHeading").hide();
-                    $("#alertDetailsDiv").hide();
-                    $("#alertContent").html("");
-
-                    $("#assignHeading").hide();
-                    $("#assignDetailsDiv").hide();
-
-                    if (alertId) {
-                        LoadEmployeesByAlert(alertId);
-                    }
-                    else {
-                        $("#empDiv").hide();
-                    }
-                });
-
-                // ===== EMPLOYEE CHANGE =====
-
-                $("#ddlEmpCode").on("change", function () {
-
-                    let selectedEmpCode = $(this).val();
-                    let alertId = $("#ddlShiftChange").val();
-
-                    $("#empHeading").hide();
-                    $("#empDetailsDiv").hide();
-
-                    $("#alertHeading").hide();
-                    $("#alertDetailsDiv").hide();
-                    $("#alertContent").html("");
-
-                    $("#assignHeading").hide();
-                    $("#assignDetailsDiv").hide();
-
-                    if (selectedEmpCode) {
-
-                        LoadEmployeeDetails(selectedEmpCode);
-                        LoadAlertDetails(alertId, selectedEmpCode);
-                    }
-                });
-
-                // ===== ASSIGN EMPLOYEE CHANGE =====
-
-                $("#ddlAssignEmp").on("change", function () {
-
-                    var selected = $(this).find("option:selected");
-
-                    $("#txtAssignBranch").val(
-                        selected.attr("data-branch") || ""
+                    $dropdown.empty().append(
+                        $("<option>").val("").text("----Select Alert Category----")
                     );
-                });
 
-                // ===== EXIT BUTTON =====
-
-                $("#btnExit").on("click", function () {
-
-                    goToDashboard();
-
-                });
-
-            });
-
-            function GetLink() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/getAPIData"
-                    : `/${root}/HrAlertNew/getAPIData`;
-            }
-
-            function GetLink1() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/postAPIData"
-                    : `/${root}/HrAlertNew/postAPIData`;
-            }
-
-            function showSwalAlert(txt, icons) {
-                Swal.fire({
-                    text: txt,
-                    icon: icons
-                });
-            }
-
-            function goToDashboard() {
-
-                let url = "";
-
-                if (document.location.hostname === 'localhost') {
-                    url = "/Home/Dashboard";
-                }
-                else {
-                    url = baselink + root + "/Home/Dashboard";
-                }
-
-                window.location.href = url;
-            }
-
-            function LoadAlert() {
-
-                let _link = GetLink();
-                let indata = "HR_ALERT_GET^11~" + empCode + "~1";
-
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        // Unauthorized user check
-                        if (data.length > 0 && data[0].STATUS_CODE == 222) {
-
-                            Swal.fire({
-                                icon: "warning",
-                                title: "Access Denied",
-                                text: "You are not authorized to access this page.",
-                                confirmButtonText: "OK"
-                            }).then(() => {
-                                goToDashboard();
-                            });
-
-                            return;
-                        }
-
-                        let $dropdown = $("#ddlShiftChange");
-
-                        $dropdown.empty();
+                    $.each(data || [], function (i, item) {
                         $dropdown.append(
                             $("<option>")
-                                .val("")
-                                .text("----Select Alert Category----")
+                                .val(item.ID)
+                                .text(item.ALERT_REASON)
+                                .attr("data-heading", item.ALERT_REASON + " Details")
                         );
+                    });
+                })
+                .fail(function () {
+                    showSwalAlert("Error loading dropdown", "error");
+                });
+        }
+
+        function LoadEmployeesByAlert(alertId) {
+
+            CallApi("HR_ALERT_GET^12~" + empCode + "~" + alertId)
+                .done(function (data) {
+
+                    var $empDropdown = $("#ddlEmpCode");
+
+                    $empDropdown.empty().append(
+                        $("<option>").val("").text("-- Select Employee --")
+                    );
+
+                    if (data && data.length > 0) {
 
                         $.each(data, function (i, item) {
 
-                            $dropdown.append(
+                            var code = item.EMP_CODE || item.EMPCODE || item.ID;
+                            var name = item.EMP_NAME || item.EMPNAME || "";
+
+                            $empDropdown.append(
                                 $("<option>")
-                                    .val(item.ID)
-                                    .text(item.ALERT_REASON)
-                                    .attr("data-heading", item.ALERT_REASON + " Details")
+                                    .val(code)
+                                    .text(name ? code + " - " + name : code)
                             );
-
-                        });
-                    },
-
-                    error: function () {
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Error loading dropdown"
                         });
 
+                        $("#empDiv").show();
                     }
-                });
-            }
-
-            function LoadEmployeesByAlert(alertId) {
-
-                let _link = GetLink();
-                let indata = "HR_ALERT_GET^12~" + empCode + "~" + alertId;
-
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        let $empDropdown = $("#ddlEmpCode");
-
-                        $empDropdown.empty();
-                        $empDropdown.append(
-                            $("<option>")
-                                .val("")
-                                .text("-- Select Employee --")
-                        );
-
-                        $("#empHeading").hide();
-                        $("#empDetailsDiv").hide();
-
-                        if (data && data.length > 0) {
-
-                            $.each(data, function (i, item) {
-
-                                let code = item.EMP_CODE || item.EMPCODE || item.ID;
-                                let name = item.EMP_NAME || item.EMPNAME || "";
-
-                                let displayText = name
-                                    ? code + " - " + name
-                                    : code;
-
-                                $empDropdown.append(
-                                    $("<option>")
-                                        .val(code)
-                                        .text(displayText)
-                                );
-                            });
-
-                            $("#empDiv").show();
-                        }
-                        else {
-
-                            $("#empDiv").hide();
-                            $("#btnAssign").hide();
-                            $("#ddlShiftChange").val("");
-                            showSwalAlert(
-                                "No employees found for this alert category. Please select another category.",
-                                "info"
-                            );
-                        }
-                    },
-
-                    error: function () {
+                    else {
 
                         $("#empDiv").hide();
+                        $("#btnAssign").hide();
+                        $("#ddlShiftChange").val("");
 
                         showSwalAlert(
-                            "Error loading employee list",
-                            "error"
+                            "No employees found for this alert category. Please select another category.",
+                            "info"
                         );
                     }
+                })
+                .fail(function () {
+                    $("#empDiv").hide();
+                    showSwalAlert("Error loading employee list", "error");
                 });
-            }
+        }
 
-            function LoadEmployeeDetails(selEmpCode) {
+        function LoadEmployeeDetails(selEmpCode) {
 
-                let _link = GetLink();
+            CallApi("HR_ALERT_GET^3~" + selEmpCode)
+                .done(function (data) {
 
-                let indata = "HR_ALERT_GET^3~" + selEmpCode;
-                let encryptedData = encryptData(indata);
+                    if (data && data.length > 0) {
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
+                        var emp = data[0];
 
-                    success: function (response) {
+                        $("#txtEmpCode").val(emp.EMP_CODE);
+                        $("#txtEmpName").val(emp.EMP_NAME);
+                        $("#txtBranch").val(emp.BRANCH_DTL);
+                        $("#txtDesignation").val(emp.DESIGNATION);
+                        $("#txtPost").val(emp.POST_NAME);
 
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (data && data.length > 0) {
-
-                            let emp = data[0];
-
-                            $("#txtEmpCode").val(emp.EMP_CODE);
-                            $("#txtEmpName").val(emp.EMP_NAME);
-                            $("#txtBranch").val(emp.BRANCH_DTL);
-                            $("#txtDesignation").val(emp.DESIGNATION);
-                            $("#txtPost").val(emp.POST_NAME);
-
-                            $("#empHeading").show();
-                            $("#empDetailsDiv").show();
-                            $("#btnAssign").show();
-                        }
-                        else {
-
-                            $("#empHeading").hide();
-                            $("#empDetailsDiv").hide();
-
-                            Swal.fire({
-                                icon: 'info',
-                                text: 'Employee details not found'
-                            });
-                        }
-                    },
-
-                    error: function () {
-
-                        $("#empHeading").hide();
-                        $("#empDetailsDiv").hide();
-
-                        Swal.fire({
-                            icon: 'error',
-                            text: 'Error loading employee details'
-                        });
+                        $("#empHeading, #empDetailsDiv").show();
+                        $("#btnAssign").show();
                     }
+                    else {
+                        $("#empHeading, #empDetailsDiv").hide();
+                        showSwalAlert("Employee details not found", "info");
+                    }
+                })
+                .fail(function () {
+                    $("#empHeading, #empDetailsDiv").hide();
+                    showSwalAlert("Error loading employee details", "error");
                 });
-            }
+        }
 
-            function LoadAlertDetails(alertId, selEmpCode) {
+        function LoadAlertDetails(alertId, selEmpCode) {
 
-                let _link = GetLink();
+            CallApi("HR_ALERT_GET^4~" + selEmpCode + "~" + alertId)
+                .done(function (data) {
 
-                let indata = "HR_ALERT_GET^4~" + selEmpCode + "~" + alertId;
+                    if (!data || data.length === 0) {
+                        $("#alertHeading, #alertDetailsDiv").hide();
+                        $("#alertContent").html("");
+                        return;
+                    }
 
-                let encryptedData = encryptData(indata);
+                    $("#alertTitle").text(
+                        $("#ddlShiftChange option:selected").text() + " Details"
+                    );
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
+                    allAlertData = data;
+                    currentPage = 1;
+                    RenderAlertDetails();
 
-                    success: function (response) {
+                    $("#alertHeading, #alertDetailsDiv").show();
+                    $("#assignHeading, #assignDetailsDiv").show();
 
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
+                    LoadAssignEmployees();
+                })
+                .fail(function () {
+                    $("#alertHeading, #alertDetailsDiv").hide();
+                    showSwalAlert("Error loading alert details", "error");
+                });
+        }
 
-                        if (!data || data.length === 0) {
+        function LoadAssignEmployees() {
 
-                            $("#alertHeading").hide();
-                            $("#alertDetailsDiv").hide();
-                            $("#alertContent").html("");
+            CallApi("HR_ALERT_GET^5~" + empCode)
+                .done(function (data) {
 
-                            return;
-                        }
+                    var $ddl = $("#ddlAssignEmp");
 
-                        $("#alertTitle").text(
-                            $("#ddlShiftChange option:selected").text() + " Details"
+                    $ddl.empty().append('<option value="">-- Select Employee --</option>');
+                    $("#txtAssignBranch").val("");
+
+                    $.each(data || [], function (i, item) {
+                        $ddl.append(
+                            $("<option>")
+                                .val(item.ASSIGN_EMP)
+                                .text(item.ASSIGN_EMP)
+                                .attr("data-branch", item.ASSIGNEMP_BRANCH)
                         );
-
-                        allAlertData = data;
-                        currentPage = 1;
-                        RenderAlertDetails();
-
-                        $("#alertHeading").show();
-                        $("#alertDetailsDiv").show();
-                        $("#assignHeading").show();
-                        $("#assignDetailsDiv").show();
-
-                        LoadAssignEmployees();
-                    },
-
-                    error: function () {
-
-                        $("#alertHeading").hide();
-                        $("#alertDetailsDiv").hide();
-
-                        Swal.fire({
-                            icon: "error",
-                            text: "Error loading alert details"
-                        });
-                    }
-                });
-            }
-
-            function RenderAlertDetails() {
-
-                if (!allAlertData || allAlertData.length === 0) {
-                    $("#alertContent").html("");
-                    return;
-                }
-
-                let start = (currentPage - 1) * rowsPerPage;
-                let end = start + rowsPerPage;
-
-                let pageData = allAlertData.slice(start, end);
-
-                let html = `
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <thead>
-                                            <tr>`;
-
-                $.each(pageData[0], function (key) {
-                    html += `<th>${esc(FormatLabel(key))}</th>`;
-                });
-
-                html += `
-                                            </tr>
-                                        </thead>
-                                        <tbody>`;
-
-                $.each(pageData, function (i, row) {
-
-                    html += "<tr>";
-
-                    $.each(row, function (key, value) {
-
-                        // esc() prevents XSS
-                        html += `<td>${esc(value)}</td>`;
-
                     });
-
-                    html += "</tr>";
+                })
+                .fail(function () {
+                    showSwalAlert("Error loading assign employee list", "error");
                 });
+        }
 
-                html += `
-                                        </tbody>
-                                    </table>
-                                </div>`;
+        // ---------- alert details table ----------
 
-                let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+        function RenderAlertDetails() {
 
-                html += `<div class="d-flex justify-content-end align-items-center mt-2">`;
-
-                html += `
-                                <button class="btn btn-light btn-sm mr-1"
-                                        onclick="PreviousPage()"
-                                        ${currentPage == 1 ? 'disabled' : ''}>
-                                    <i class="fas fa-angle-left"></i>
-                                </button>`;
-
-                for (let i = 1; i <= totalPages; i++) {
-
-                    html += `
-                                    <button class="btn btn-sm mr-1 page-btn
-                                            ${i === currentPage ? 'btn-success' : 'btn-light'}"
-                                            onclick="GoToPage(${i})">
-                                        ${i}
-                                    </button>`;
-                }
-
-                html += `
-                                <button class="btn btn-light btn-sm"
-                                        onclick="NextPage()"
-                                        ${currentPage == totalPages ? 'disabled' : ''}>
-                                    <i class="fas fa-angle-right"></i>
-                                </button>`;
-
-                html += `</div>`;
-
-                $("#alertContent").html(html);
+            if (!allAlertData || allAlertData.length === 0) {
+                $("#alertContent").html("");
+                return;
             }
 
-            function FormatLabel(text) {
+            var start = (currentPage - 1) * rowsPerPage;
+            var pageData = allAlertData.slice(start, start + rowsPerPage);
 
-                return text
-                    .replace(/_/g, ' ')
-                    .toLowerCase()
-                    .replace(/\b\w/g, function (c) {
-                        return c.toUpperCase();
-                    });
+            var html = '<div class="table-responsive"><table class="table table-sm"><thead><tr>';
+
+            $.each(pageData[0], function (key) {
+                html += "<th>" + esc(FormatLabel(key)) + "</th>";
+            });
+
+            html += "</tr></thead><tbody>";
+
+            $.each(pageData, function (i, row) {
+                html += "<tr>";
+                $.each(row, function (key, value) {
+                    html += "<td>" + esc(value) + "</td>";
+                });
+                html += "</tr>";
+            });
+
+            html += "</tbody></table></div>";
+
+            var totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+
+            html += '<div class="d-flex justify-content-end align-items-center mt-2">';
+
+            html += '<button class="btn btn-light btn-sm mr-1" onclick="PreviousPage()"'
+                + (currentPage == 1 ? " disabled" : "") + '><i class="fas fa-angle-left"></i></button>';
+
+            for (var i = 1; i <= totalPages; i++) {
+                html += '<button class="btn btn-sm mr-1 page-btn '
+                    + (i === currentPage ? "btn-success" : "btn-light")
+                    + '" onclick="GoToPage(' + i + ')">' + i + "</button>";
             }
 
-            function NextPage() {
+            html += '<button class="btn btn-light btn-sm" onclick="NextPage()"'
+                + (currentPage == totalPages ? " disabled" : "") + '><i class="fas fa-angle-right"></i></button>';
 
-                let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+            html += "</div>";
 
-                if (currentPage < totalPages) {
+            $("#alertContent").html(html);
+        }
 
-                    currentPage++;
-                    RenderAlertDetails();
-                }
-            }
+        function FormatLabel(text) {
+            return String(text)
+                .replace(/_/g, " ")
+                .toLowerCase()
+                .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        }
 
-            function PreviousPage() {
-
-                if (currentPage > 1) {
-
-                    currentPage--;
-                    RenderAlertDetails();
-                }
-            }
-
-            function GoToPage(pageNo) {
-
-                currentPage = pageNo;
+        function NextPage() {
+            var totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
                 RenderAlertDetails();
+            }
+        }
 
+        function PreviousPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                RenderAlertDetails();
+            }
+        }
+
+        function GoToPage(pageNo) {
+            currentPage = pageNo;
+            RenderAlertDetails();
+        }
+
+        // ---------- assign ----------
+
+        function AssignEmployee() {
+
+            var alertId = $("#ddlShiftChange").val();
+            var employeeCode = $("#ddlEmpCode").val();
+
+            var assignEmpText = $("#ddlAssignEmp").val();
+            var assignEmpCode = assignEmpText ? assignEmpText.split("-")[0].trim() : "";
+
+            var branchText = $("#txtBranch").val();
+            var branchId = "";
+
+            if (branchText && branchText.indexOf("-") > -1) {
+                branchId = branchText.split("-").pop().trim();
             }
 
-            function LoadAssignEmployees() {
+            var employeeName = $("#txtEmpName").val();
+            var remark = $("#txtRemark").val().trim();
 
-                let _link = GetLink();
+            if (!alertId) {
+                showSwalAlert("Please select Alert Category", "warning");
+                return;
+            }
 
-                let indata = "HR_ALERT_GET^5~" + empCode;
+            if (!employeeCode) {
+                showSwalAlert("Please select Employee", "warning");
+                return;
+            }
 
-                let encryptedData = encryptData(indata);
+            if (!assignEmpCode) {
+                showSwalAlert("Please select Assign Employee", "warning");
+                return;
+            }
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
+            if (!remark) {
+                showSwalAlert("Please enter Remark", "warning");
+                return;
+            }
 
-                    success: function (response) {
+            $("#btnAssign").prop("disabled", true)
+                .html('<i class="fas fa-spinner fa-spin"></i> Processing...');
 
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
+            var indata =
+                "HR_ALERT_GET^13~" +
+                empCode + "~" +
+                employeeCode + "~" +
+                assignEmpCode + "~" +
+                alertId + "~" +
+                branchId + "~" +
+                employeeName + "~" +
+                remark;
 
-                        let $ddl = $("#ddlAssignEmp");
+            CallApi(indata)
+                .done(function (data) {
 
-                        $ddl.empty();
-                        $ddl.append('<option value="">-- Select Employee --</option>');
-                        $("#txtAssignBranch").val("");
-
-                        $.each(data, function (i, item) {
-
-                            $ddl.append(
-                                $("<option>")
-                                    .val(item.ASSIGN_EMP)
-                                    .text(item.ASSIGN_EMP)
-                                    .attr("data-branch", item.ASSIGNEMP_BRANCH)
-                            );
-                        });
+                    if (!data || data.length === 0) {
+                        showSwalAlert("No response received from server.", "warning");
+                        ResetAssignButton();
+                        return;
                     }
-                });
-            }
 
-            function AssignEmployee() {
+                    var rawMsg = data[0].MSG || "";
+                    var msg = rawMsg.trim().toLowerCase();
 
-                var alertId = $("#ddlShiftChange").val();
-                var employeeCode = $("#ddlEmpCode").val();
-
-                var assignEmpText = $("#ddlAssignEmp").val();
-                var assignEmpCode = assignEmpText
-                    ? assignEmpText.split('-')[0].trim()
-                    : "";
-
-                var branchText = $("#txtBranch").val();
-                var branchId = "";
-
-                if (branchText && branchText.indexOf("-") > -1) {
-                    branchId = branchText.split("-").pop().trim();
-                }
-
-                var employeeName = $("#txtEmpName").val();
-                var remark = $("#txtRemark").val().trim();
-
-                if (alertId === "") {
-                    showSwalAlert("Please select Alert Category", "warning");
-                    return;
-                }
-
-                if (employeeCode === "") {
-                    showSwalAlert("Please select Employee", "warning");
-                    return;
-                }
-
-                if (assignEmpCode === "") {
-                    showSwalAlert("Please select Assign Employee", "warning");
-                    return;
-                }
-
-                if (remark === "") {
-                    showSwalAlert("Please enter Remark", "warning");
-                    return;
-                }
-
-                $("#btnAssign").prop("disabled", true);
-                $("#btnAssign").html('<i class="fas fa-spinner fa-spin"></i> Processing...');
-
-                let _link = GetLink();
-
-                var indata =
-                    "HR_ALERT_GET^13~" +
-                    empCode + "~" +
-                    employeeCode + "~" +
-                    assignEmpCode + "~" +
-                    alertId + "~" +
-                    branchId + "~" +
-                    employeeName + "~" +
-                    remark;
-
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
-
-                        let data = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        if (!data || data.length === 0) {
-
-                            Swal.fire({
-                                icon: "warning",
-                                text: "No response received from server."
-                            });
-
-                            $("#btnAssign").prop("disabled", false);
-                            $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
-                            return;
-                        }
-
-                        let msg = data[0].MSG || "";
-
-                        msg = msg.trim().toLowerCase();
-
-                        if (msg === "suecssfully" || msg.includes("success")) {
-
-                            Swal.fire({
-                                icon: "success",
-                                text: "Inserted Successfully",
-                                confirmButtonText: "OK"
-                            }).then(() => {
-                                location.reload(true);
-                            });
-                        }
-                        else if (
-                            msg.includes("not authorized") ||
-                            msg.includes("not same region") ||
-                            msg.includes("alerdy exist") ||
-                            msg.includes("already exist")
-                        ) {
-
-                            Swal.fire({
-                                icon: "warning",
-                                text: data[0].MSG,
-                                confirmButtonText: "OK"
-                            });
-                        }
-                        else if (
-                            msg.includes("no recoed found") ||
-                            msg.includes("no record found")
-                        ) {
-
-                            Swal.fire({
-                                icon: "info",
-                                text: data[0].MSG,
-                                confirmButtonText: "OK"
-                            });
-                        }
-                        else {
-
-                            Swal.fire({
-                                icon: "info",
-                                text: data[0].MSG,
-                                confirmButtonText: "OK"
-                            });
-                        }
-
-                        $("#btnAssign").prop("disabled", false);
-                        $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
-                    },
-
-                    error: function () {
-
-                        $("#btnAssign").prop("disabled", false);
-                        $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
+                    if (msg === "suecssfully" || msg.includes("success")) {
 
                         Swal.fire({
-                            icon: "error",
-                            text: "Error while assigning employee"
+                            icon: "success",
+                            text: "Inserted Successfully",
+                            confirmButtonText: "OK"
+                        }).then(function () {
+                            location.reload();
                         });
+
+                        return;
                     }
+
+                    var icon = (
+                        msg.includes("not authorized") ||
+                        msg.includes("not same region") ||
+                        msg.includes("alerdy exist") ||
+                        msg.includes("already exist")
+                    ) ? "warning" : "info";
+
+                    Swal.fire({ icon: icon, text: rawMsg, confirmButtonText: "OK" });
+
+                    ResetAssignButton();
+                })
+                .fail(function () {
+                    ResetAssignButton();
+                    showSwalAlert("Error while assigning employee", "error");
                 });
-            }
+        }
 
-            // NOTE: encryptData(), loadKey() and esc() are in ~/js/encryption.js
-            // No encryption key is stored in this page.
-
-        </script>
+    </script>
 
 </body>
 </html>
