@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using NPOI.HPSF;
 using AppSuiteMVC.Services;
 
+
 var builder = WebApplication.CreateBuilder(args);
 var mvcBuilder = builder.Services.AddRazorPages();
 
@@ -29,25 +30,58 @@ builder.WebHost.ConfigureKestrel(options =>
     options.AddServerHeader = false;
 });
 Env.Load();
-
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("ApiPolicy", opt =>
+    options.AddPolicy("ApiPolicy", context =>
     {
-        opt.PermitLimit = 20;
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.QueueLimit = 0;
-        opt.AutoReplenishment = true;
+        // Employee account from existing HRMS session
+        string userId =
+            context.Session.GetString("ecode");
+
+        // Client IP address
+        string ipAddress =
+            context.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown";
+
+        // Apply both limits independently
+        return RateLimitPartition.GetFixedWindowLimiter(
+            !string.IsNullOrWhiteSpace(userId)
+                ? $"USER:{userId}"
+                : $"IP:{ipAddress}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
     });
 
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
 
     options.OnRejected = async (context, token) =>
     {
+        var logger = context.HttpContext.RequestServices
+            .GetRequiredService<ILogger<Program>>();
+
+        string ipAddress =
+            context.HttpContext.Connection.RemoteIpAddress?
+                .ToString() ?? "unknown";
+
+        logger.LogWarning(
+            "Rate limit exceeded. IP: {IP}, Path: {Path}",
+            ipAddress,
+            context.HttpContext.Request.Path);
+
         context.HttpContext.Response.StatusCode = 429;
+        context.HttpContext.Response.ContentType =
+            "application/json";
+
+        context.HttpContext.Response.Headers["Retry-After"] = "60";
 
         await context.HttpContext.Response.WriteAsync(
-            "Too many requests. Please try again later.",
+            "{\"message\":\"Too many requests. Please try again later.\"}",
             token);
     };
 });
@@ -148,9 +182,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseCookiePolicy();
-app.UseSession();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseSession();
 app.UseRateLimiter();
 app.UseAuthorization();
 app.MapControllerRoute(
