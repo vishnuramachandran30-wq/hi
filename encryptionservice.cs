@@ -31,11 +31,9 @@ namespace AppSuiteMVC.Services
                     privateKeyPath);
             }
 
-            string privateKeyPem =
-                File.ReadAllText(privateKeyPath);
+            string privateKeyPem = File.ReadAllText(privateKeyPath);
 
             _rsa = RSA.Create();
-
             _rsa.ImportFromPem(privateKeyPem);
         }
 
