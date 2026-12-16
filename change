@@ -1,3 +1,4 @@
-using System.Security.Cryptography;
-
-Console.WriteLine(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+Browser Console-ൽ key exposure ഒഴിവാക്കാനാണോ?
+Encryption key browser-ൽ generate ചെയ്യുന്നത് ഒഴിവാക്കാനാണോ?
+URL-ൽ EncryptedKey, Nonce അയയ്ക്കുന്നത് ഒഴിവാക്കാനാണോ?
+Session key server-side മാത്രം manage ചെയ്യാനാണോ?
