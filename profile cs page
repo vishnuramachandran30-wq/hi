@@ -1,0 +1,1495 @@
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Web.Services;
+using System.Web.Configuration;
+using System;
+using System.Data;
+using System.Configuration;
+using System.Collections;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Web.UI.HtmlControls;
+using System.Data.SqlClient;
+using Helper.Oracle;
+using System.IO;
+using System.Net;
+using System.Net.Mail;
+
+namespace Ma_AppSuite.Enrollment
+{
+    public partial class profileView : System.Web.UI.Page
+    {
+        static string usr = "", br = "", data = "", data1 = "", sessn = "";
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            // usr = Session["username"].ToString();
+            if (string.IsNullOrEmpty(Session["username"] as string))
+            {
+                Response.Redirect("~/Login.aspx");
+            }
+            else
+            {
+                usr = Session["username"].ToString();
+                br = Session["branch_id"].ToString();
+                sessn = Session["AuthToken"].ToString();
+            }
+            this.txt_session.Text = usr.ToString();
+            //  this.txtbr.Text = br.ToString();
+            this.hdSesssion.Value = sessn;
+        }
+
+        private static void AddSecurityHeadersToCurrentResponse()
+        {
+            var ctx = HttpContext.Current;
+            if (ctx == null) return;
+
+            var response = ctx.Response;
+            var request = ctx.Request;
+            var headers = response.Headers;
+
+            // Local helper to safely reset headers
+            void SetHeader(string name, string value)
+            {
+                try { headers.Remove(name); } catch { /* ignore if not present */ }
+                headers.Add(name, value);
+            }
+
+            // Requested headers
+
+            SetHeader("Referrer-Policy", "no-referrer");
+            SetHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
+
+
+
+        }
+
+        [WebMethod(EnableSession = true)]
+        public static string get_emp(string input)
+        {
+            // Ensure headers for static webmethod/AJAX invocations too
+            AddSecurityHeadersToCurrentResponse();
+
+            byte[] s;
+            HRM_Service.ServiceClient obj;
+            obj = new HRM_Service.ServiceClient();
+            DataTable ds = new DataTable();
+            ds = obj.proc_hrm_common_select("54", "225", input);
+            string DocFileName = ds.Rows[0][1].ToString();
+            if (ds.Rows.Count > 0)
+            {
+                s = (byte[])(ds.Rows[0][0]);
+                string ct = ds.Rows[0][1].ToString();
+                profileView d = new profileView();
+                d.DownloadFile(DocFileName, s, ct);
+            }
+            return DocFileName;
+        }
+
+
+        public void DownloadFile(string fn, byte[] s, string ct)
+        {
+            System.Web.HttpResponse Response = System.Web.HttpContext.Current.Response;
+            using (Stream file = File.OpenWrite(Server.MapPath("~/Enrollment/warn_doc/" + fn)))
+            {
+                file.Write(s, 0, s.Length);
+            }
+
+        }
+
+
+        [WebMethod(EnableSession = true)]
+        public static string emp_profile(string input)
+        {
+            // usr = Session["username"].ToString(); 
+            string result = "";
+            string htmlSalary = "";
+            string htmlbkdet = "";
+            string htmlOrgdet = "";
+            string htmlEdudet = "";
+            string htmlOtfr = "";
+            string htmlprm = "";
+            string htmltr = "";
+            string htmlcs = "";
+            string htmldisc = "";
+            string htmlcustdtls = "";
+            string htmlleave = "";
+            string htmlfamocc = "";
+            string htmlbldspo = "";
+            string htmlpenalty = "";
+            string htmlirregular = "";
+            string htmltermination = "";
+            string htmlrddet = "";
+            string htmlempstat = "";
+            string token_name;
+            HttpCookie cook = new HttpCookie("AuthToken");
+            cook = HttpContext.Current.Request.Cookies["AuthToken"];
+            if (cook != null)
+            {
+                token_name = cook.Value;
+            }
+            else
+            {
+                token_name = "Empty value";
+            }
+            string AuthTokn = HttpContext.Current.Session["AuthToken"].ToString();
+            if (token_name != AuthTokn)
+            {
+                result = "TOKEN";
+            }
+            try
+            {
+                HRM_Service.ServiceClient obj = new HRM_Service.ServiceClient();
+                DataTable dt = new DataTable();
+                //  dt = obj.getdata("82", usr);
+                dt = obj.select_data("70", HttpContext.Current.Session["username"].ToString() + "~" + 1);
+                if (dt != null)
+                {
+                    if (dt.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            int index = 0;
+                            result = "beper";
+                            foreach (var item in row.ItemArray)
+                            {
+
+                                if (item.ToString() != "")
+                                {
+                                    result = result + item;
+                                }
+                                else
+                                {
+                                    result = result + "---";
+                                }
+                                index++;
+                                if (row.ItemArray.Length > index)
+                                    result = result + "~";
+                            }
+                        }
+                    }
+                    else
+                    {
+                        result = "No record";
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+
+
+
+
+                //--------------------------------new
+                // Employee Salary Details
+
+                DataTable dtSalary = new DataTable();
+                // //hrmquery
+
+
+                dtSalary = obj.select_data("69", HttpContext.Current.Session["username"].ToString());
+                //    dtSalary = obj.getdata("124", input);
+                if (dtSalary != null)
+                {
+                    if (dtSalary.Rows.Count > 0)
+                    {
+                        result = result + "beSal";
+                        htmlSalary = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlSalary += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlSalary += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtSalary.Columns.Count; i++)
+                            htmlSalary += "<th style = 'text-align: center;' data-class='expand'>" + dtSalary.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlSalary += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtSalary.Rows.Count; i++)
+                        {
+                            htmlSalary += "<tr>";
+                            for (int j = 0; j < dtSalary.Columns.Count; j++)
+                                htmlSalary += "<td>" + dtSalary.Rows[i][j].ToString() + "</td>";
+                            htmlSalary += "</tr>";
+                        }
+                        htmlSalary += "</tbody></table>";
+                        bool hasExGratia = dtSalary.AsEnumerable()
+.Any(r =>
+{
+string value = r[0].ToString().Trim(); // Component Column
+value = value.Replace("-", "")
+.Replace("_", "")
+.Replace(" ", "")
+.ToLower();
+return value == "exgratia";
+});
+if (hasExGratia)
+{
+htmlSalary += @"
+<div style='margin-top:10px; margin-bottom:10px;'>
+<b><i>
+Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC.
+</i></b>
+</div>";
+}
+                        result = result + htmlSalary;
+                    }
+                    else
+                    {
+                        result = result + "beSal";
+                        htmlSalary = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlSalary += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlSalary += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtSalary.Columns.Count; i++)
+                            htmlSalary += "<th style = 'text-align: center;' data-class='expand'>" + dtSalary.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlSalary += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtSalary.Rows.Count; i++)
+                        {
+                            htmlSalary += "<tr>";
+                            for (int j = 0; j < dtSalary.Columns.Count; j++)
+                                htmlSalary += "<td>---</td>";
+                            htmlSalary += "</tr>";
+                        }
+                        htmlSalary += "</tbody></table>";
+                        bool hasExGratia = dtSalary.AsEnumerable()
+.Any(r =>
+{
+string value = r[0].ToString().Trim(); // Component Column
+value = value.Replace("-", "")
+.Replace("_", "")
+.Replace(" ", "")
+.ToLower();
+return value == "exgratia";
+});
+if (hasExGratia)
+{
+htmlSalary += @"
+<div style='margin-top:10px; margin-bottom:10px;'>
+<b><i>
+Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC.
+</i></b>
+</div>";
+}
+                        result = result + htmlSalary;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                // Employee Bank Details
+
+                DataTable dtbankDetails = new DataTable();
+                //hrmquery
+
+
+                dtbankDetails = obj.select_data("68", HttpContext.Current.Session["username"].ToString());
+                //    dtbankDetails = obj.getdata("145", input);
+                if (dtbankDetails != null)
+                {
+                    if (dtbankDetails.Rows.Count > 0)
+                    {
+                        result = result + "bebkdet";
+                        htmlbkdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlbkdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbkdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbankDetails.Columns.Count; i++)
+                            htmlbkdet += "<th style = 'text-align: center;' data-class='expand'>" + dtbankDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlbkdet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtbankDetails.Rows.Count; i++)
+                        {
+                            htmlbkdet += "<tr>";
+                            for (int j = 0; j < dtbankDetails.Columns.Count; j++)
+                                htmlbkdet += "<td>" + dtbankDetails.Rows[i][j].ToString() + "</td>";
+                            htmlbkdet += "</tr>";
+                        }
+                        htmlbkdet += "</tbody></table>";
+                        result = result + htmlbkdet;
+                    }
+                    else
+                    {
+                        result = result + "bebkdet";
+                        htmlbkdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlbkdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbkdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbankDetails.Columns.Count; i++)
+                            htmlbkdet += "<th style = 'text-align: center;' data-class='expand'>" + dtbankDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlbkdet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtbankDetails.Rows.Count; i++)
+                        {
+                            htmlbkdet += "<tr>";
+                            for (int j = 0; j < dtbankDetails.Columns.Count; j++)
+                                htmlbkdet += "<td>---</td>";
+                            htmlbkdet += "</tr>";
+                        }
+                        htmlbkdet += "</tbody></table>";
+                        result = result + htmlbkdet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                // Employee organisation Details
+
+                DataTable dtOrgDetails = new DataTable();
+                //hrmquery
+                dtOrgDetails = obj.select_data("71", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", input);
+                if (dtOrgDetails != null)
+                {
+                    if (dtOrgDetails.Rows.Count > 0)
+                    {
+                        result = result + "beOrgdet";
+                        htmlOrgdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlOrgdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOrgdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOrgDetails.Columns.Count; i++)
+                            htmlOrgdet += "<th style = 'text-align: center;' data-class='expand'>" + dtOrgDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOrgdet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtOrgDetails.Rows.Count; i++)
+                        {
+                            htmlOrgdet += "<tr>";
+                            for (int j = 0; j < dtOrgDetails.Columns.Count; j++)
+                                htmlOrgdet += "<td>" + dtOrgDetails.Rows[i][j].ToString() + "</td>";
+                            htmlOrgdet += "</tr>";
+                        }
+                        htmlOrgdet += "</tbody></table>";
+                        result = result + htmlOrgdet;
+                    }
+                    else
+                    {
+                        result = result + "beOrgdet";
+                        htmlOrgdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlOrgdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOrgdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOrgDetails.Columns.Count; i++)
+                            htmlOrgdet += "<th style = 'text-align: center;' data-class='expand'>" + dtOrgDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOrgdet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtOrgDetails.Rows.Count; i++)
+                        {
+                            htmlOrgdet += "<tr>";
+                            for (int j = 0; j < dtOrgDetails.Columns.Count; j++)
+                                htmlOrgdet += "<td>---</td>";
+                            htmlOrgdet += "</tr>";
+                        }
+                        htmlOrgdet += "</tbody></table>";
+                        result = result + htmlOrgdet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                // Employee Education Details
+
+                DataTable dtEduDetails = new DataTable();
+                //hrmquery
+                dtEduDetails = obj.select_data("72", HttpContext.Current.Session["username"].ToString());
+                //  dtEduDetails = obj.getdata("147", input);
+                if (dtEduDetails != null)
+                {
+                    if (dtEduDetails.Rows.Count > 0)
+                    {
+                        result = result + "beEdudet";
+                        htmlEdudet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlEdudet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlEdudet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtEduDetails.Columns.Count; i++)
+                            htmlEdudet += "<th style = 'text-align: center;' data-class='expand'>" + dtEduDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlEdudet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtEduDetails.Rows.Count; i++)
+                        {
+                            htmlEdudet += "<tr>";
+                            for (int j = 0; j < dtEduDetails.Columns.Count; j++)
+                                htmlEdudet += "<td>" + dtEduDetails.Rows[i][j].ToString() + "</td>";
+                            htmlEdudet += "</tr>";
+                        }
+                        htmlEdudet += "</tbody></table>";
+                        result = result + htmlEdudet;
+                    }
+                    else
+                    {
+                        result = result + "beEdudet";
+                        htmlEdudet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlEdudet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlEdudet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtEduDetails.Columns.Count; i++)
+                            htmlEdudet += "<th style = 'text-align: center;' data-class='expand'>" + dtEduDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlEdudet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtEduDetails.Rows.Count; i++)
+                        {
+                            htmlEdudet += "<tr>";
+                            for (int j = 0; j < dtEduDetails.Columns.Count; j++)
+                                htmlEdudet += "<td>---</td>";
+                            htmlEdudet += "</tr>";
+                        }
+                        htmlEdudet += "</tbody></table>";
+                        result = result + htmlEdudet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+
+
+
+
+                //-----------------------------new change21may
+
+
+
+                // EmployeeTransfer Details
+
+                DataTable dtOtfr = new DataTable();
+                //hrmquery
+                dtOtfr = obj.select_data("118", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", input);
+                if (dtOtfr != null)
+                {
+                    if (dtOtfr.Rows.Count > 0)
+                    {
+                        result = result + "dtOtfr";
+                        htmlOtfr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_tfrDetails' style='width:1000px;'>";
+                        htmlOtfr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOtfr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOtfr.Columns.Count - 2; i++)
+                            htmlOtfr += "<th style = 'text-align: center;' data-class='expand'>" + dtOtfr.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOtfr += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtOtfr.Rows.Count; i++)
+                        {
+                            htmlOtfr += "<tr>";
+                            for (int j = 0; j < dtOtfr.Columns.Count - 2; j++)
+                                htmlOtfr += "<td>" + dtOtfr.Rows[i][j].ToString() + "</td>";
+                            htmlOtfr += "</tr>";
+                        }
+                        htmlOtfr += "</tbody></table>";
+                        result = result + htmlOtfr;
+                    }
+                    else
+                    {
+                        result = result + "dtOtfr";
+                        htmlOtfr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_tfrDetails' style='width:1000px;'>";
+                        htmlOtfr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOtfr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOtfr.Columns.Count - 2; i++)
+                            htmlOtfr += "<th style = 'text-align: center;' data-class='expand'>" + dtOtfr.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOtfr += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtOtfr.Rows.Count; i++)
+                        {
+                            htmlOtfr += "<tr>";
+                            for (int j = 0; j < dtOtfr.Columns.Count - 2; j++)
+                                htmlOtfr += "<td>---</td>";
+                            htmlOtfr += "</tr>";
+                        }
+                        htmlOtfr += "</tbody></table>";
+                        result = result + htmlOtfr;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //htmlprm
+                // EmployeeTransfer Details
+
+                DataTable dtprom = new DataTable();
+                //hrmquery
+                dtprom = obj.select_data("119", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", input);
+                if (dtprom != null)
+                {
+                    if (dtprom.Rows.Count > 0)
+                    {
+                        result = result + "dtprom";
+                        htmlprm = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_promDetails' style='width:1000px;'>";
+                        htmlprm += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlprm += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtprom.Columns.Count - 1; i++)
+                            htmlprm += "<th style = 'text-align: center;' data-class='expand'>" + dtprom.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlprm += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtprom.Rows.Count; i++)
+                        {
+                            htmlprm += "<tr>";
+                            for (int j = 0; j < dtprom.Columns.Count - 1; j++)
+                                htmlprm += "<td>" + dtprom.Rows[i][j].ToString() + "</td>";
+                            htmlprm += "</tr>";
+                        }
+                        htmlprm += "</tbody></table>";
+                        result = result + htmlprm;
+                    }
+                    else
+                    {
+                        result = result + "dtprom";
+                        htmlprm = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_promDetails' style='width:1000px;'>";
+                        htmlprm += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlprm += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtprom.Columns.Count - 1; i++)
+                            htmlprm += "<th style = 'text-align: center;' data-class='expand'>" + dtprom.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlprm += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtprom.Rows.Count; i++)
+                        {
+                            htmlprm += "<tr>";
+                            for (int j = 0; j < dtprom.Columns.Count - 1; j++)
+                                htmlprm += "<td>---</td>";
+                            htmlprm += "</tr>";
+                        }
+                        htmlprm += "</tbody></table>";
+                        result = result + htmlprm;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                ///////// training
+
+                DataTable dttrain = new DataTable();
+                //hrmquery
+                dttrain = obj.select_data("120", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dttrain != null)
+                {
+                    if (dttrain.Rows.Count > 0)
+                    {
+                        result = result + "dttrain";
+                        htmltr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_trainDetails' style='width:1000px;'>";
+                        htmltr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttrain.Columns.Count; i++)
+                            htmltr += "<th style = 'text-align: center;' data-class='expand'>" + dttrain.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltr += "</tr></thead><tbody>";
+                        for (int i = 0; i < dttrain.Rows.Count; i++)
+                        {
+                            htmltr += "<tr>";
+                            for (int j = 0; j < dttrain.Columns.Count; j++)
+                                htmltr += "<td>" + dttrain.Rows[i][j].ToString() + "</td>";
+                            htmltr += "</tr>";
+                        }
+                        htmltr += "</tbody></table>";
+                        result = result + htmltr;
+                    }
+                    else
+                    {
+                        result = result + "dttrain";
+                        htmltr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_trainDetails' style='width:1000px;'>";
+                        htmltr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttrain.Columns.Count; i++)
+                            htmltr += "<th style = 'text-align: center;' data-class='expand'>" + dttrain.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltr += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dttrain.Rows.Count; i++)
+                        {
+                            htmltr += "<tr>";
+                            for (int j = 0; j < dttrain.Columns.Count; j++)
+                                htmltr += "<td>---</td>";
+                            htmltr += "</tr>";
+                        }
+                        htmltr += "</tbody></table>";
+                        result = result + htmltr;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                ////course
+
+
+                DataTable dtcs = new DataTable();
+                //hrmquery
+                dtcs = obj.select_data("121", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtcs != null)
+                {
+                    if (dtcs.Rows.Count > 0)
+                    {
+                        result = result + "dtcs";
+                        htmlcs = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_csDetails' style='width:1000px;'>";
+                        htmlcs += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcs += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcs.Columns.Count; i++)
+                            htmlcs += "<th style = 'text-align: center;' data-class='expand'>" + dtcs.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcs += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtcs.Rows.Count; i++)
+                        {
+                            htmlcs += "<tr>";
+                            for (int j = 0; j < dtcs.Columns.Count; j++)
+                                htmlcs += "<td>" + dtcs.Rows[i][j].ToString() + "</td>";
+                            htmlcs += "</tr>";
+                        }
+                        htmlcs += "</tbody></table>";
+                        result = result + htmlcs;
+                    }
+                    else
+                    {
+                        result = result + "dtcs";
+                        htmlcs = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_csDetails' style='width:1000px;'>";
+                        htmlcs += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcs += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcs.Columns.Count; i++)
+                            htmlcs += "<th style = 'text-align: center;' data-class='expand'>" + dtcs.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcs += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtcs.Rows.Count; i++)
+                        {
+                            htmlcs += "<tr>";
+                            for (int j = 0; j < dtcs.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlcs += "</tr>";
+                        }
+                        htmlcs += "</tbody></table>";
+                        result = result + htmlcs;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Discciplinary
+
+
+                DataTable dtdisc = new DataTable();
+                dtdisc = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                if (dtdisc != null)
+                {
+                    if (dtdisc.Rows.Count > 0)
+                    {
+                        result = result + "dtdisc";
+                        htmldisc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmldisc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmldisc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtdisc.Columns.Count; i++)
+                            htmldisc += "<th style = 'text-align: center;' data-class='expand'>" + dtdisc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmldisc += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtdisc.Rows.Count; i++)
+                        {
+                            htmldisc += "<tr>";
+                            for (int j = 0; j < dtdisc.Columns.Count; j++)
+
+                                if (j == 4)
+                                {
+                                    data1 += "<td><button type = 'button' id = '" + dtdisc.Rows[i][j].ToString() + "' onclick = 'get_emp1(this.id)' > View </ button ></td>";
+
+
+                                }
+                                else
+                                {
+                                    data1 += "<td>" + dtdisc.Rows[i][j].ToString() + "</td>";
+                                }
+                            htmldisc += data1;
+                            htmldisc += "</tr>";
+                            data1 = "";
+                        }
+                        htmldisc += "</tbody></table>";
+                        result = result + htmldisc;
+                    }
+                    else
+                    {
+                        result = result + "dtdisc";
+                        htmldisc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmldisc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmldisc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtdisc.Columns.Count; i++)
+                            htmldisc += "<th style = 'text-align: center;' data-class='expand'>" + dtdisc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmldisc += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtdisc.Rows.Count; i++)
+                        {
+                            htmldisc += "<tr>";
+                            for (int j = 0; j < dtdisc.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmldisc += "</tr>";
+                        }
+                        htmldisc += "</tbody></table>";
+                        result = result + htmldisc;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Customer Complaints Resolution Details
+
+
+                DataTable dtcustdtls = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtcustdtls = obj.proc_hrm_common_select("301", "1", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtcustdtls != null)
+                {
+                    if (dtcustdtls.Rows.Count > 0)
+                    {
+                        result = result + "dtcustdtls";
+                        htmlcustdtls = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlcustdtls += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcustdtls += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcustdtls.Columns.Count; i++)
+                            htmlcustdtls += "<th style = 'text-align: center;' data-class='expand'>" + dtcustdtls.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcustdtls += "<th style = 'text-align: center;'>VIEW</th>";
+                        htmlcustdtls += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtcustdtls.Rows.Count; i++)
+                        {
+                            htmlcustdtls += "<tr>";
+                            for (int j = 0; j < dtcustdtls.Columns.Count; j++)
+                                htmlcustdtls += "<td>" + dtcustdtls.Rows[i][j].ToString() + "</td>";
+                            htmlcustdtls += "<td><button type='button' id='viewButton' onclick='viewButtonClick()'>View</button></td>";
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                            htmlcustdtls += "</tr>";
+                        }
+                        htmlcustdtls += "</tbody></table>";
+                        result = result + htmlcustdtls;
+                    }
+                    else
+                    {
+                        result = result + "dtcustdtls";
+                        htmlcustdtls = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlcustdtls += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcustdtls += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcustdtls.Columns.Count; i++)
+                            htmlcustdtls += "<th style = 'text-align: center;' data-class='expand'>" + dtcustdtls.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcustdtls += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtcustdtls.Rows.Count; i++)
+                        {
+                            htmlcustdtls += "<tr>";
+                            for (int j = 0; j < dtcustdtls.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlcustdtls += "</tr>";
+                        }
+                        htmlcustdtls += "</tbody></table>";
+                        result = result + htmlcustdtls;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Leave Report
+
+                DataTable dtleave = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtleave = obj.get_leave_data("201", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtleave != null)
+                {
+                    if (dtleave.Rows.Count > 0)
+                    {
+                        result = result + "dtleave";
+                        htmlleave = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlleave += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlleave += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtleave.Columns.Count; i++)
+                            htmlleave += "<th style = 'text-align: center;' data-class='expand'>" + dtleave.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        //htmlleave += "<th>'</th>";
+                        htmlleave += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtleave.Rows.Count; i++)
+                        {
+                            htmlleave += "<tr>";
+                            for (int j = 0; j < dtleave.Columns.Count; j++)
+
+                                if (j == 7)
+                                {
+                                    htmlleave += "<td><button type = 'button' id = '" + dtleave.Rows[i][j].ToString() + "' onclick = 'viewButtonClick1(this.id)' > View </ button ></td>";
+
+                                }
+                                else
+                                {
+                                    htmlleave += "<td>" + dtleave.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                        }
+                        htmlleave += "</tbody></table>";
+                        result = result + htmlleave;
+                    }
+                    else
+                    {
+                        result = result + "dtleave";
+                        htmlleave = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlleave += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlleave += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtleave.Columns.Count; i++)
+                            htmlleave += "<th style = 'text-align: center;' data-class='expand'>" + dtleave.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlleave += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtleave.Rows.Count; i++)
+                        {
+                            htmlleave += "<tr>";
+                            for (int j = 0; j < dtleave.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlleave += "</tr>";
+                        }
+                        htmlleave += "</tbody></table>";
+                        result = result + htmlleave;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                DataTable dtfamocc = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                //dtfamocc = obj.get_leave_data("201", HttpContext.Current.Session["username"].ToString());
+                dtfamocc = obj.proc_hrm_common_select("313", "4", HttpContext.Current.Session["username"].ToString());
+
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtfamocc != null)
+                {
+                    if (dtfamocc.Rows.Count > 0)
+                    {
+                        result = result + "dtfamocc";
+                        htmlfamocc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlfamocc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlfamocc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtfamocc.Columns.Count; i++)
+                            htmlfamocc += "<th style = 'text-align: center;' data-class='expand'>" + dtfamocc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        //htmlfamocc += "<th>'</th>";
+                        htmlfamocc += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtfamocc.Rows.Count; i++)
+                        {
+                            htmlfamocc += "<tr>";
+                            for (int j = 0; j < dtfamocc.Columns.Count; j++)
+                                if (j == 8)
+                                {
+                                    htmlfamocc += "<td><button type = 'button' id = '" + dtfamocc.Rows[i][j].ToString() + "' onclick = 'viewButtonClick1(this.id)' > View </ button ></td>";
+
+                                }
+                                else
+                                {
+                                    htmlfamocc += "<td>" + dtfamocc.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                        }
+                        htmlfamocc += "</tbody></table>";
+                        result = result + htmlfamocc;
+                    }
+                    else
+                    {
+                        result = result + "dtfamocc";
+                        htmlfamocc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlfamocc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlfamocc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtfamocc.Columns.Count; i++)
+                            htmlfamocc += "<th style = 'text-align: center;' data-class='expand'>" + dtfamocc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlfamocc += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtfamocc.Rows.Count; i++)
+                        {
+                            htmlfamocc += "<tr>";
+                            for (int j = 0; j < dtfamocc.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlfamocc += "</tr>";
+                        }
+                        htmlfamocc += "</tbody></table>";
+                        result = result + htmlfamocc;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+                DataTable dtbldspo = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                //dtfamocc = obj.get_leave_data("201", HttpContext.Current.Session["username"].ToString());
+                dtbldspo = obj.proc_hrm_common_select("313", "5", HttpContext.Current.Session["username"].ToString());
+
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtbldspo != null)
+                {
+                    if (dtbldspo.Rows.Count > 0)
+                    {
+                        result = result + "dtbldspo";
+                        htmlbldspo = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlbldspo += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbldspo += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbldspo.Columns.Count; i++)
+                            htmlbldspo += "<th style = 'text-align: center;' data-class='expand'>" + dtbldspo.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        //htmlfamocc += "<th>'</th>";
+                        htmlbldspo += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtbldspo.Rows.Count; i++)
+                        {
+                            htmlbldspo += "<tr>";
+                            for (int j = 0; j < dtbldspo.Columns.Count; j++)
+                                if (j == 8)
+                                {
+                                    htmlbldspo += "<td><button type = 'button' id = '" + dtbldspo.Rows[i][j].ToString() + "' onclick = 'viewButtonClick1(this.id)' > View </ button ></td>";
+
+                                }
+                                else
+                                {
+                                    htmlbldspo += "<td>" + dtbldspo.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                        }
+                        htmlbldspo += "</tbody></table>";
+                        result = result + htmlbldspo;
+                    }
+                    else
+                    {
+                        result = result + "dtbldspo";
+                        htmlbldspo = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlbldspo += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbldspo += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbldspo.Columns.Count; i++)
+                            htmlbldspo += "<th style = 'text-align: center;' data-class='expand'>" + dtbldspo.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlbldspo += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtbldspo.Rows.Count; i++)
+                        {
+                            htmlbldspo += "<tr>";
+                            for (int j = 0; j < dtbldspo.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlbldspo += "</tr>";
+                        }
+                        htmlbldspo += "</tbody></table>";
+                        result = result + htmlbldspo;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //irregular report
+
+
+
+                DataTable dtirregular = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtirregular = obj.proc_hrm_common_select("320", "2", HttpContext.Current.Session["username"].ToString());
+
+
+
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtirregular != null)
+                {
+                    if (dtirregular.Rows.Count > 0)
+                    {
+                        result = result + "dtirregular";
+                        htmlirregular = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlirregular += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlirregular += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtirregular.Columns.Count; i++)
+                            htmlirregular += "<th style = 'text-align: center;' data-class='expand'>" + dtirregular.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlirregular += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtirregular.Rows.Count; i++)
+                        {
+                            htmlirregular += "<tr>";
+                            for (int j = 0; j < dtirregular.Columns.Count; j++)
+                                htmlirregular += "<td>" + dtirregular.Rows[i][j].ToString() + "</td>";
+                            htmlirregular += "</tr>";
+                        }
+                        htmlirregular += "</tbody></table>";
+                        result = result + htmlirregular;
+                    }
+                    else
+                    {
+                        result = result + "dtirregular";
+                        htmlirregular = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlirregular += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlirregular += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtirregular.Columns.Count; i++)
+                            htmlirregular += "<th style = 'text-align: center;' data-class='expand'>" + dtirregular.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlirregular += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtirregular.Rows.Count; i++)
+                        {
+                            htmlirregular += "<tr>";
+                            for (int j = 0; j < dtirregular.Columns.Count; j++)
+                                htmlirregular += "<td>---</td>";
+                            htmlirregular += "</tr>";
+                        }
+                        htmlirregular += "</tbody></table>";
+                        result = result + htmlirregular;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+                //penalty report
+
+
+
+                DataTable dtpenalty = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtpenalty = obj.proc_hrm_common_select("320", "1", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtpenalty != null)
+                {
+                    if (dtpenalty.Rows.Count > 0)
+                    {
+                        result = result + "dtpenalty";
+                        htmlpenalty = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlpenalty += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlpenalty += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtpenalty.Columns.Count; i++)
+                            htmlpenalty += "<th style = 'text-align: center;' data-class='expand'>" + dtpenalty.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+
+                        htmlpenalty += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtpenalty.Rows.Count; i++)
+                        {
+                            htmlpenalty += "<tr>";
+                            for (int j = 0; j < dtpenalty.Columns.Count; j++)
+                            {
+                                if (j == 4)
+                                {
+                                    htmlpenalty += "<td><button type = 'button' id = '" + dtpenalty.Rows[i][j].ToString() + "' onclick = 'authorizedview(this.id)' > View </ button ></td>";
+
+
+                                }
+                                else if (j == 5)
+                                {
+                                    htmlpenalty += "<td><button type = 'button' id = '" + dtpenalty.Rows[i][j].ToString() + "' onclick = 'empshortlyview(this.id)' > View </ button ></td>";
+                                }
+                                else
+                                {
+                                    htmlpenalty += "<td>" + dtpenalty.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            }
+
+                            htmlpenalty += "</tr>";
+                        }
+                        htmlpenalty += "</tbody></table>";
+                        result = result + htmlpenalty;
+                    }
+                    else
+                    {
+                        result = result + "dtpenalty";
+                        htmlpenalty = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlpenalty += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlpenalty += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtpenalty.Columns.Count; i++)
+                            htmlpenalty += "<th style = 'text-align: center;' data-class='expand'>" + dtpenalty.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlpenalty += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtpenalty.Rows.Count; i++)
+                        {
+                            htmlpenalty += "<tr>";
+                            for (int j = 0; j < dtpenalty.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlpenalty += "</tr>";
+                        }
+                        htmlpenalty += "</tbody></table>";
+                        result = result + htmlpenalty;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+                //termination
+                DataTable dttermination = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dttermination = obj.proc_hrm_common_select("320", "5", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dttermination != null)
+                {
+                    if (dttermination.Rows.Count > 0)
+                    {
+                        result = result + "dttermination";
+                        htmltermination = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmltermination += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltermination += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttermination.Columns.Count; i++)
+                            htmltermination += "<th style = 'text-align: center;' data-class='expand'>" + dttermination.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltermination += "</tr></thead><tbody>";
+                        for (int i = 0; i < dttermination.Rows.Count; i++)
+                        {
+                            htmltermination += "<tr>";
+                            for (int j = 0; j < dttermination.Columns.Count; j++)
+                                htmltermination += "<td style='text-align: justify;'>" + dttermination.Rows[i][j].ToString() + "</td>";
+                            htmltermination += "</tr>";
+                        }
+                        htmltermination += "</tbody></table>";
+                        result = result + htmltermination;
+                    }
+                    else
+                    {
+                        result = result + "dttermination";
+                        htmltermination = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmltermination += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltermination += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttermination.Columns.Count; i++)
+                            htmltermination += "<th style = 'text-align: center;' data-class='expand'>" + dttermination.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltermination += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dttermination.Rows.Count; i++)
+                        {
+                            htmltermination += "<tr>";
+                            for (int j = 0; j < dttermination.Columns.Count; j++)
+                                htmltermination += "<td>---</td>";
+                            htmltermination += "</tr>";
+                        }
+                        htmltermination += "</tbody></table>";
+                        result = result + htmltermination;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //RD/FD Details
+
+                DataTable dtrdfdDetails = new DataTable();
+
+                dtrdfdDetails = obj.proc_hrm_common_select("355", "3", HttpContext.Current.Session["username"].ToString());
+
+                if (dtrdfdDetails != null)
+                {
+                    if (dtrdfdDetails.Rows.Count > 0)
+                    {
+                        result = result + "dt_bank";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtrdfdDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + dtrdfdDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtrdfdDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < dtrdfdDetails.Columns.Count; j++)
+                                htmlrddet += "<td>" + dtrdfdDetails.Rows[i][j].ToString() + "</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                    else
+                    {
+                        result = result + "dt_bank";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtrdfdDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + dtrdfdDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtrdfdDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < dtrdfdDetails.Columns.Count; j++)
+                                htmlrddet += "<td>---</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Employee Status Details
+
+
+                DataTable dt_emp_status = new DataTable();
+
+                dt_emp_status = obj.select_data("233", HttpContext.Current.Session["username"].ToString());
+
+                if (dt_emp_status != null)
+                {
+                    if (dt_emp_status.Rows.Count > 0)
+                    {
+                        result = result + "dt_empstat";
+                        htmlempstat = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlempstat += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b;text-align: center;'>";
+                        htmlempstat += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dt_emp_status.Columns.Count; i++)
+                            htmlempstat += "<th style = 'text-align: center;' data-class='expand'>" + dt_emp_status.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlempstat += "</tr></thead><tbody>";
+                        for (int i = 0; i < dt_emp_status.Rows.Count; i++)
+                        {
+                            htmlempstat += "<tr>";
+                            for (int j = 0; j < dt_emp_status.Columns.Count; j++)
+                                htmlempstat += "<td>" + dt_emp_status.Rows[i][j].ToString() + "</td>";
+                            htmlempstat += "</tr>";
+                        }
+                        htmlempstat += "</tbody></table>";
+                        result = result + htmlempstat;
+                    }
+                    else
+                    {
+                        result = result + "dt_empstat";
+                        htmlempstat = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_emp_status' style='width:1000px;'>";
+                        htmlempstat += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b;text-align: center;'>";
+                        htmlempstat += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dt_emp_status.Columns.Count; i++)
+                            htmlempstat += "<th style = 'text-align: center;' data-class='expand'>" + dt_emp_status.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlempstat += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dt_emp_status.Rows.Count; i++)
+                        {
+                            htmlempstat += "<tr>";
+                            for (int j = 0; j < dt_emp_status.Columns.Count; j++)
+                                htmlempstat += "<td>---</td>";
+                            htmlempstat += "</tr>";
+                        }
+                        htmlempstat += "</tbody></table>";
+                        result = result + htmlempstat;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+        //-------------Salary account balance-------------------------------------//
+
+                DataTable dtStaffAccount = new DataTable();
+                // Assuming you have a method to get staff account details based on the user's session
+                dtStaffAccount = obj.select_data("236", HttpContext.Current.Session["username"].ToString());
+
+                string result1 = string.Empty;
+                string htmlStaffAccount = string.Empty;
+
+                if (dtStaffAccount != null)
+                {
+                    if (dtStaffAccount.Rows.Count > 0)
+                    {
+                        // Adding a marker to indicate we have staff account data
+                        result += "beStaffAccntdet";
+
+                        // Start building the HTML for the staff account table
+                        htmlStaffAccount += "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_staffAccount' style='width:1000px;'>";
+                        htmlStaffAccount += "<thead style='color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlStaffAccount += "<tr style='height:30px;font-size:12px;'>";
+
+                        // Generate table headers from DataTable columns
+                        for (int i = 0; i < dtStaffAccount.Columns.Count; i++)
+                        {
+                            htmlStaffAccount += "<th data-class='expand'>" + dtStaffAccount.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        }
+
+                        htmlStaffAccount += "</tr></thead><tbody>";
+
+                        // Loop through each row of the DataTable
+                        for (int i = 0; i < dtStaffAccount.Rows.Count; i++)
+                        {
+                            htmlStaffAccount += "<tr>";
+                            for (int j = 0; j < dtStaffAccount.Columns.Count; j++)
+                            {
+                                htmlStaffAccount += "<td>" + dtStaffAccount.Rows[i][j].ToString() + "</td>";
+                            }
+                            htmlStaffAccount += "</tr>";
+                        }
+
+                        htmlStaffAccount += "</tbody></table>";
+                        result += htmlStaffAccount;
+                    }
+                    else
+                    {
+                        // No records found, display an empty table with a message
+                        result += "beStaffAccntdet"; // Indicating we checked for staff account details
+                        htmlStaffAccount += "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_staffAccount' style='width:1000px;'>";
+                        htmlStaffAccount += "<thead style='color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlStaffAccount += "<tr style='height:30px;font-size:12px;'>";
+
+                        // Assuming the structure remains the same, adding headers
+                        for (int i = 0; i < dtStaffAccount.Columns.Count; i++)
+                        {
+                            htmlStaffAccount += "<th data-class='expand'>" + dtStaffAccount.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        }
+
+                        htmlStaffAccount += "</tr></thead><tbody>";
+
+                        // Generate a single row with placeholders for no data
+                        htmlStaffAccount += "<tr>";
+                        for (int j = 0; j < dtStaffAccount.Columns.Count; j++)
+                        {
+                            htmlStaffAccount += "<td>---</td>"; // Placeholder for no data
+                        }
+                        htmlStaffAccount += "</tr>";
+
+                        htmlStaffAccount += "</tbody></table>";
+                        result += htmlStaffAccount;
+                    }
+                }
+                else
+                {
+                    result = "No record"; // Indicate that no records were found
+                }
+
+                //----------------------------- Caution_dtl--------------------------//
+               DataTable CautionDetails = new DataTable();
+
+                CautionDetails = obj.proc_hrm_common_select("416", "8", HttpContext.Current.Session["username"].ToString());
+
+                if (CautionDetails != null)
+                {
+                    if (CautionDetails.Rows.Count > 0)
+                    {
+                        result = result + "caution_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_CautionDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < CautionDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + CautionDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i < CautionDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < CautionDetails.Columns.Count; j++)
+                            {
+                                string cellValue = CautionDetails.Rows[i][j].ToString();
+                                string id = "content_" + i + "_" + j;
+                                if (cellValue.Length > 100)
+                                {
+                                    string shortText = cellValue.Substring(0, 20) + "...";
+                                    htmlrddet += "<td style='max-width:400px;word-wrap:break-word;'>";
+                                    htmlrddet += "<span id='" + id + "_short'>" + shortText + "</span>";
+                                    htmlrddet += "<span id='" + id + "_full' style='display:none;'>" + cellValue + "</span>";
+                                    htmlrddet += " <a href='javascript:void(0)' onclick=\"toggleContent('" + id + "')\"style='color:black;'>View</a>";
+                                    htmlrddet += "</td>";
+                                }
+                                else
+                                {
+                                    htmlrddet += "<td>" + cellValue + "</td>";
+                                }
+                            }
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                    else
+                    {
+                        result = result + "caution_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_CautionDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < CautionDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + CautionDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= CautionDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < CautionDetails.Columns.Count; j++)
+                                htmlrddet += "<td>---</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //----------------------------- Watch_dtl--------------------------//
+                DataTable WatchDetails = new DataTable();
+
+                WatchDetails = obj.proc_hrm_common_select("416", "13", HttpContext.Current.Session["username"].ToString());
+
+                if (WatchDetails != null)
+                {
+                    if (WatchDetails.Rows.Count > 0)
+                    {
+                        result = result + "watch_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_WatchDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < WatchDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + WatchDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i < WatchDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < WatchDetails.Columns.Count; j++)
+                            {
+                                string cellValue = WatchDetails.Rows[i][j].ToString();
+                                string id = "content_" + i + "_" + j;
+                                if (cellValue.Length > 100)
+                                {
+                                    string shortText = cellValue.Substring(0, 20) + "...";
+                                    htmlrddet += "<td style='max-width:400px;word-wrap:break-word;'>";
+                                    htmlrddet += "<span id='" + id + "_short'>" + shortText + "</span>";
+                                    htmlrddet += "<span id='" + id + "_full' style='display:none;'>" + cellValue + "</span>";
+                                    htmlrddet += " <a href='javascript:void(0)' onclick=\"toggleContent('" + id + "')\"style='color:black;'>View</a>";
+                                    htmlrddet += "</td>";
+                                }
+                                else
+                                {
+                                    htmlrddet += "<td>" + cellValue + "</td>";
+                                }
+                            }
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                    else
+                    {
+                        result = result + "watch_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_WatchDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < WatchDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + WatchDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= WatchDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < WatchDetails.Columns.Count; j++)
+                                htmlrddet += "<td>---</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+            }
+
+
+
+
+            catch (Exception ex)
+            {
+                return ex.Message;
+            }
+
+
+            return result;
+        }
+        [WebMethod(EnableSession = true)]
+        public static string Documents_upload(string input, string upload_file)
+        {
+            string result = "";
+            try
+            {
+                string InputString = upload_file.Split(',')[1];
+                Byte[] imgByte = Convert.FromBase64String(InputString);
+                HRM_Service.ServiceClient obj;
+                obj = new HRM_Service.ServiceClient();
+                string final = input + "?" + HttpContext.Current.Session["username"].ToString();
+                DataTable ds = new DataTable();
+                result = obj.EnrolDocumentUpload("91", input, imgByte);
+            }
+            catch (Exception e)
+            {
+                result = e.Message.ToString();
+            }
+            return result;
+        }
+    }
+}
