@@ -1,254 +1,41 @@
-=====================================================================
-STEPS (ee order-il cheyyuka. Aadyam ellam backup edukkuka)
-=====================================================================
-1. wwwroot/js/encryption.js      -> FILE 1 full paste
-2. HrAlertNewController.cs       -> FILE 2 full paste
-3. Program.cs                    -> ee ORU line delete cheyyuka:
-       builder.Services.AddSingleton<EncryptionService>();
-4. EncryptionService.cs file delete cheyyuka
-5. 4 pages-ilum SecurePost call maattuka (FILE 3 nokkuka)
-6. Build cheyyuka, browser-il Ctrl+F5 adichu test cheyyuka
-
-DataEncryption class-il maattam onnum illa.
-
-
-=====================================================================
-FILE 1 : wwwroot/js/encryption.js
-=====================================================================
-
 function SecureUrl() {
     return document.location.hostname === "localhost"
         ? "/HrAlertNew/Secure"
         : "/" + root + "/HrAlertNew/Secure";
 }
 
-// Browser-il key illa, encryption illa. HTTPS data protect cheyyum.
-function SecurePost(op, args) {
-    const token = $('input[name="__RequestVerificationToken"]').first().val();
-
-    if (!token) {
-        console.error("Antiforgery token missing.");
-        return $.Deferred()
-            .reject({ status: 400, responseText: "Antiforgery token missing" })
-            .promise();
-    }
-
+function SecurePost(kind, indata) {
     return $.ajax({
         type: "POST",
         url: SecureUrl(),
-        data: { op: op, args: args },
+        data: { kind: kind, args: indata.split("^")[1] },
         dataType: "json",
-        headers: { "RequestVerificationToken": token }
+        headers: {
+            "RequestVerificationToken":
+                $('input[name="__RequestVerificationToken"]').first().val()
+        }
     });
 }
 
-// XSS-safe HTML text
 function esc(s) {
     return $("<div>").text(s ?? "").html();
 }
 
-
-=====================================================================
-FILE 2 : HrAlertNewController.cs
-=====================================================================
-
-using AppSuiteMVC.Models.MenuModel;
-using AppSuiteMVC.Repository;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
-
-namespace AppSuiteMVC.Controllers
+__-----------
+[HttpPost]
+[ValidateAntiForgeryToken]
+[EnableRateLimiting("ApiPolicy")]
+public IActionResult Secure([FromForm] string kind, [FromForm] string args)
 {
-    public class HrAlertNewController : Controller
-    {
-        private readonly ILogger<HrAlertNewController> _logger;
-        private readonly GetDataRepo _Grepo;
-        private readonly PostDataRepo _Prepo;
-        private readonly DataEncryption _encryption;
-        private readonly IConfiguration _configuration;
-        private readonly string baseurl;
-        private readonly string rootfolder;
+    if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+        return Unauthorized();
 
-        public string MainHeadID = "1";
+    if (kind != "get" || string.IsNullOrWhiteSpace(args) ||
+        args.Length > 8000 || args.Contains('^'))
+        return BadRequest("Invalid request.");
 
-        // Browser ayakkunna peru -> server-ile API flag
-        private static readonly Dictionary<string, string> GetOps = new()
-        {
-            ["alertGet"] = "HR_ALERT_GET"
-        };
+    string result = getAPIData(_encryption.Encrypt("HR_ALERT_GET^" + args));
 
-        public HrAlertNewController(
-            ILogger<HrAlertNewController> logger,
-            GetDataRepo grepo,
-            PostDataRepo prepo,
-            IConfiguration configuration,
-            DataEncryption encryption)
-        {
-            _logger = logger;
-            _Grepo = grepo;
-            _Prepo = prepo;
-            _configuration = configuration;
-            _encryption = encryption;
-
-            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
-            rootfolder = _configuration.GetValue<string>("BasValues:root");
-        }
-
-        public IActionResult Index()
-        {
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [EnableRateLimiting("ApiPolicy")]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-        public IActionResult Secure(
-            [FromForm] string op,
-            [FromForm] string args)
-        {
-            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
-            {
-                return Unauthorized();
-            }
-
-            if (string.IsNullOrWhiteSpace(op) ||
-                !GetOps.TryGetValue(op, out var flag))
-            {
-                return BadRequest("Invalid request.");
-            }
-
-            if (string.IsNullOrWhiteSpace(args) ||
-                args.Length > 2000 ||
-                args.Contains('^'))
-            {
-                return BadRequest("Invalid request data.");
-            }
-
-            string result = getAPIData(_encryption.Encrypt(flag + "^" + args));
-
-            return Content(
-                string.IsNullOrEmpty(result) ? "[]" : result,
-                "application/json");
-        }
-
-        [NonAction]
-        public string getAPIData(string datas)
-        {
-            try
-            {
-                string decryptedData = _encryption.Decrypt(datas);
-
-                string[] DataArray = decryptedData.Split('^');
-
-                string flag = DataArray[0];
-                string indata = DataArray[1];
-
-                string ApiPath = baseurl +
-                    "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
-
-                var token = HttpContext.Session.GetString("TokenValAPI");
-
-                return _Grepo.GetInternalPageData(indata, flag, ApiPath, token);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, ex.Message);
-                return null;
-            }
-        }
-
-        [NonAction]
-        public async Task<dynamic> postAPIData(string datas)
-        {
-            string ApiPath = baseurl +
-                "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
-            var token = HttpContext.Session.GetString("TokenValAPI");
-
-            string[] DataArray = datas.Split('^');
-            string flag = DataArray[0];
-            string indata = DataArray[1];
-
-            try
-            {
-                var response = await _Prepo.PostInternalPageData(
-                    indata, flag, ApiPath, token);
-                return response.ToString();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, ex.Message);
-                return null;
-            }
-        }
-
-        public IActionResult Rha_assign_page(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        public IActionResult auditor_confirm_page(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        public IActionResult Rha_Reassign_page(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        public IActionResult hr_alert_report(string datas)
-        {
-            return BuildPage(datas);
-        }
-
-        private IActionResult BuildPage(string datas)
-        {
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-
-            ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var UserId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-            ViewData["BrID"] = brID;
-            var model = (MenuListModel)_Grepo.GetMainMenuData(
-                UserId, baseurl, MainHeadID);
-
-            ViewData["EmpCode"] = UserId;
-            ViewData["EmpName"] = empname;
-            ViewData["BrId"] = brID;
-
-            return View(model);
-        }
-    }
+    return Content(string.IsNullOrEmpty(result) ? "[]" : result,
+        "application/json");
 }
-
-
-=====================================================================
-FILE 3 : 4 pages-il (.cshtml) maattendathu
-=====================================================================
-
-Pages: Rha_assign_page, Rha_Reassign_page,
-       auditor_confirm_page, hr_alert_report
-
-Oro page-ilum "SecurePost(" search cheyyuka.
-
-PAZHAYATHU (udaharanam):
-    SecurePost("get", "HR_ALERT_GET^3~" + empCode)
-
-PUTHIYATHU:
-    SecurePost("alertGet", "3~" + empCode)
-
-Athaayathu:
-  - "get"            -> "alertGet"
-  - "HR_ALERT_GET^"  -> eduthu kalayuka
-  - baaki (number, ~, variable) athu pole thanne
-
-Script tag ingane aakkuka:
-    <script src="~/js/encryption.js" asp-append-version="true"></script>
