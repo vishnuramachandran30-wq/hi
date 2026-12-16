@@ -1,0 +1,782 @@
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Main.Master" AutoEventWireup="true" CodeBehind="profileView.aspx.cs" Inherits="Ma_AppSuite.Enrollment.profileView" %>
+
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <script src="../App_Themes/Theme/assets/js/aes.js"></script>
+    <script>
+        
+
+        $(window).load(function () {
+            empProfile();
+        });
+
+
+        function empProfile() {
+            //var empid = $("#empid").val();
+            //var empid = $("[id*=txt_session]").val();
+            var empid = 1;
+            $.ajax({
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                url: "profileView.aspx/emp_profile",
+                data: "{ input: '" + empid + "' }",
+                dataType: "json",
+                success: function (Result) {
+                    var res = Result.d;
+                    // alert(res);
+                    if (Result.d == "TOKEN") {
+                        alert("Token Mismatch");
+                        window.location.href = "../Login.aspx";
+                    }
+                    var Personalres = res.split("beper");
+                    var PersonalresValues = Personalres[1].split("~");
+                    var esi_no = PersonalresValues[28].split("beSal");
+                    var bld_grp = PersonalresValues[30].split("beSal");
+                    var perm_res = PersonalresValues[29].split("beSal");
+                    //alert(perm_res[0]);
+
+                    if (PersonalresValues != "No record") {
+                        $("#div1").show();
+                        $("#strong1").show();
+                        var Row = document.getElementById("empdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[0];
+                        Cells[1].innerText = PersonalresValues[1];
+                        Cells[2].innerText = PersonalresValues[2];
+                        Cells[3].innerText = PersonalresValues[3];
+                        Cells[4].innerText = PersonalresValues[4];
+                        Cells[5].innerText = PersonalresValues[5];
+                        Cells[6].innerText = PersonalresValues[6];
+                        Cells[7].innerText = PersonalresValues[23];
+                        Cells[8].innerText = PersonalresValues[31].split("beSal")[0];
+
+
+                        var Row = document.getElementById("empdetails1");
+                        var Cells = Row.getElementsByTagName("td");
+
+                        Cells[0].innerText = PersonalresValues[7];
+                        Cells[1].innerText = PersonalresValues[8];
+                        Cells[2].innerText = PersonalresValues[9];
+                        Cells[3].innerText = PersonalresValues[10];
+                        Cells[4].innerText = PersonalresValues[11];
+                        Cells[5].innerText = PersonalresValues[19];
+                        Cells[6].innerText = PersonalresValues[20];
+                        Cells[7].innerText = PersonalresValues[21];
+                        Cells[8].innerText = PersonalresValues[22].split("beSal")[0];
+                        Cells[9].innerText = esi_no[0];
+                        Cells[10].innerText = bld_grp[0];
+
+                        // Cells[15].innerText = res[15];
+                        // Cells[16].innerText = res[16];
+
+                        $("#div2").show();
+                        $("#strong2").show();
+                        var Row = document.getElementById("addressdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[12];
+                        Cells[1].innerText = PersonalresValues[13];
+                        Cells[2].innerText = PersonalresValues[14];
+                        Cells[3].innerText = perm_res[0];
+
+                        $("#div3").show();
+                        $("#strong3").show();
+                        var Row = document.getElementById("emergdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[15];
+                        Cells[1].innerText = PersonalresValues[16];
+                        Cells[2].innerText = PersonalresValues[17];
+
+
+                        $("#div15").show();
+                        $("#strong15").show();
+                        var Row = document.getElementById("presaddressdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[24];
+                        Cells[1].innerText = PersonalresValues[25];
+                        Cells[2].innerText = PersonalresValues[26];
+                        Cells[3].innerText = PersonalresValues[27].split("beSal")[0];
+                        //$("#div4").show();
+                        //$("#strong4").show();
+                        //var salaryres = res.split("beSal");
+                        //var salaryresValues = salaryres[1];
+                        //$("#empSalary").empty();
+                        //$("#empSalary").append(salaryresValues);
+
+                        ////new
+                        $("#lb_aadr").show();
+                        $("#div_adr").show();
+                        $("#div4").show();
+                        $("#strong4").show();
+                        var salaryres = res.split("beSal");
+                        var salaryresValues = salaryres[1].split("bebkdet")[0];
+                        $("#empSalary").empty();
+                        $("#empSalary").append(salaryresValues);
+
+                        $("#div5").show();
+                        $("#strong5").show();
+                        var bkDetailsRes = res.split("bebkdet");
+                        var bkDetailsResValues = bkDetailsRes[1].split("beOrgdet")[0];
+                        $("#empBankDetails").empty();
+                        $("#empBankDetails").append(bkDetailsResValues);
+
+                        $("#div6").show();
+                        $("#strong6").show();
+                        var QualifDetailsRes = res.split("beOrgdet");
+                        var QualifDetailsResValues = QualifDetailsRes[1].split("beEdudet")[0];
+                        $("#empOrgDetails").empty();
+                        $("#empOrgDetails").append(QualifDetailsResValues);
+
+                        $("#div7").show();
+                        $("#strong7").show();
+                        var EducationDetailsRes = res.split("beEdudet");
+                        var EducationDetailsResValues = EducationDetailsRes[1].split("dtOtfr")[0];
+                        $("#empEduDetails").empty();
+                        $("#empEduDetails").append(EducationDetailsResValues);
+
+                        // ----new 
+                        $("#div8").show();
+                        $("#strong8").show();
+                        var tfrDetailsRes = res.split("dtOtfr");
+                        var tfrDetailsResValues = tfrDetailsRes[1].split("dtprom")[0];
+                        $("#emptfr").empty();
+                        $("#emptfr").append(tfrDetailsResValues);
+
+
+                        $("#div9").show();
+                        $("#strong9").show();
+                        var promRes = res.split("dtprom");
+                        var promDetailsResValues = promRes[1].split("dttrain")[0];
+                        $("#empprom").empty();
+                        $("#empprom").append(promDetailsResValues);
+                        //training
+                        $("#div10").show();
+                        $("#strong10").show();
+                        var trRes = res.split("dttrain");
+                        var trDetailsResValues = trRes[1].split("dtcs")[0];
+                        $("#emptrain").empty();
+                        $("#emptrain").append(trDetailsResValues);
+                        //course
+                        $("#div11").show();
+                        $("#strong11").show();
+                        var csRes = res.split("dtcs");
+                        var csDetailsResValues = csRes[1].split("dtdisc")[0];
+                        $("#empcs").empty();
+                        $("#empcs").append(csDetailsResValues);
+                        //Disciplinary
+                        $("#div12").show();
+                        $("#strong12").show();
+                        var dsRes = res.split("dtdisc");
+                        var dsDetailsResValues = dsRes[1].split("dtcustdtls")[0];
+                        $("#empds").empty();
+                        $("#empds").append(dsDetailsResValues);
+                        //Customer Complaints Resolution Details
+                        $("#div13").show();
+                        $("#strong13").show();
+                        var cuRes = res.split("dtcustdtls");
+                        var cuDetailsResValues = cuRes[1].split("dtleave")[0];
+                        $("#empcust_dtls").empty();
+                        $("#empcust_dtls").append(cuDetailsResValues);
+                        //Leave Report
+                        $("#div14").show();
+                        $("#strong14").show();
+                        var dsleav = res.split("dtleave");
+                        var dsleavDetailsValues = dsleav[1].split("dtfamocc")[0];
+                        $("#leave_rpt").empty();
+                        $("#leave_rpt").append(dsleavDetailsValues);
+                        //Family Occupation
+                        $("#div16").show();
+                        $("#strong16").show();
+                        var dsfam = res.split("dtfamocc");
+                        var dsfamoccDetailsValues = dsfam[1].split("dtbldspo")[0];
+                        $("#famocc_rpt").empty();
+                        $("#famocc_rpt").append(dsfamoccDetailsValues);
+                        //Spouse & Blood Relative
+                        $("#div17").show();
+                        $("#strong17").show();
+                        var dsbldspo = res.split("dtbldspo");
+                        var dsbldspoDetailsValues = dsbldspo[1].split("dtirregular")[0];
+                        $("#bldspo_rpt").empty();
+                        $("#bldspo_rpt").append(dsbldspoDetailsValues);
+
+                        //irregular
+                        $("#div18").show();
+                        $("#strong18").show();
+                        var dsRegular = res.split("dtirregular");
+                        var dsirrgularValues = dsRegular[1].split("dtpenalty")[0];
+                        $("#irregulat_prt").empty();
+                        $("#irregulat_prt").append(dsirrgularValues);
+                        //penalty
+                        $("#div19").show();
+                        $("#strong19").show();
+                        var dspenalty = res.split("dtpenalty");
+                        var dspnltValues = dspenalty[1].split("dttermination")[0];
+                        $("#penalty_prt").empty();
+                        $("#penalty_prt").append(dspnltValues);
+
+                        //termination
+                        $("#div20").show();
+                        $("#strong20").show();
+                        var dstermi = res.split("dttermination");
+                        var dstermiValues = dstermi[1].split("dt_bank")[0];
+                        $("#termination_prt").empty();
+                        $("#termination_prt").append(dstermiValues);
+
+                        //RD/FD Details
+                        $("#div21").show();
+                        $("#strong21").show();
+                        var dsrdfdtl = res.split("dt_bank");
+                        var dsrdfdValues = dsrdfdtl[1].split("dt_empstat")[0];
+                        $("#rdfd_dtls").empty();
+                        $("#rdfd_dtls").append(dsrdfdValues);
+
+                        //employee Status
+                        $("#div22").show();
+                        // $("#strong22").show();
+                        var stat_dtl = res.split("dt_empstat");
+                        var stat_dtl_Values = stat_dtl[1].split("beStaffAccntdet")[0];
+                        $("#emp_status_dtls").empty();
+                        $("#emp_status_dtls").append(stat_dtl_Values);
+
+                        $("#div24").show();
+                        $("#strong24").show();
+                        var staff_dtl = res.split("beStaffAccntdet");
+                        var staff_dtl_Values = staff_dtl[1].split("caution_dt")[0];
+                        $("#staffaccnt").empty();
+                        $("#staffaccnt").append(staff_dtl_Values);
+
+                        $("#div30").show();
+                        $("#strong30").show();
+                        var staff_dtl1 = res.split("caution_dt");
+                        var staff_dtl1_Values1 = staff_dtl1[1].split("watch_dt")[0];
+                        $("#Caution_dtl").empty();
+                        $("#Caution_dtl").append(staff_dtl1_Values1);
+                        //end
+
+                        $("#div31").show();
+                            $("#strong31").show();
+                            var staff_dtls = res.split("watch_dt");
+                            var staff_dtls_Values1 = staff_dtls[1];
+                            $("#Watch_dtl").empty();
+                            $("#Watch_dtl").append(staff_dtls_Values1);
+                    }
+                    else {
+                        $("#div1").show();
+                        var row1 = document.getElementById('tbl_basicdetails').rows.length;
+                        //alert(row1);
+                        for (i1 = 1; i1 < row1; i1++) {
+                            var cellCount1 = document.getElementById('tbl_basicdetails').rows[i1].cells.length;
+                            for (j1 = 0; j1 < cellCount1; j1++) {
+                                document.getElementById('tbl_basicdetails').rows[i1].cells[j1].innerText = "---";
+                            }
+                        }
+                        var roww1 = document.getElementById('tbl_basicdetails1').rows.length;
+                        //alert(roww1);
+                        for (i1 = 1; i1 < roww1; i1++) {
+                            var cellCounts1 = document.getElementById('tbl_basicdetails1').rows[i1].cells.length;
+                            for (j1 = 0; j1 < cellCounts1; j1++) {
+                                document.getElementById('tbl_basicdetails1').rows[i1].cells[j1].innerText = "---";
+                            }
+                        }
+                        $("#div2").show();
+                        var row2 = document.getElementById('tbl_addressdetails').rows.length;
+                        for (i2 = 1; i2 < row2; i2++) {
+                            var cellCount2 = document.getElementById('tbl_addressdetails').rows[i2].cells.length;
+                            for (j2 = 0; j2 < cellCount2; j2++) {
+                                document.getElementById('tbl_addressdetails').rows[i2].cells[j2].innerText = "---";
+                            }
+                        }
+                        $("#div3").show();
+                        var row3 = document.getElementById('tbl_emergcontacts').rows.length;
+                        for (i3 = 1; i3 < row3; i3++) {
+                            var cellCount3 = document.getElementById('tbl_emergcontacts').rows[i3].cells.length;
+                            for (j3 = 0; j3 < cellCount3; j3++) {
+                                document.getElementById('tbl_emergcontacts').rows[i3].cells[j3].innerText = "---";
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        function doc_upload() {
+            var sess = $("[id*=txt_session]").val();
+            var fileList = document.getElementById("ffile").files;
+            var fileReader = new FileReader();
+            if (fileReader && fileList && fileList.length) {
+                var d = new Date();
+                var timeStamp = d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear() + "_" + d.getHours() + ":" + d.getMinutes() + ":" + d.getSeconds();
+                var fileName = fileList[0].name;
+                fileReader.readAsDataURL(fileList[0]);
+                fileReader.onload = function () {
+                    var imageData = fileReader.result;
+                    var d1 = imageData.split(":");
+                    var d3 = d1[1].split(";");
+                    var data = fileName;
+                    $.ajax({
+                        type: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        url: "profileView.aspx/Documents_upload",
+                        data: "{ input: '" + sess + "',upload_file: '" + imageData + "'}",
+                        dataType: "json",
+                        success: function (Result) {
+                            alert(Result.d);
+                            window.location = "../Enrollment/profileView.aspx";
+                        },
+                        error: function (Result) {
+                            alert("Please check size of the document size  must be  less than 3MB ");
+                            return false;
+                        }
+                    });
+                };
+            } else { alert("Please browse files to upload"); }
+        }
+        function viewButtonClick() {
+            var empid = $("[id*=txt_session]").val();
+            var key = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var iv = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var userId = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(empid), key,
+                {
+                    keySize: 128 / 8,
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+            //alert(userId);
+            window.open("../Enrollment/Cust_Complaints.aspx?emp=" + userId, "_blank");
+        }
+
+        function viewButtonClick1(input) {
+            var empid = $("[id*=txt_session]").val();
+            var key = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var iv = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var userId = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(empid), key,
+                {
+                    keySize: 128 / 8,
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+            var final = userId + "~" + input;
+            window.open("../Leave/Leave_report.aspx?emp=" + final, "_blank");
+        }
+
+        function encriptecode(val) {
+            var sessionkey = $("[id*=hdSesssion]").val();
+            var keySession = sessionkey.substring(0, 16);
+            var key = CryptoJS.enc.Utf8.parse(keySession);
+            var iv = CryptoJS.enc.Utf8.parse(keySession);
+            var encryptedInput = CryptoJS.AES.encrypt(val, key, {
+                keySize: 128 / 8,
+                iv: iv,
+                mode: CryptoJS.mode.CBC,
+                padding: CryptoJS.pad.Pkcs7
+            });
+            var encryptedString = encryptedInput.toString(); // Convert encrypted data to string
+            alert(encryptedString);
+            $("[id*=hd_ecode]").val(encryptedString);
+        }
+
+        function get_emp1(input) {
+            alert(input);
+            var empid = $("[id*=txt_session]").val();
+            var final = empid + '~' + input;
+
+            if (empid == "") {
+                alert("Please Enter Employee Code");
+
+            }
+            else {
+
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: "profileView.aspx/get_emp",
+                    data: "{ input: '" + final + "' }",
+                    dataType: "json",
+                    success: function (Result) {
+                        Result = Result.d;
+                        var res = Result.split('~');
+                        if (Result == "") {
+                            alert("No Data Found");
+                            $("#txt_emp").val("");
+                        }
+                        else {
+                            window.open("warn_doc/" + Result, "_blank");
+                        }
+                    },
+                    error: function (Result) {
+                    }
+                });
+            }
+
+
+
+        }
+
+        function authorizedview(input) {
+            //alert("hi");
+            var empid = $("[id*=txt_session]").val();
+            var final = empid + "~" + input;
+
+            // alert(final);
+            window.open("../empprofile_rpt_view/authorized_signatory_penaty_rpt.aspx?emp=" + final, "_blank");
+        }
+        function empshortlyview(input) {
+            //alert("hi");
+            var empid = $("[id*=txt_session]").val();
+            var final = empid + "~" + input;
+
+            // alert(final);
+            window.open("../empprofile_rpt_view/employee_short_penalty_rpt.aspx?emp=" + final, "_blank");
+        }
+        function toggleContent(id) {
+            var shortText = document.getElementById(id + "_short");
+            var fullText = document.getElementById(id + "_full");
+
+            if (fullText.style.display === "none") {
+                fullText.style.display = "inline";
+                shortText.style.display = "none";
+            }
+            else {
+                fullText.style.display = "none";
+                shortText.style.display = "inline";
+            }
+        }
+    </script>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <div class="crumbs">
+        <ul id="breadcrumbs" class="breadcrumb">
+            <li><i class="icon-home"></i><a href="../Index/index.aspx">Dashboard </a></li>
+            <li class="current"><a href="../Enrollment/profileView.aspx" title="">My Profile </a></li>
+        </ul>
+        <%--<ul class="crumb-buttons">
+                            <li class="range"><a href="#"><i class="icon-calendar"></i><span></span><i class="icon-angle-down"></i></a></li>
+                        </ul>--%>
+    </div>
+    <div class="col-md-12">
+        <form id="Form1" class="form-horizontal row-border" action="#" runat="server">
+            <div class="row">
+                <div class="ma-header">
+                    <div class="col-md-12">
+                        <h3 style="color: #091221"><i class="icon-reorder"></i>My Profile</h3>
+                        <asp:TextBox ID="txt_session" runat="server" hidden="hidden"></asp:TextBox>
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong1">Basic Details</strong>
+            <div class="ibox-content align-center" id="div1" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_basicdetails" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;" data-class="expand">Employee Code</th>
+                                    <th style="text-align: center;">Employee Name</th>
+                                    <th style="text-align: center;">Date of Join</th>
+                                    <th style="text-align: center;">Department Name</th>
+                                    <th style="text-align: center;">Designation</th>
+                                    <th style="text-align: center;">Branch Name</th>
+                                    <th style="text-align: center;">Post Name</th>
+                                    <th style="text-align: center;">EMPLOYEE TYPE</th>
+                                    <th style="text-align: center;">EXPERIENCE</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="empdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br />
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_basicdetails1" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;" data-class="expand">Gender</th>
+                                    <th style="text-align: center;">Martial Status</th>
+                                    <th style="text-align: center;">Date of Birth</th>
+                                    <th style="text-align: center;">Contact No</th>
+                                    <th style="text-align: center;">Email-ID</th>
+                                    <th style="text-align: center;">Aadhar No</th>
+                                    <th style="text-align: center;">PAN No</th>
+                                    <th style="text-align: center;">UAN No</th>
+                                    <th style="text-align: center;">PF wage</th>
+                                    <th style="text-align: center;">ESI No</th>
+                                    <th style="text-align: center;">Blood group</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="empdetails1">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <%--                    <strong style="color: #091221;padding-left:3%;display:none;" id="strong22"> RD/FD Details</strong>--%>
+            <div class="ibox-content align-center" id="div22" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="emp_status_dtls">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong2">Permanent Address Details</strong>
+            <div class="ibox-content align-center" id="div2" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_addressdetails" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;">Permanent  Address</th>
+                                    <th style="text-align: center;">Permanent  Pincode</th>
+                                    <th style="text-align: center;">Post Office</th>
+                                    <th style="text-align: center;">Residence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="addressdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong15">Present Address Details</strong>
+            <div class="ibox-content align-center" id="div15" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_presaddressdetails" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;">Present  Address</th>
+                                    <th style="text-align: center;">Present  Pincode</th>
+                                    <th style="text-align: center;">Post Office</th>
+                                    <th style="text-align: center;">Residence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="presaddressdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong16">Family Members Occupation</strong>
+            <div class="ibox-content align-center" id="div16" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="famocc_rpt">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong17">Blood Relative & Spouse</strong>
+            <div class="ibox-content align-center" id="div17" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="bldspo_rpt">
+                    </div>
+                </div>
+            </div>
+
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong3">Emergency Contacts</strong>
+            <div class="ibox-content align-center" id="div3" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_emergcontacts" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;" data-class="expand">Father Name</th>
+                                    <th style="text-align: center;">Residency Phone Number</th>
+                                    <th style="text-align: center;">Contact Number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="emergdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <%--<strong style="color: #091221; padding-left: 3%; display: none;" id="lb_aadr">Upload Your Aadhar</strong>
+            <div class="ibox-content align-center" id="div_adr" style="display: none;">
+                <div class="ibox-table" style="margin-right: 49%;">
+                    <input type="file" style="display: inline;" id="ffile" name="vehicle1" value="Aadhar" />
+                    <input type="button" id="upload" value="UPLOAD" class="btn-prop" onclick="doc_upload()" style="border-radius: 25px;" />
+                </div>
+
+            </div>--%>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong4">Salary Details</strong>
+            <div class="ibox-content align-center" id="div4" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empSalary">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong5">Bank Details</strong>
+            <div class="ibox-content align-center" id="div5" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empBankDetails">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong24">Staff Account</strong>
+            <div class="ibox-content align-center" id="div24" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="staffaccnt">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong21">RD/FD Details</strong>
+            <div class="ibox-content align-center" id="div21" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="rdfd_dtls">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong6">Previous Employment Details</strong>
+            <div class="ibox-content align-center" id="div6" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empOrgDetails">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong7">Education Details</strong>
+            <div class="ibox-content align-center" id="div7" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empEduDetails">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong8">Transfer Details</strong>
+            <div class="ibox-content align-center" id="div8" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="emptfr">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong9">Promotion Details</strong>
+            <div class="ibox-content align-center" id="div9" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empprom">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong10">Training Details</strong>
+            <div class="ibox-content align-center" id="div10" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="emptrain">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong11">Course Details</strong>
+            <div class="ibox-content align-center" id="div11" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empcs">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong12">Disciplinary Details</strong>
+            <div class="ibox-content align-center" id="div12" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empds">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong13">Customer Complaints Resolution Details</strong>
+            <div class="ibox-content align-center" id="div13" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empcust_dtls">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong14">Leave Report</strong>
+            <div class="ibox-content align-center" id="div14" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="leave_rpt">
+                    </div>
+                </div>
+            </div>
+
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong18">Irregularities Report</strong>
+            <div class="ibox-content align-center" id="div18" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="irregulat_prt">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong19">Penalty Report</strong>
+            <div class="ibox-content align-center" id="div19" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="penalty_prt">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong20">Termination Details</strong>
+            <div class="ibox-content align-center" id="div20" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="termination_prt">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong30">Caution Details</strong>
+            <div class="ibox-content align-center" id="div30" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="Caution_dtl">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong31">Watch List Details</strong>
+            <div class="ibox-content align-center" id="div31" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="Watch_dtl">
+                    </div>
+                </div>
+            </div>
+            <input id="hdSesssion" type="hidden" runat="server" />
+            <asp:TextBox ID="hd_ecode" runat="server" hidden="hidden"></asp:TextBox>
+        </form>
+    </div>
+</asp:Content>
