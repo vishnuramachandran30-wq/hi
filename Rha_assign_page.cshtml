@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Rha_assign_page";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
 }
@@ -19,13 +19,12 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
-    <!-- Common encryption (session key based, no hard-coded key) -->
+    <!-- SecurePost / esc (no key, no CryptoJS) -->
     <script src="~/js/encryption.js"></script>
 
     <style>
@@ -382,12 +381,11 @@
                 text-align: center;
                 font-weight: 600;
             }
-
     </style>
 </head>
 
 <body>
-
+    @Html.AntiForgeryToken()
     <div class="pagecontiner">
         <div class="card p-3">
 
@@ -560,8 +558,7 @@
 
             $(document).ready(function () {
 
-                // Get session key from server first, then load data
-                loadKey(LoadAlert);
+                LoadAlert();
 
                 $("#txtRemark").val("");
 
@@ -655,18 +652,6 @@
 
             });
 
-            function GetLink() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/getAPIData"
-                    : `/${root}/HrAlertNew/getAPIData`;
-            }
-
-            function GetLink1() {
-                return document.location.hostname === 'localhost'
-                    ? "/HrAlertNew/postAPIData"
-                    : `/${root}/HrAlertNew/postAPIData`;
-            }
-
             function showSwalAlert(txt, icons) {
                 Swal.fire({
                     text: txt,
@@ -690,17 +675,10 @@
 
             function LoadAlert() {
 
-                let _link = GetLink();
                 let indata = "HR_ALERT_GET^1~" + empCode + "~1";
 
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
+                SecurePost("get", indata)
+                    .done(function (response) {
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -739,32 +717,23 @@
                             );
 
                         });
-                    },
-
-                    error: function () {
+                    })
+                    .fail(function () {
 
                         Swal.fire({
                             icon: "error",
                             text: "Error loading dropdown"
                         });
 
-                    }
-                });
+                    });
             }
 
             function LoadEmployeesByAlert(alertId) {
 
-                let _link = GetLink();
                 let indata = "HR_ALERT_GET^2~" + empCode + "~" + alertId;
 
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
+                SecurePost("get", indata)
+                    .done(function (response) {
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -812,9 +781,8 @@
                                 "info"
                             );
                         }
-                    },
-
-                    error: function () {
+                    })
+                    .fail(function () {
 
                         $("#empDiv").hide();
 
@@ -822,23 +790,15 @@
                             "Error loading employee list",
                             "error"
                         );
-                    }
-                });
+                    });
             }
 
             function LoadEmployeeDetails(selEmpCode) {
 
-                let _link = GetLink();
-
                 let indata = "HR_ALERT_GET^3~" + selEmpCode;
-                let encryptedData = encryptData(indata);
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
+                SecurePost("get", indata)
+                    .done(function (response) {
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -868,9 +828,8 @@
                                 text: 'Employee details not found'
                             });
                         }
-                    },
-
-                    error: function () {
+                    })
+                    .fail(function () {
 
                         $("#empHeading").hide();
                         $("#empDetailsDiv").hide();
@@ -879,24 +838,15 @@
                             icon: 'error',
                             text: 'Error loading employee details'
                         });
-                    }
-                });
+                    });
             }
 
             function LoadAlertDetails(alertId, selEmpCode) {
 
-                let _link = GetLink();
-
                 let indata = "HR_ALERT_GET^4~" + selEmpCode + "~" + alertId;
 
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
+                SecurePost("get", indata)
+                    .done(function (response) {
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -925,9 +875,8 @@
                         $("#assignDetailsDiv").show();
 
                         LoadAssignEmployees();
-                    },
-
-                    error: function () {
+                    })
+                    .fail(function () {
 
                         $("#alertHeading").hide();
                         $("#alertDetailsDiv").hide();
@@ -936,8 +885,7 @@
                             icon: "error",
                             text: "Error loading alert details"
                         });
-                    }
-                });
+                    });
             }
 
             function RenderAlertDetails() {
@@ -953,19 +901,19 @@
                 let pageData = allAlertData.slice(start, end);
 
                 let html = `
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <thead>
-                                            <tr>`;
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>`;
 
                 $.each(pageData[0], function (key) {
                     html += `<th>${esc(FormatLabel(key))}</th>`;
                 });
 
                 html += `
-                                            </tr>
-                                        </thead>
-                                        <tbody>`;
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>`;
 
                 $.each(pageData, function (i, row) {
 
@@ -982,37 +930,37 @@
                 });
 
                 html += `
-                                        </tbody>
-                                    </table>
-                                </div>`;
+                                                    </tbody>
+                                                </table>
+                                            </div>`;
 
                 let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
 
                 html += `<div class="d-flex justify-content-end align-items-center mt-2">`;
 
                 html += `
-                                <button class="btn btn-light btn-sm mr-1"
-                                        onclick="PreviousPage()"
-                                        ${currentPage == 1 ? 'disabled' : ''}>
-                                    <i class="fas fa-angle-left"></i>
-                                </button>`;
+                                            <button class="btn btn-light btn-sm mr-1"
+                                                    onclick="PreviousPage()"
+                                                    ${currentPage == 1 ? 'disabled' : ''}>
+                                                <i class="fas fa-angle-left"></i>
+                                            </button>`;
 
                 for (let i = 1; i <= totalPages; i++) {
 
                     html += `
-                                    <button class="btn btn-sm mr-1 page-btn
-                                            ${i === currentPage ? 'btn-success' : 'btn-light'}"
-                                            onclick="GoToPage(${i})">
-                                        ${i}
-                                    </button>`;
+                                                <button class="btn btn-sm mr-1 page-btn
+                                                        ${i === currentPage ? 'btn-success' : 'btn-light'}"
+                                                        onclick="GoToPage(${i})">
+                                                    ${i}
+                                                </button>`;
                 }
 
                 html += `
-                                <button class="btn btn-light btn-sm"
-                                        onclick="NextPage()"
-                                        ${currentPage == totalPages ? 'disabled' : ''}>
-                                    <i class="fas fa-angle-right"></i>
-                                </button>`;
+                                            <button class="btn btn-light btn-sm"
+                                                    onclick="NextPage()"
+                                                    ${currentPage == totalPages ? 'disabled' : ''}>
+                                                <i class="fas fa-angle-right"></i>
+                                            </button>`;
 
                 html += `</div>`;
 
@@ -1058,17 +1006,10 @@
 
             function LoadAssignEmployees() {
 
-                let _link = GetLink();
-
                 let indata = "HR_ALERT_GET^5~" + empCode;
-                let encryptedData = encryptData(indata);
 
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
+                SecurePost("get", indata)
+                    .done(function (response) {
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -1089,8 +1030,7 @@
                                     .attr("data-branch", item.ASSIGNEMP_BRANCH)
                             );
                         });
-                    }
-                });
+                    });
             }
 
             function AssignEmployee() {
@@ -1136,8 +1076,6 @@
                 $("#btnAssign").prop("disabled", true);
                 $("#btnAssign").html('<i class="fas fa-spinner fa-spin"></i> Processing...');
 
-                let _link = GetLink();
-
                 var indata =
                     "HR_ALERT_GET^6~" +
                     empCode + "~" +
@@ -1148,14 +1086,8 @@
                     employeeName + "~" +
                     remark;
 
-                let encryptedData = encryptData(indata);
-
-                $.ajax({
-                    type: "GET",
-                    url: _link,
-                    data: { datas: encryptedData },
-
-                    success: function (response) {
+                SecurePost("get", indata)
+                    .done(function (response) {
 
                         let data = typeof response === "string"
                             ? JSON.parse(response)
@@ -1222,9 +1154,8 @@
 
                         $("#btnAssign").prop("disabled", false);
                         $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
-                    },
-
-                    error: function () {
+                    })
+                    .fail(function () {
 
                         $("#btnAssign").prop("disabled", false);
                         $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
@@ -1233,12 +1164,11 @@
                             icon: "error",
                             text: "Error while assigning employee"
                         });
-                    }
-                });
+                    });
             }
 
-            // NOTE: encryptData(), loadKey() and esc() are in ~/js/encryption.js
-            // No encryption key is stored in this page.
+            // SecurePost() and esc() are in ~/js/encryption.js
+            // No encryption key exists in the browser.
 
         </script>
 
