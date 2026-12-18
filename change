@@ -1,98 +1,826 @@
-@{
-    // ningalude layout-il use cheyyunna ViewData / session key ivide maattanam
-    var empName = (ViewData["EmpName"]?.ToString() ?? "User").Trim();
-    var empCode = ViewData["EmpCode"]?.ToString() ?? "";
-    var initials = string.Concat(
-        empName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpper(s[0]))
-    );
-    if (string.IsNullOrEmpty(initials)) { initials = "U"; }
-}
+@model AppSuiteMVC.Models.MenuModel.MenuListModel
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor httpContextAccessor
 
-<style>
-    .up-wrap { position: relative; display: inline-block; font-family: inherit; float: none; width: auto; height: auto; }
-    .up-trigger {
-        display: flex; align-items: center; gap: 10px;
-        background: transparent; border: 1px solid transparent; border-radius: 28px;
-        padding: 4px 12px 4px 4px; cursor: pointer; color: inherit;
-        transition: background .2s, border-color .2s;
-    }
-    .up-trigger:hover, .up-wrap.open .up-trigger { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.1); }
-    .up-avatar {
-        width: 34px; height: 34px; border-radius: 50%;
-        background: #008B8B; color: #fff; font-size: 13px; font-weight: 600;
-        display: inline-flex; align-items: center; justify-content: center; letter-spacing: .5px;
-    }
-    .up-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
-    .up-caret { font-size: 16px; transition: transform .25s; }
-    .up-wrap.open .up-caret { transform: rotate(180deg); }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MANAPPURAM APPSUITE</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    @*    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    *@
+    <link rel="stylesheet" href="~/css/Megadrop.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/index.css">
+    @*    <link rel="stylesheet" href="~/css/menuicon.css">
+    *@
+    <script src="~/js/projectscript.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js" integrity="sha256-/H4YS+7aYb9kJ5OKhFYPUjSJdrtV6AeyJOtTkw6X72o=" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    .up-menu {
-        position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px;
-        margin: 0; padding: 6px 0; list-style: none; background: #fff; color: #333;
-        border: 1px solid #e3e6ea; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.15);
-        opacity: 0; visibility: hidden; transform: translateY(-6px);
-        transition: opacity .2s, transform .2s, visibility .2s; z-index: 2000;
-    }
-    .up-wrap.open .up-menu { opacity: 1; visibility: visible; transform: translateY(0); }
-    .up-menu::before {
-        content: ""; position: absolute; top: -6px; right: 18px; width: 10px; height: 10px;
-        background: #fff; border-left: 1px solid #e3e6ea; border-top: 1px solid #e3e6ea;
-        transform: rotate(45deg);
-    }
-    .up-menu li { float: none; width: auto; height: auto; }
-    .up-head { padding: 10px 16px 12px; border-bottom: 1px solid #eee; margin-bottom: 4px; }
-    .up-head-name { display: block; font-size: 14px; font-weight: 600; }
-    .up-head-code { display: block; font-size: 12px; color: #888; margin-top: 2px; }
-    .up-menu a {
-        display: flex; align-items: center; gap: 10px; padding: 9px 16px;
-        font-size: 13px; color: #333; text-decoration: none; transition: background .15s;
-    }
-    .up-menu a i { width: 16px; text-align: center; color: #777; }
-    .up-menu a:hover { background: #f2f6f6; color: #008B8B; }
-    .up-menu a:hover i { color: #008B8B; }
-    .up-sep { height: 1px; background: #eee; margin: 4px 0; }
-    .up-menu a.up-logout, .up-menu a.up-logout i { color: #d9534f; }
-    .up-menu a.up-logout:hover { background: #fdf0ef; }
 
-    @@media (max-width: 600px) { .up-name { display: none; } }
-</style>
+    <style>
+            .navbar {
+                position: fixed;
+            }
 
-<nav class="up-wrap" id="upWrap">
-    <button type="button" class="up-trigger" id="upTrigger" aria-haspopup="true" aria-expanded="false">
-        <span class="up-avatar">@initials</span>
-        <span class="up-name">@empName</span>
-        <i class="fa fa-angle-down up-caret"></i>
-    </button>
+            .submenu_content {
+                margin-top: 5px;
+                padding: 0px 33px;
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.2s ease-out;
+                background-color: transparent;
+                /*            font-size:smaller;
+                            */ color: lightblue;
+                font-weight: 400;
+                font-size: 0.7vw;
+                height: auto;
+            }
 
-    <ul class="up-menu" id="upMenu" role="menu">
-        <li class="up-head">
-            <span class="up-head-name">@empName</span>
-            <span class="up-head-code">Emp Code: @empCode</span>
-        </li>
-        <li role="none">
-            <a role="menuitem" href="@Url.Action("EmployeeProfile", "Employee")"><i class="fa fa-user-o"></i>Employee Profile</a>
-        </li>
-        <li role="none">
-            <a role="menuitem" href="@Url.Action("ChangePassword", "Account")"><i class="fa fa-key"></i>Change Password</a>
-        </li>
-        <li class="up-sep" role="separator"></li>
-        <li role="none">
-            <a role="menuitem" class="up-logout" href="@Url.Action("Logout", "Account")"><i class="fa fa-sign-out"></i>Logout</a>
-        </li>
-    </ul>
-</nav>
+            .submenu_link:hover {
+                color: black;
+                /*            background-color: #03a6a6;
+                            */ font-weight: 400;
+                width: 100%;
+                padding-left: 0px;
+                transition: left 0.7s;
+                cursor: pointer;
+            }
+
+            .submenu_link {
+                height: 30px;
+                padding-left: 2px;
+            }
+
+                .submenu_link span {
+                    padding-left: 4px;
+                }
+
+            .submenu_a, submenu_a:hover, submenu_a:active, submenu_a:focus {
+                text-decoration: none;
+                color: inherit;
+            }
+
+                .submenu_a:hover {
+                    color: black;
+                }
+
+            /*==================== CORPORATE ALERT ====================*/
+
+            #employeeAlertModal {
+                font-family: "Segoe UI", sans-serif;
+            }
+
+            .modal-xl {
+                max-width: 70% !important;
+            }
+
+            /* Modal */
+
+            #employeeAlertModal .modal-content {
+                border: none;
+                border-radius: 12px;
+                overflow: hidden;
+                box-shadow: 0 15px 40px rgba(0,0,0,.15);
+            }
+
+            /* Header */
+
+            .corporate-alert-header {
+                background: linear-gradient(135deg,#0f4c81,#1d3557);
+                padding: 15px 20px !important;
+                border-bottom: none !important;
+            }
+
+                .corporate-alert-header .modal-title {
+                    font-family: "Segoe UI", sans-serif;
+                    font-size: 20px !important;
+                    font-weight: 600;
+                    color: #fff;
+                    margin: 0;
+                    letter-spacing: .3px;
+                }
+
+            /* Remove Close */
+
+            .btn-close {
+                display: none !important;
+            }
+
+            /* Body */
+
+            #employeeAlertModal .modal-body {
+                padding: 15px;
+                background: #f8fafc;
+            }
+
+            /* Table */
+
+            .alert-table {
+                margin-bottom: 0;
+                background: white;
+                border-radius: 8px;
+                overflow: hidden;
+            }
+
+                /* Header Row */
+
+                .alert-table thead th {
+                    background: #edf2f7 !important;
+                    color: #2d3748 !important;
+                    font-size: 13px !important;
+                    font-weight: 600 !important;
+                    padding: 12px !important;
+                    text-align: center;
+                    border: 1px solid #dee2e6;
+                }
+
+                /* Data */
+
+                .alert-table tbody td {
+                    font-size: 13px !important;
+                    color: #4a5568 !important;
+                    padding: 14px !important;
+                    border: 1px solid #e2e8f0;
+                    vertical-align: middle;
+                }
+
+            /* Alert Message */
+
+            .alert-message {
+                font-size: 13px !important;
+                font-weight: 500;
+                color: #2d3748 !important;
+                line-height: 1.6;
+            }
+
+            /* Link */
+
+            .alert-link {
+                display: inline-block;
+                background: #0d6efd;
+                color: white !important;
+                text-decoration: none;
+                padding: 6px 12px;
+                border-radius: 4px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+                .alert-link:hover {
+                    background: #084298;
+                    color: white !important;
+                }
+
+            /* Type Badge */
+
+            .alert-type {
+                background: #fff3cd;
+                color: #856404;
+                border-radius: 20px;
+                padding: 4px 10px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+            /* Block Status */
+
+            .block-status {
+                color: #dc3545;
+                font-weight: 600;
+                font-size: 13px;
+            }
+
+            /* Hover */
+
+            .alert-table tbody tr:hover {
+                background: #f8fafc;
+            }
+
+            /* Modal Animation */
+
+            .modal-content {
+                animation: popupFade .3s ease;
+            }
+
+            @@keyframes popupFade {
+                from {
+                    opacity: 0;
+                    transform: translateY(-15px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+        /* Professional Employee Name Dropdown */
+
+        .navbar_content .employee-dropdown {
+            position: relative;
+            width: auto;
+            height: auto;
+            float: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Employee Name */
+
+        .employee-dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 8px;
+            color: #000 !important;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+
+        /* Name Black Color */
+
+        .employee-name {
+            color: #000 !important;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1px;
+        }
+
+        /* Dropdown Arrow */
+
+        .dropdown-arrow {
+            font-size: 10px;
+            color: #000 !important;
+            transition: transform 0.2s ease;
+        }
+
+        .employee-dropdown-toggle[aria-expanded="true"] .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Hover */
+
+        .employee-dropdown-toggle:hover {
+            color: #000 !important;
+            background: #f3f4f6;
+            border-radius: 5px;
+        }
+
+        /* Dropdown Menu */
+
+        .employee-dropdown-menu {
+            min-width: 220px;
+            width: max-content;
+            height: auto;
+            padding: 6px 0;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+            z-index: 1050;
+        }
+
+            /* Dropdown Items */
+
+            .employee-dropdown-menu .dropdown-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 15px;
+                color: #222;
+                font-size: 12px;
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+                .employee-dropdown-menu .dropdown-item i {
+                    font-size: 17px;
+                    color: #555;
+                }
+
+                /* Hover Effect */
+
+                .employee-dropdown-menu .dropdown-item:hover {
+                    background-color: #f3f4f6;
+                    color: #000;
+                }
+
+            .employee-dropdown-menu .dropdown-divider {
+                margin: 4px 0;
+            }
+    </style>
+    <script type="text/javascript">
+
+
+            window.onload = function() {
+                preventBack();
+            };
+            function preventBack() {
+                window.history.forward();
+            }
+
+            setTimeout("preventBack()", 0);
+            window.onunload = function() {
+                null
+            };
+
+
+    </script>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo_item">
+                <i class="bx bx-menu" id="sidebarOpen"></i>
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfRDZab3WsjZsEqK6j3ysMXSKrsOStieYemw&usqp=CAU" alt="">
+                <a href="#" style="text-decoration:none"> <h5 style="color:black ; padding:0; margin:0; letter-spacing:1px; font-size:medium; " class="d-sm-none d-md-block d-none d-sm-block">MANAPPURAM APPSUITE</h5></a>
+            </div>
+            <div class="navbar_content">
+                <div onclick="loadDashBoard()"> <a><i class='bx bx-home'></i></a></div>
+                <i class='bx bx-sun' id="darkLight"></i>
+                <i class='bx bx-bell'></i>
+                <!-- Employee Profile Image -->
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyu6SQca-TBrVXH71O_rfpKsGe1vxUiqLwPQ&usqp=CAU"
+                     alt="Employee Profile"
+                     class="profile"
+                     onclick="loadDashBoard()"
+                     style="cursor:pointer;" />
+
+                <!-- Employee Name Dropdown -->
+                <div class="dropdown employee-dropdown">
+
+                    <a href="#"
+                       class="employee-dropdown-toggle"
+                       id="employeeDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+
+                        <span class="employee-name">
+                            @httpContextAccessor.HttpContext.Session.GetString("EmpName")
+                        </span>
+
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+
+                    </a>
+
+                    <ul class="dropdown-menu dropdown-menu-end employee-dropdown-menu"
+                        aria-labelledby="employeeDropdown">
+
+                        <!-- View Employee Profile -->
+                        <li>
+                            <a class="dropdown-item"
+                               href="#"
+                               onclick="loadEmployeeProfile(); return false;">
+
+                                <i class="bx bx-user-circle"></i>
+                                View Employee Profile
+
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Change Password -->
+                        <li>
+                            <a class="dropdown-item"
+                               href="#"
+                               onclick="loadChangePW(); return false;">
+
+                                <i class="bx bx-lock-open"></i>
+                                Change Password
+
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Logout -->
+                        <li>
+                            <a class="dropdown-item"
+                               href="#"
+                               onclick="logout(); return false;">
+
+                                <i class="bx bx-log-out"></i>
+                                Logout
+
+                            </a>
+                        </li>
+
+                    </ul>
+
+                </div>
+               
+        </nav>
+    </header>
+
+
+    <nav class="sidebar" style="height:100%">
+        <div class="menu_content">
+            <ul class="menu_items">
+                @foreach (var item in Model.M_NAME)
+                {
+                    <li class="item">
+                        <div href="#" id=@Html.DisplayFor(modelItem => item.MENU_ID) class="nav_link">
+                            <span class="navlink_icon">
+                                <i class='bx bx-notepad'></i>
+                            </span>
+                            <span class="navlink">@Html.DisplayFor(modelItem => item.MENU_NAME)</span>
+                            <i class="bx bx-chevron-right arrow-left" style=" padding-top: 10px;"></i>
+                        </div>
+                        <div class="submenu_content">
+                            @foreach (var subitem in Model.S_NAME)
+                            {
+                                if (subitem.MAIN_MENU_ID == item.MENU_ID)
+                                {
+                                    <div class="submenu_link">
+                                        <a id=@Html.DisplayFor(modelItem => subitem.LINK) class="submenu_a" onclick="load_internalPage(id);"><i class="fa fa-circle" style="font-size:8px;padding-left:3px" id=@Html.DisplayFor(modelItem => subitem.SUBMENU_ID)></i><span> @Html.DisplayFor(modelItem => subitem.SUBMENU_NAME) </span></a>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </li>
+                }
+
+            </ul>
+        </div>
+
+
+    </nav>
+
+
+    <!-------------------------------------------------------- Alert Popup --------------------------------------------->
+    <div class="modal fade"
+         id="employeeAlertModal"
+         tabindex="-1"
+         aria-hidden="true"
+         data-bs-backdrop="static"
+         data-bs-keyboard="false">
+
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+
+            <div class="modal-content alert-modal-custom">
+
+                <div class="modal-header corporate-alert-header">
+                    <h4 class="modal-title">
+                        <i class="fas fa-bell me-2"></i>
+                        Employee Pending Work Alerts
+                    </h4>
+                </div>
+
+                <div class="modal-body">
+
+                    <table class="table table-bordered alert-table">
+
+                        <thead>
+                            <tr>
+                                <th>Alert Message</th>
+                                <th>Link</th>
+                                <th>Exit Block Cause</th>
+                                <th>Type</th>
+                                <th>Block Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tblAlertBody">
+
+                            <tr>
+                                <td class="alert-message">
+                                    The appointment order completion steps are pending for newly joined employees.
+                                    Please complete the process.
+                                </td>
+
+                                <td>
+                                    <a href="#" class="alert-link">
+                                        Update Now
+                                    </a>
+                                </td>
+
+                                <td>952040</td>
+
+                                <td>
+                                    <span class="alert-type">Monetary</span>
+                                </td>
+
+                                <td class="block-status">
+                                    Module Blocked
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-------------------------------------------------------- Alert Popup end--------------------------------------------->
+    <div class="megadrop"> <div class="col"> @RenderBody()</div></div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+            function loadChangePW() {
+
+                var baselink = '@ViewData["baseurl"]';
+
+                document.location.href = baselink + "MaaPortal/changePassword";
+            }
+
+
+    </script>
+    <script>
+
+            //---------------------------------------ALERT ONLOAD--------------------------------------
+
+        
+
+            window.onload = function Loadfunction() {
+                PostDataAPICall();
+
+            }
+
+
+
+            function PostDataAPICall() {
+                debugger;
+
+                const EmpCode = '@ViewData["EmpCode"]';
+
+               
+
+                indata = 'GET_ALERT^' + EmpCode;
+
+                var response = '';
+
+                var _link = '';
+                if (document.location.hostname == 'localhost') { _link = "/EarlyGoing/postAPIData"; }
+                else { var root = '@ViewData["root"]'; _link = "/" + root + "/EarlyGoing/postAPIData"; }
+
+                const a = "";
+                $.ajax({
+                    type: "POST",
+                    url: _link,
+                    data: { datas: indata },
+                    async: false,
+                    success: function(response) {
+
+                        var result = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        var count = result[0].RES;
+                        alert(count);
+
+                        if (count == 2) {
+
+                            var alertModal = new bootstrap.Modal(
+                                document.getElementById('employeeAlertModal')
+                            );
+
+                            alertModal.show();
+                        }
+                        else {
+
+                        }
+                    },
+
+                    error: function(response) {
+                        check = 0;
+
+                    }
+                });
+            }
+
+            //--------------------------------------------------LOAD END---------------------------------------
+
+            function load_internalPage(id_link) {
+                var _link = '';
+                if (document.location.hostname == 'localhost') {
+                    _link = id_link;
+
+                }
+                else {
+                    var root = '@ViewData["root"]'; _link = "/" + root + id_link;
+
+                }
+
+                window.location.href = _link;
+            }
+            //--------------------------------------SUBMENU LOADING------------------------------------
+
+
+
+            // Call the renderData function to display data
+            function render(id) {
+                $("ul.mainmenu-list").remove();
+                $("div.dcontainer1").remove();
+                $("div.dcontainer2").remove();
+                $("div.pagecontiner").remove();
+
+                renderData(id);
+                //renderData1(id);
+                //renderData2(id);
+            }
+            function cleardata() {
+                $("div.dropdown").remove();
+            }
+
+            //-----------------------------------------------------------------------------------------
+
+            const body = document.querySelector("body");
+            const darkLight = document.querySelector("#darkLight");
+            const sidebar = document.querySelector(".sidebar");
+            const submenuItems = document.querySelectorAll(".submenu_item");
+            const sidebarOpen = document.querySelector("#sidebarOpen");
+            const sidebarClose = document.querySelector(".collapse_sidebar");
+            sidebarExpand = document.querySelector(".expand_sidebar");
+            sidebarOpen.addEventListener("click", () => sidebar.classList.toggle("close"));
+            sidebarClose.addEventListener("click", () => {
+                sidebar.classList.add("close", "hoverable");
+            });
+            sidebarExpand.addEventListener("click", () => {
+                sidebar.classList.remove("close", "hoverable");
+            });
+            sidebar.addEventListener("mouseenter", () => {
+                if (sidebar.classList.contains("hoverable")) {
+                    sidebar.classList.remove("close");
+                }
+            });
+            sidebar.addEventListener("mouseleave", () => {
+                if (sidebar.classList.contains("hoverable")) {
+                    sidebar.classList.add("close");
+                }
+            });
+            darkLight.addEventListener("click", () => {
+                body.classList.toggle("dark");
+                if (body.classList.contains("dark")) {
+                    document.setI
+                    darkLight.classList.replace("bx-sun", "bx-moon");
+                } else {
+
+                    darkLight.classList.replace("bx-moon", "bx-sun");
+                }
+            });
+            submenuItems.forEach((item, index) => {
+                item.addEventListener("click", () => {
+                    item.classList.toggle("show_submenu");
+                    submenuItems.forEach((item2, index2) => {
+                        if (index !== index2) {
+                            item2.classList.remove("show_submenu");
+                        }
+                    });
+                });
+            });
+            if (window.innerWidth < 768) {
+                sidebar.classList.add("close");
+            } else {
+                sidebar.classList.remove("close");
+            }
+
+            function getID(id) {
+
+                $.ajax({
+                    url: '@Url.Action("Index")',
+                    type: 'POST',
+                    cache: false,
+                    data: { datas: id }
+                }).done(function() {
+                });
+            }
+
+            //-------------  Encryption ----------------------------
+
+            function logout() {
+
+                var root = '';
+                var baselink = '@ViewData["baseurl"]';
+
+                if (document.location.hostname == 'localhost') {
+                    window.location.href = "/home/Logout";
+                }
+                else {
+                    root = '@ViewData["root"]';
+                    domainurl = baselink + root;
+                    window.location.href = domainurl + "/Home/Logout";
+                }
+            }
+
+
+
+            function loadloginPage() {
+                root = '@ViewData["root"]';
+                var baselink = '@ViewData["baseurl"]';
+                var domainurl = baselink + root;
+
+                document.location.href = domainurl;
+            }
+
+
+
+    </script>
+    <script src="~/js/projectscript.js"></script>
+    <script>
+
+            // var coll = document.getElementsByClassName("nav_link");
+            // var menuArrow = document.getElementsByClassName("bx bx-chevron-right arrow-left");
+
+            // var i;
+
+            // for (i = 0; i < coll.length; i++) {
+            //     coll[i].addEventListener("click", function () {
+
+            //         var content = this.nextElementSibling;
+            //         if (content.style.maxHeight) {
+            //             content.style.maxHeight = null;
+            //         } else {
+            //             content.style.maxHeight = content.scrollHeight + "px";
+            //         }
+
+            //         menuArrow.classList.toggle("bx bx-chevron-down arrow-left");
+
+
+            //     });
+            // }
+
+
+
+            // Replace your toggle code here:
+            const menuLinks = document.querySelectorAll('.nav_link');
+
+            menuLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const submenuContent = this.nextElementSibling;
+
+                    const isOpen = submenuContent.style.maxHeight && submenuContent.style.maxHeight !== '0px';
+
+                    document.querySelectorAll('.submenu_content').forEach(sc => {
+                        sc.style.maxHeight = null;
+                    });
+
+                    if (!isOpen) {
+                        submenuContent.style.maxHeight = submenuContent.scrollHeight + "px";
+                    }
+                });
+            });
+
+            // rest of your scripts...
+    </script>
+
+
+</script>
 
 <script>
-    (function () {
-        var wrap = document.getElementById('upWrap');
-        var trigger = document.getElementById('upTrigger');
-        function close() { wrap.classList.remove('open'); trigger.setAttribute('aria-expanded', 'false'); }
-        trigger.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var open = wrap.classList.toggle('open');
-            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-        document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    })();
+        function loadDashBoard() {
+            let ecode = '@Model.EmpCode';
+
+            var _link = '';
+            if (document.location.hostname == 'localhost') {
+                _link = "/Home/Dashboard?session=";
+            }
+            else {
+                var root = '@ViewData["root"]'; _link = "/" + root + "/Home/Dashboard?session=";
+            }
+            window.location.href = _link;
+
+        }
+
+            function loadEmployeeProfile() {
+
+                var _link = '';
+
+                if (document.location.hostname == 'localhost') {
+                    _link = "/Home/EmployeeProfile";
+                }
+                else {
+                    var root = '@ViewData["root"]';
+                    _link = "/" + root + "/Home/EmployeeProfile";
+                }
+
+                window.location.href = _link;
+            }
+
 </script>
+
+</body>
+</html>
