@@ -1,173 +1,98 @@
 @{
-    ViewData["Title"] = "DashboardNew2";
-    Layout = "~/Views/Shared/Layout_Master.cshtml";
+    // ningalude layout-il use cheyyunna ViewData / session key ivide maattanam
+    var empName = (ViewData["EmpName"]?.ToString() ?? "User").Trim();
+    var empCode = ViewData["EmpCode"]?.ToString() ?? "";
+    var initials = string.Concat(
+        empName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => char.ToUpper(s[0]))
+    );
+    if (string.IsNullOrEmpty(initials)) { initials = "U"; }
 }
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-<link rel="stylesheet" href="~/css/calender.css">
-
 <style>
-    .dash-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 20px;
-        padding: 20px;
-        align-items: flex-start;
+    .up-wrap { position: relative; display: inline-block; font-family: inherit; float: none; width: auto; height: auto; }
+    .up-trigger {
+        display: flex; align-items: center; gap: 10px;
+        background: transparent; border: 1px solid transparent; border-radius: 28px;
+        padding: 4px 12px 4px 4px; cursor: pointer; color: inherit;
+        transition: background .2s, border-color .2s;
     }
-    .dash-col {
-        flex: 1 1 380px;
-        min-width: 0;
+    .up-trigger:hover, .up-wrap.open .up-trigger { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.1); }
+    .up-avatar {
+        width: 34px; height: 34px; border-radius: 50%;
+        background: #008B8B; color: #fff; font-size: 13px; font-weight: 600;
+        display: inline-flex; align-items: center; justify-content: center; letter-spacing: .5px;
     }
+    .up-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .up-caret { font-size: 16px; transition: transform .25s; }
+    .up-wrap.open .up-caret { transform: rotate(180deg); }
 
-    .collapsible {
-        background-color: #777;
-        color: white;
-        cursor: pointer;
-        padding: 8px 18px;
-        width: 100%;
-        border: none;
-        text-align: left;
-        outline: none;
-        font-size: small;
-        margin-bottom: 5px;
+    .up-menu {
+        position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px;
+        margin: 0; padding: 6px 0; list-style: none; background: #fff; color: #333;
+        border: 1px solid #e3e6ea; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.15);
+        opacity: 0; visibility: hidden; transform: translateY(-6px);
+        transition: opacity .2s, transform .2s, visibility .2s; z-index: 2000;
     }
-    .collapsible:hover,
-    .collapsible.active { background-color: #555; }
+    .up-wrap.open .up-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+    .up-menu::before {
+        content: ""; position: absolute; top: -6px; right: 18px; width: 10px; height: 10px;
+        background: #fff; border-left: 1px solid #e3e6ea; border-top: 1px solid #e3e6ea;
+        transform: rotate(45deg);
+    }
+    .up-menu li { float: none; width: auto; height: auto; }
+    .up-head { padding: 10px 16px 12px; border-bottom: 1px solid #eee; margin-bottom: 4px; }
+    .up-head-name { display: block; font-size: 14px; font-weight: 600; }
+    .up-head-code { display: block; font-size: 12px; color: #888; margin-top: 2px; }
+    .up-menu a {
+        display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+        font-size: 13px; color: #333; text-decoration: none; transition: background .15s;
+    }
+    .up-menu a i { width: 16px; text-align: center; color: #777; }
+    .up-menu a:hover { background: #f2f6f6; color: #008B8B; }
+    .up-menu a:hover i { color: #008B8B; }
+    .up-sep { height: 1px; background: #eee; margin: 4px 0; }
+    .up-menu a.up-logout, .up-menu a.up-logout i { color: #d9534f; }
+    .up-menu a.up-logout:hover { background: #fdf0ef; }
 
-    .collapsible:after {
-        content: "\2212";
-        color: white;
-        font-weight: bold;
-        float: right;
-        margin-left: 5px;
-    }
-    .collapsible.active:after { content: "\002B"; }
-
-    .dash-content {
-        padding: 8px 18px;
-        display: block;
-        overflow: hidden;
-        background-color: #f1f1f1;
-        margin-bottom: 25px;
-    }
-    .dash-item { padding: 4px 0; }
-
-    .innertext {
-        font-size: smaller;
-        color: black;
-        padding-left: 6px;
-    }
+    @@media (max-width: 600px) { .up-name { display: none; } }
 </style>
 
-<div class="dash-row">
+<nav class="up-wrap" id="upWrap">
+    <button type="button" class="up-trigger" id="upTrigger" aria-haspopup="true" aria-expanded="false">
+        <span class="up-avatar">@initials</span>
+        <span class="up-name">@empName</span>
+        <i class="fa fa-angle-down up-caret"></i>
+    </button>
 
-    <div class="dash-col">
-        <div class="collapsible">
-            <i class="fa fa-edit" style="font-size:12px"></i>
-            <span style="padding-left:8px">My Request</span>
-        </div>
-        <div class="dash-content">
-            <div class="dash-item">
-                <i class="fa fa-bell-o" style="background-color:#008B8B;font-size:11px;color:white;padding:5px;"></i>
-                <span class="innertext">Currently no Requests to show</span>
-            </div>
-            <div class="dash-item">
-                <i class="fa fa-bell-o" style="background-color:#008B8B;font-size:11px;color:white;padding:5px;"></i>
-                <span class="innertext">Currently no Requests to show</span>
-            </div>
-        </div>
-
-        <div class="collapsible">
-            <i class="fa fa-podcast" style="font-size:12px"></i>
-            <span style="padding-left:8px">To Be Approved</span>
-        </div>
-        <div class="dash-content">
-            <div class="dash-item">
-                <i class="fa fa-bell-o" style="background-color:#008B8B;font-size:11px;color:white;padding:5px;"></i>
-                <span class="innertext">Currently no request to approve</span>
-            </div>
-            <div class="dash-item">
-                <i class="fa fa-bell-o" style="background-color:#008B8B;font-size:11px;color:white;padding:5px;"></i>
-                <span class="innertext">Currently no request to approve</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="dash-col">
-        <div class="collapsible">
-            <i class="fa fa-flag-o" style="font-size:12px"></i>
-            <span style="padding-left:8px">My Alerts</span>
-        </div>
-        <div class="dash-content">
-            <div class="dash-item">
-                <i class="fa fa-bell-o" style="background-color:#008B8B;font-size:11px;color:white;padding:5px;"></i>
-                <span class="innertext">Currently no Alert to show</span>
-            </div>
-            <div class="dash-item">
-                <i class="fa fa-bell-o" style="background-color:#008B8B;font-size:11px;color:white;padding:5px;"></i>
-                <span class="innertext">Currently no Alert to show</span>
-            </div>
-        </div>
-
-        <div class="collapsible">
-            <i class="fa fa-calendar-check-o" style="font-size:12px"></i>
-            <span style="padding-left:8px">Calender</span>
-        </div>
-        <div class="dash-content">
-            <div class="calendar">
-                <div class="calendar-header">
-                    <span class="month-picker" id="month-picker">May</span>
-                    <div class="date-time-value">
-                        <div class="time-formate">01:41:20</div>
-                        <div class="date-formate" style="font-size:smaller;font-weight:400;">03 - march - 2022</div>
-                    </div>
-                    <div class="year-picker" id="year-picker" style="align-items:center">
-                        <span class="year-change" id="pre-year"><pre>&lt;</pre></span>
-                        <span id="year">2020</span>
-                        <span class="year-change" id="next-year"><pre>&gt;</pre></span>
-                    </div>
-                </div>
-                <div class="calendar-body">
-                    <div class="calendar-week-days">
-                        <div>Sun</div>
-                        <div>Mon</div>
-                        <div>Tue</div>
-                        <div>Wed</div>
-                        <div>Thu</div>
-                        <div>Fri</div>
-                        <div>Sat</div>
-                    </div>
-                    <div class="calendar-days"></div>
-                </div>
-                <div class="calendar-footer"></div>
-                <div class="date-time-formate"></div>
-                <div class="month-list"></div>
-            </div>
-        </div>
-    </div>
-
-</div>
-
-<input type="hidden" id="HiddenEmpcode" value="@ViewData["EmpCode"]" />
-<input type="hidden" id="HiddenRoot" value="@ViewData["root"]" />
-<input type="text" id="myInput" data-myValue="1111" style="display:none" />
+    <ul class="up-menu" id="upMenu" role="menu">
+        <li class="up-head">
+            <span class="up-head-name">@empName</span>
+            <span class="up-head-code">Emp Code: @empCode</span>
+        </li>
+        <li role="none">
+            <a role="menuitem" href="@Url.Action("EmployeeProfile", "Employee")"><i class="fa fa-user-o"></i>Employee Profile</a>
+        </li>
+        <li role="none">
+            <a role="menuitem" href="@Url.Action("ChangePassword", "Account")"><i class="fa fa-key"></i>Change Password</a>
+        </li>
+        <li class="up-sep" role="separator"></li>
+        <li role="none">
+            <a role="menuitem" class="up-logout" href="@Url.Action("Logout", "Account")"><i class="fa fa-sign-out"></i>Logout</a>
+        </li>
+    </ul>
+</nav>
 
 <script>
-    // global variables
-    var empcode1 = '@ViewData["EmpCode"]';
-    var root1 = '@ViewData["root"]';
-    var root = root1;
-    var EmpCode = empcode1;
-</script>
-
-<script src="~/js/calender.js"></script>
-
-<script>
-    document.querySelectorAll(".collapsible").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-            this.classList.toggle("active");
-            var content = this.nextElementSibling;
-            content.style.display = (content.style.display === "none") ? "block" : "none";
+    (function () {
+        var wrap = document.getElementById('upWrap');
+        var trigger = document.getElementById('upTrigger');
+        function close() { wrap.classList.remove('open'); trigger.setAttribute('aria-expanded', 'false'); }
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = wrap.classList.toggle('open');
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
-    });
+        document.addEventListener('click', function (e) { if (!wrap.contains(e.target)) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
 </script>
