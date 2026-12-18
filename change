@@ -1,41 +1,811 @@
-function SecureUrl() {
+=====================================================================
+ECDH + HKDF + AES-GCM  (non-extractable key)  -  FULL CODE
+=====================================================================
+
+ITHU ENTHU CHEYYUNNU
+- Page load-il browser oru ECDH key pair undaakkum. Private key
+  "extractable:false" - console-il ninnu edukkaan pattilla.
+- Server-inte public key vechu browser-um server-um ORE session key
+  derive cheyyum. Aa key network-il ayakkunnilla.
+- Request-um response-um AES-GCM encrypt aanu.
+- Replay protection (nonce + timestamp) und.
+- Server-il key mathram: IMemoryCache.
+
+REQUIREMENT
+- .NET 8 (ningal AesGcm(key,16) use cheyyunnundallo, athu .NET 8 aanu)
+- Site HTTPS-il aayirikkanam (localhost um pattum). Illenkil
+  crypto.subtle work cheyyilla.
+
+---------------------------------------------------------------------
+STEPS
+---------------------------------------------------------------------
+Aadyam backup edukkuka.
+
+1. wwwroot/js/encryption.js        -> FILE 1 muzhuvan replace
+2. Services/SecureChannelService.cs -> FILE 2 puthiya file undaakkuka
+   (namespace AppSuiteMVC.Services)
+3. HrAlertNewController.cs         -> FILE 3 muzhuvan replace
+4. Program.cs                      -> FILE 4 nokki maattuka
+5. EncryptionService.cs ini venda. Delete cheythittundenkil athu
+   pole thanne vidu. Delete cheythittillenkil Program.cs-il
+   AddSingleton<EncryptionService>() line kalanjittu delete cheyyaam.
+6. 4 pages (.cshtml) MAATTANDA. "SecurePost("get", ...)" athu pole
+   work cheyyum. (HR_ALERT_GET^ kalanjittundenkilum work cheyyum.)
+7. Build (Ctrl+Shift+B), browser-il Ctrl+F5, test.
+
+IMPORTANT: "using AppSuiteMVC.Services;" controller-ilum
+Program.cs-ilum VENAM. Munpu delete cheythittundenkil thirichu
+cherkkuka.
+
+
+=====================================================================
+FILE 1 : wwwroot/js/encryption.js   (muzhuvan replace)
+=====================================================================
+
+// ECDH (P-256) + HKDF + AES-GCM secure channel.
+// The AES key is derived in the browser as NON-EXTRACTABLE.
+// It is never sent over the network and cannot be exported by JS.
+
+function SecUrl(action) {
     return document.location.hostname === "localhost"
-        ? "/HrAlertNew/Secure"
-        : "/" + root + "/HrAlertNew/Secure";
+        ? "/HrAlertNew/" + action
+        : "/" + root + "/HrAlertNew/" + action;
 }
 
+function SecToken() {
+    return $('input[name="__RequestVerificationToken"]').first().val();
+}
+
+function b64Enc(buf) {
+    const bytes = new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) {
+        s += String.fromCharCode(bytes[i]);
+    }
+    return btoa(s);
+}
+
+function b64Dec(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+    }
+    return out;
+}
+
+// One handshake per page load (cached promise)
+var _secSession = null;
+
+function SecHandshake() {
+
+    if (_secSession) {
+        return _secSession;
+    }
+
+    _secSession = (async function () {
+
+        // Private key: extractable = false
+        const pair = await crypto.subtle.generateKey(
+            { name: "ECDH", namedCurve: "P-256" },
+            false,
+            ["deriveBits"]
+        );
+
+        const clientPub = await crypto.subtle.exportKey("spki", pair.publicKey);
+
+        const resp = await $.ajax({
+            type: "POST",
+            url: SecUrl("Handshake"),
+            data: { clientKey: b64Enc(clientPub) },
+            dataType: "json",
+            headers: { "RequestVerificationToken": SecToken() }
+        });
+
+        const serverPub = await crypto.subtle.importKey(
+            "spki",
+            b64Dec(resp.serverKey),
+            { name: "ECDH", namedCurve: "P-256" },
+            false,
+            []
+        );
+
+        const bits = await crypto.subtle.deriveBits(
+            { name: "ECDH", public: serverPub },
+            pair.privateKey,
+            256
+        );
+
+        const hkdfKey = await crypto.subtle.importKey(
+            "raw", bits, "HKDF", false, ["deriveKey"]
+        );
+
+        // Final AES key: non-extractable
+        const aesKey = await crypto.subtle.deriveKey(
+            {
+                name: "HKDF",
+                hash: "SHA-256",
+                salt: b64Dec(resp.salt),
+                info: new TextEncoder().encode("HrAlertNew-v1")
+            },
+            hkdfKey,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"]
+        );
+
+        return {
+            kid: resp.kid,
+            key: aesKey,
+            offset: resp.now - Date.now()   // server clock difference
+        };
+    })();
+
+    _secSession.catch(function () { _secSession = null; });
+
+    return _secSession;
+}
+
+async function SecEncrypt(s, plain) {
+
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const ts = String(Date.now() + s.offset);
+
+    const enc = new Uint8Array(await crypto.subtle.encrypt(
+        {
+            name: "AES-GCM",
+            iv: nonce,
+            additionalData: new TextEncoder().encode(s.kid + "|" + ts),
+            tagLength: 128
+        },
+        s.key,
+        new TextEncoder().encode(plain)
+    ));
+
+    return {
+        kid: s.kid,
+        ts: ts,
+        n: b64Enc(nonce),
+        c: b64Enc(enc.slice(0, enc.length - 16)),
+        t: b64Enc(enc.slice(enc.length - 16))
+    };
+}
+
+async function SecDecrypt(s, requestNonce, r) {
+
+    const c = b64Dec(r.c);
+    const t = b64Dec(r.t);
+
+    const all = new Uint8Array(c.length + t.length);
+    all.set(c, 0);
+    all.set(t, c.length);
+
+    const plain = await crypto.subtle.decrypt(
+        {
+            name: "AES-GCM",
+            iv: b64Dec(r.n),
+            additionalData: new TextEncoder().encode(requestNonce),
+            tagLength: 128
+        },
+        s.key,
+        all
+    );
+
+    return new TextDecoder().decode(plain);
+}
+
+// Pages keep calling: SecurePost("get", "HR_ALERT_GET^3~324630")
 function SecurePost(kind, indata) {
-    return $.ajax({
-        type: "POST",
-        url: SecureUrl(),
-        data: { kind: kind, args: indata.split("^")[1] },
-        dataType: "json",
-        headers: {
-            "RequestVerificationToken":
-                $('input[name="__RequestVerificationToken"]').first().val()
-        }
-    });
+
+    const deferred = $.Deferred();
+
+    if (!SecToken()) {
+        console.error("Antiforgery token missing.");
+        deferred.reject({ status: 400, responseText: "Antiforgery token missing" });
+        return deferred.promise();
+    }
+
+    if (!indata || typeof indata !== "string") {
+        deferred.reject({ status: 400, responseText: "Invalid request data" });
+        return deferred.promise();
+    }
+
+    // Works even if a page sends only the arguments
+    if (indata.indexOf("^") < 0) {
+        indata = "HR_ALERT_GET^" + indata;
+    }
+
+    function attempt(canRetry) {
+
+        SecHandshake().then(async function (s) {
+
+            const p = await SecEncrypt(s, JSON.stringify({ k: kind, d: indata }));
+
+            try {
+                const r = await $.ajax({
+                    type: "POST",
+                    url: SecUrl("Secure"),
+                    data: p,
+                    dataType: "json",
+                    headers: { "RequestVerificationToken": SecToken() }
+                });
+
+                const text = await SecDecrypt(s, p.n, r);
+
+                let out;
+                try { out = JSON.parse(text); } catch (e) { out = text; }
+
+                deferred.resolve(out);
+            }
+            catch (xhr) {
+
+                // 409 = server lost the key (restart / expiry): new handshake
+                if (xhr && xhr.status === 409 && canRetry) {
+                    _secSession = null;
+                    attempt(false);
+                    return;
+                }
+
+                console.error("Secure API failed:", xhr && xhr.status);
+
+                deferred.reject(
+                    xhr && xhr.status !== undefined
+                        ? xhr
+                        : { status: 0, responseText: "Request failed" }
+                );
+            }
+        }).catch(function (error) {
+
+            console.error("Secure session failed:", error);
+
+            deferred.reject({ status: 0, responseText: "Secure session failed" });
+        });
+    }
+
+    attempt(true);
+
+    return deferred.promise();
 }
 
+// XSS-safe HTML text
 function esc(s) {
     return $("<div>").text(s ?? "").html();
 }
 
-__-----------
-[HttpPost]
-[ValidateAntiForgeryToken]
-[EnableRateLimiting("ApiPolicy")]
-public IActionResult Secure([FromForm] string kind, [FromForm] string args)
+
+=====================================================================
+FILE 2 : Services/SecureChannelService.cs   (PUTHIYA FILE)
+=====================================================================
+
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Caching.Memory;
+
+namespace AppSuiteMVC.Services
 {
-    if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
-        return Unauthorized();
+    public class SecureChannelService
+    {
+        private readonly IMemoryCache _cache;
 
-    if (kind != "get" || string.IsNullOrWhiteSpace(args) ||
-        args.Length > 8000 || args.Contains('^'))
-        return BadRequest("Invalid request.");
+        private static readonly byte[] Info =
+            Encoding.UTF8.GetBytes("HrAlertNew-v1");
 
-    string result = getAPIData(_encryption.Encrypt("HR_ALERT_GET^" + args));
+        private const long MaxSkewMs = 120_000;
 
-    return Content(string.IsNullOrEmpty(result) ? "[]" : result,
-        "application/json");
+        public SecureChannelService(IMemoryCache cache)
+        {
+            _cache = cache;
+        }
+
+        private static string KeyName(string sessionId, string kid)
+            => "k:" + sessionId + ":" + kid;
+
+        // Handshake: derive a session key, keep it on the server only
+        public (string kid, string serverKey, string salt) CreateSession(
+            string sessionId, string clientKeyB64)
+        {
+            byte[] clientSpki = Convert.FromBase64String(clientKeyB64);
+
+            using var clientEcdh = ECDiffieHellman.Create();
+            clientEcdh.ImportSubjectPublicKeyInfo(clientSpki, out _);
+
+            using var serverEcdh =
+                ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
+
+            // Throws CryptographicException if the client key is not P-256
+            byte[] secret =
+                serverEcdh.DeriveRawSecretAgreement(clientEcdh.PublicKey);
+
+            byte[] salt = RandomNumberGenerator.GetBytes(32);
+
+            byte[] key = HKDF.DeriveKey(
+                HashAlgorithmName.SHA256, secret, 32, salt, Info);
+
+            CryptographicOperations.ZeroMemory(secret);
+
+            string kid = Convert.ToBase64String(
+                    RandomNumberGenerator.GetBytes(16))
+                .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+
+            _cache.Set(
+                KeyName(sessionId, kid),
+                key,
+                new MemoryCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromMinutes(30)
+                });
+
+            return (
+                kid,
+                Convert.ToBase64String(serverEcdh.ExportSubjectPublicKeyInfo()),
+                Convert.ToBase64String(salt));
+        }
+
+        public string DecryptRequest(
+            string sessionId, string kid, string ts,
+            string n, string c, string t)
+        {
+            if (string.IsNullOrWhiteSpace(kid) || kid.Length > 40 ||
+                string.IsNullOrWhiteSpace(ts) || ts.Length > 20 ||
+                string.IsNullOrWhiteSpace(n) || n.Length > 64 ||
+                string.IsNullOrWhiteSpace(c) || c.Length > 12000 ||
+                string.IsNullOrWhiteSpace(t) || t.Length > 64)
+            {
+                throw new ArgumentException("Invalid payload.");
+            }
+
+            if (!_cache.TryGetValue(KeyName(sessionId, kid), out byte[]? key)
+                || key == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            if (!long.TryParse(ts, out long tsMs))
+            {
+                throw new FormatException();
+            }
+
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            if (Math.Abs(now - tsMs) > MaxSkewMs)
+            {
+                throw new CryptographicException("Request expired.");
+            }
+
+            byte[] nonce = Convert.FromBase64String(n);
+            byte[] cipher = Convert.FromBase64String(c);
+            byte[] tag = Convert.FromBase64String(t);
+
+            if (nonce.Length != 12 || tag.Length != 16 || cipher.Length > 8192)
+            {
+                throw new CryptographicException("Invalid payload.");
+            }
+
+            // Replay protection: a nonce can be used only once
+            bool fresh = false;
+
+            _cache.GetOrCreate("r:" + sessionId + ":" + n, e =>
+            {
+                e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+                fresh = true;
+                return true;
+            });
+
+            if (!fresh)
+            {
+                throw new CryptographicException("Replay detected.");
+            }
+
+            byte[] aad = Encoding.UTF8.GetBytes(kid + "|" + ts);
+            byte[] plain = new byte[cipher.Length];
+
+            try
+            {
+                using var aes = new AesGcm(key, 16);
+                aes.Decrypt(nonce, cipher, tag, plain, aad);
+
+                return Encoding.UTF8.GetString(plain);
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(plain);
+            }
+        }
+
+        // Response is encrypted with the same session key.
+        // The request nonce is the AAD, so a response belongs to one request.
+        public (string n, string c, string t) EncryptResponse(
+            string sessionId, string kid, string requestNonce, string plain)
+        {
+            if (!_cache.TryGetValue(KeyName(sessionId, kid), out byte[]? key)
+                || key == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            byte[] nonce = RandomNumberGenerator.GetBytes(12);
+            byte[] data = Encoding.UTF8.GetBytes(plain);
+            byte[] cipher = new byte[data.Length];
+            byte[] tag = new byte[16];
+
+            using var aes = new AesGcm(key, 16);
+
+            aes.Encrypt(
+                nonce, data, cipher, tag,
+                Encoding.UTF8.GetBytes(requestNonce));
+
+            return (
+                Convert.ToBase64String(nonce),
+                Convert.ToBase64String(cipher),
+                Convert.ToBase64String(tag));
+        }
+    }
 }
+
+
+=====================================================================
+FILE 3 : HrAlertNewController.cs   (muzhuvan replace)
+=====================================================================
+
+using AppSuiteMVC.Models.MenuModel;
+using AppSuiteMVC.Repository;
+using AppSuiteMVC.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace AppSuiteMVC.Controllers
+{
+    public class HrAlertNewController : Controller
+    {
+        private readonly ILogger<HrAlertNewController> _logger;
+        private readonly DecryptionRepo _repo;
+        private readonly GetDataRepo _Grepo;
+        private readonly PostDataRepo _Prepo;
+        private readonly string baseurl;
+        private readonly string rootfolder;
+        private readonly DataEncryption _encryption;
+        private readonly SecureChannelService _channel;
+        private readonly IConfiguration _configuration;
+
+        public string MainHeadID = "1";
+
+        // Flags allowed through the Secure action (whitelist)
+        private static readonly HashSet<string> GetFlags = new()
+        {
+            "HR_ALERT_GET"
+        };
+
+        private static readonly HashSet<string> PostFlags = new()
+        {
+            // add post flags here if any page uses postAPIData
+        };
+
+        public HrAlertNewController(
+            ILogger<HrAlertNewController> logger,
+            DecryptionRepo repo,
+            GetDataRepo grepo,
+            PostDataRepo prepo,
+            IConfiguration configuration,
+            DataEncryption encryption,
+            SecureChannelService channel)
+        {
+            _logger = logger;
+            _repo = repo;
+            _Grepo = grepo;
+            _Prepo = prepo;
+            _configuration = configuration;
+            _encryption = encryption;
+            _channel = channel;
+
+            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
+            rootfolder = _configuration.GetValue<string>("BasValues:root");
+        }
+
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        // ------------------------------------------------------------
+        // Step 1: key agreement (ECDH). Key stays on the server.
+        // ------------------------------------------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("ApiPolicy")]
+        public IActionResult Handshake([FromForm] string clientKey)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+            {
+                return Unauthorized();
+            }
+
+            if (string.IsNullOrWhiteSpace(clientKey) || clientKey.Length > 512)
+            {
+                return BadRequest("Invalid request.");
+            }
+
+            try
+            {
+                var s = _channel.CreateSession(
+                    HttpContext.Session.Id, clientKey);
+
+                return Json(new
+                {
+                    kid = s.kid,
+                    serverKey = s.serverKey,
+                    salt = s.salt,
+                    now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                });
+            }
+            catch (Exception ex) when (
+                ex is CryptographicException ||
+                ex is FormatException ||
+                ex is ArgumentException)
+            {
+                return BadRequest("Invalid request.");
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Step 2: every API call (request + response encrypted)
+        // ------------------------------------------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("ApiPolicy")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Secure(
+            [FromForm] string kid,
+            [FromForm] string ts,
+            [FromForm] string n,
+            [FromForm] string c,
+            [FromForm] string t)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+            {
+                return Unauthorized();
+            }
+
+            string sessionId = HttpContext.Session.Id;
+            string plain;
+
+            try
+            {
+                plain = _channel.DecryptRequest(sessionId, kid, ts, n, c, t);
+            }
+            catch (KeyNotFoundException)
+            {
+                // Browser will do a new handshake and retry
+                return StatusCode(409);
+            }
+            catch (Exception ex) when (
+                ex is CryptographicException ||
+                ex is FormatException ||
+                ex is ArgumentException)
+            {
+                return BadRequest("Invalid request.");
+            }
+
+            string kind;
+            string indata;
+
+            try
+            {
+                using var doc = JsonDocument.Parse(plain);
+                kind = doc.RootElement.GetProperty("k").GetString();
+                indata = doc.RootElement.GetProperty("d").GetString();
+            }
+            catch (Exception ex) when (
+                ex is JsonException ||
+                ex is KeyNotFoundException ||
+                ex is InvalidOperationException)
+            {
+                return BadRequest("Invalid request.");
+            }
+
+            if (kind != "get" && kind != "post")
+            {
+                return BadRequest("Invalid request type.");
+            }
+
+            if (string.IsNullOrWhiteSpace(indata) || indata.Length > 8000)
+            {
+                return BadRequest("Invalid request data.");
+            }
+
+            var parts = indata.Split('^', 2);
+
+            if (parts.Length != 2 ||
+                string.IsNullOrWhiteSpace(parts[0]) ||
+                string.IsNullOrWhiteSpace(parts[1]))
+            {
+                return BadRequest("Invalid request format.");
+            }
+
+            string flag = parts[0];
+            string result;
+
+            try
+            {
+                if (kind == "get" && GetFlags.Contains(flag))
+                {
+                    result = getAPIData(_encryption.Encrypt(indata));
+                }
+                else if (kind == "post" && PostFlags.Contains(flag))
+                {
+                    result = (await postAPIData(indata))?.ToString();
+                }
+                else
+                {
+                    return BadRequest("Invalid API flag.");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Secure request failed");
+                return StatusCode(500);
+            }
+
+            string body = string.IsNullOrEmpty(result) ? "[]" : result;
+
+            try
+            {
+                var env = _channel.EncryptResponse(sessionId, kid, n, body);
+
+                return Json(new { n = env.n, c = env.c, t = env.t });
+            }
+            catch (KeyNotFoundException)
+            {
+                return StatusCode(409);
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Existing methods (not callable from the browser)
+        // ------------------------------------------------------------
+        [NonAction]
+        public string getAPIData(string datas)
+        {
+            try
+            {
+                string decryptedData = _encryption.Decrypt(datas);
+
+                string[] DataArray = decryptedData.Split('^');
+
+                string flag = DataArray[0];
+                string indata = DataArray[1];
+
+                string ApiPath = baseurl +
+                    "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
+
+                var token = HttpContext.Session.GetString("TokenValAPI");
+
+                return _Grepo.GetInternalPageData(
+                    indata, flag, ApiPath, token);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                return null;
+            }
+        }
+
+        [NonAction]
+        public async Task<dynamic> postAPIData(string datas)
+        {
+            string ApiPath = baseurl +
+                "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
+            var token = HttpContext.Session.GetString("TokenValAPI");
+
+            string[] DataArray = datas.Split('^');
+            string flag = DataArray[0];
+            string indata = DataArray[1];
+
+            try
+            {
+                var response = await _Prepo.PostInternalPageData(
+                    indata, flag, ApiPath, token);
+                return response.ToString();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                return null;
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Page actions
+        // ------------------------------------------------------------
+        public IActionResult Rha_assign_page(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        public IActionResult auditor_confirm_page(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        public IActionResult Rha_Reassign_page(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        public IActionResult hr_alert_report(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        private IActionResult BuildPage(string datas)
+        {
+            ViewData["baseurl"] = baseurl;
+            ViewData["root"] = rootfolder;
+            ViewData["HeadName"] = datas;
+
+            ViewData["user"] = HttpContext.Session.GetString("ecode");
+            var empname = HttpContext.Session.GetString("EmpName");
+            var UserId = HttpContext.Session.GetString("UserId");
+            var brID = HttpContext.Session.GetString("BrID");
+
+            ViewBag.session = HttpContext.Session.GetString("SessionVal");
+            ViewBag.token = HttpContext.Session.GetString("TokenVal");
+
+            ViewData["BrID"] = brID;
+
+            MenuListModel model = new MenuListModel();
+            model = (MenuListModel)_Grepo.GetMainMenuData(
+                UserId, baseurl, MainHeadID);
+
+            ViewData["EmpCode"] = UserId;
+            ViewData["EmpName"] = empname;
+            ViewData["BrId"] = brID;
+
+            return View(model);
+        }
+    }
+}
+
+
+=====================================================================
+FILE 4 : Program.cs   (3 chinna maattam mathram)
+=====================================================================
+
+(a) Ettavum mukalil using undenkil ithu venam:
+
+    using AppSuiteMVC.Services;
+
+(b) Ee line DELETE cheyyuka (EncryptionService.cs delete
+    cheythittundenkil):
+
+    builder.Services.AddSingleton<EncryptionService>();
+
+(c) Athinu pakaram ee 2 lines cherkkuka
+    (builder.Services.AddScoped<DataEncryption>(); line-inte thaazhe):
+
+    builder.Services.AddMemoryCache();
+    builder.Services.AddSingleton<SecureChannelService>();
+
+
+=====================================================================
+TEST CHECKLIST
+=====================================================================
+1. 4 pages-um load aakunnundo, dropdown, Assign, Submit work
+   cheyyunnundo.
+2. Burp-il kaanendath:
+     POST .../Handshake   clientKey=...
+     POST .../Secure      kid=...&ts=...&n=...&c=...&t=...
+     Response             {"n":"...","c":"...","t":"..."}
+   "HR_ALERT_GET" ennu Burp-il kaanaruthu.
+3. Console-il key edukkaan nokku: ippo kittilla (non-extractable).
+4. Server restart cheythaal / 30 min kazhinjaal: page automatic
+   aayi puthiya handshake cheyyum.
+
+KNOWN LIMIT (VAPT-nu parayanam)
+- Browser-il running aaya JavaScript hook cheythu (crypto.subtle.encrypt
+  override) encrypt cheyyunnathinu MUNPULLA plain text oru tester-nu
+  kaanaam. Ethu client-side encryption-inum ithu undu. Key export
+  cheyyaan pattilla, network-il ciphertext mathram.
+- Mattoraalude data kittunnundo ennathu (authorization) server-il
+  thanne check cheyyanam. Ithu encryption kondu theerilla.
