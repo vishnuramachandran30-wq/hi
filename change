@@ -1,1608 +1,3078 @@
-@{
-    ViewData["Title"] = "Employee Profile";
-    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
-}
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Profile</title>
+﻿using System.Collections.Generic;
+using System.Linq;
+using System.Web.Services;
+using System.Web.Configuration;
+using System;
+using System.Data;
+using System.Configuration;
+using System.Collections;
+using System.Web;
+using System.Web.Security;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Web.UI.WebControls.WebParts;
+using System.Web.UI.HtmlControls;
+using System.Data.SqlClient;
+using Helper.Oracle;
+using System.IO;
+using System.Net;
+using System.Net.Mail;
 
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-
-    <link rel="stylesheet" href="~/css/index.css">
-    <script src="~/js/site.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-
-    <style>
-        body {
-            background-color: #f5f7fa;
-            font-size: 13px;
+namespace Ma_AppSuite.Enrollment
+{
+    public partial class profileView : System.Web.UI.Page
+    {
+        static string usr = "", br = "", data = "", data1 = "", sessn = "";
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            // usr = Session["username"].ToString();
+            if (string.IsNullOrEmpty(Session["username"] as string))
+            {
+                Response.Redirect("~/Login.aspx");
+            }
+            else
+            {
+                usr = Session["username"].ToString();
+                br = Session["branch_id"].ToString();
+                sessn = Session["AuthToken"].ToString();
+            }
+            this.txt_session.Text = usr.ToString();
+            //  this.txtbr.Text = br.ToString();
+            this.hdSesssion.Value = sessn;
         }
 
-        #tblReport th,
-        #tblReport td {
-            white-space: nowrap;
-            vertical-align: middle;
-        }
+        private static void AddSecurityHeadersToCurrentResponse()
+        {
+            var ctx = HttpContext.Current;
+            if (ctx == null) return;
 
-        .pagecontiner {
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-            margin: 10px;
-        }
+            var response = ctx.Response;
+            var request = ctx.Request;
+            var headers = response.Headers;
 
-        .card {
-            max-width: 1100px;
-            width: 100%;
-            border-radius: 10px;
-            margin-top: 10px;
-            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
-        }
-
-        .card-header {
-            background: linear-gradient(90deg,#538392,#538392);
-            color: #fff;
-            text-align: center;
-            padding: 12px;
-            border-radius: 10px 10px 0 0;
-        }
-
-        .card-subheader {
-            background-color: #eef2f7;
-            padding: 8px 15px;
-            font-weight: 600;
-            color: #538392;
-            border-left: 4px solid #538392;
-            margin-top: 15px;
-        }
-
-        .form-control {
-            height: 32px;
-            font-size: 13px;
-            border-radius: 6px;
-        }
-
-        .btn-submit {
-            background-color: green;
-            color: #fff;
-        }
-
-        .btn-exit {
-            background-color: #6c757d;
-            color: #fff;
-        }
-
-        .emp-container {
-            background-color: #eef2f7;
-            border-radius: 20px;
-            padding: 20px 15px;
-            margin-top: 10px;
-            border: 1.5px solid #e0e6ed;
-        }
-
-        .field-label {
-            font-weight: 600;
-            color: #538392;
-            display: block;
-            font-size: 13px;
-        }
-
-        .custom-btn {
-            width: 140px;
-            height: 38px;
-            font-size: 13px;
-            font-weight: 600;
-            margin-right: 10px;
-        }
-    </style>
-</head>
-
-<style>
-    :root {
-        --p-primary: #2c4a63;
-        --p-accent: #538392;
-        --p-bg: #f4f6f9;
-        --p-border: #dfe5ec;
-        --p-text: #1d2b3a;
-        --p-muted: #6b7a8a;
-    }
-
-    body {
-        background: var(--p-bg);
-    }
-
-    .profile-page {
-        padding: 12px 18px;
-        color: var(--p-text);
-        max-width: 1400px;
-        margin: 0 auto;
-    }
-
-    /* ===== Profile banner (photo + name + chips) ===== */
-    .profile-banner {
-        position: relative;
-        background: linear-gradient(120deg, var(--p-primary) 0%, var(--p-accent) 100%);
-        border-radius: 14px;
-        padding: 26px 24px;
-        margin-bottom: 16px;
-        color: #fff;
-        box-shadow: 0 8px 22px rgba(44, 74, 99, .25);
-        overflow: hidden;
-    }
-
-        .profile-banner::after {
-            content: "";
-            position: absolute;
-            right: -60px;
-            top: -60px;
-            width: 220px;
-            height: 220px;
-            border-radius: 50%;
-            background: rgba(255,255,255,.07);
-        }
-
-    .banner-body {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        align-items: center;
-        gap: 22px;
-    }
-
-    .hero-photo {
-        flex: 0 0 104px;
-        width: 104px;
-        height: 104px;
-        border-radius: 18px; /* rounded square, not a circle */
-        border: 4px solid rgba(255,255,255,.9);
-        background: rgba(255,255,255,.18);
-        box-shadow: 0 6px 16px rgba(0,0,0,.25);
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 30px;
-        font-weight: 700;
-        letter-spacing: 1px;
-    }
-
-        .hero-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-    .hero-info {
-        min-width: 0;
-    }
-
-    .hero-title {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        opacity: .85;
-        margin-bottom: 4px;
-    }
-
-    .hero-name {
-        font-size: 24px;
-        font-weight: 700;
-        color: #fff;
-        margin: 0 0 10px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .hero-chip {
-        display: inline-block;
-        background: rgba(255,255,255,.18);
-        border: 1px solid rgba(255,255,255,.35);
-        color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 4px 12px;
-        border-radius: 14px;
-        margin: 0 6px 6px 0;
-        white-space: nowrap;
-    }
-
-    /* small icon buttons */
-    .banner-tools {
-        position: absolute;
-        top: 12px;
-        right: 14px;
-        z-index: 2;
-        display: flex;
-        gap: 8px;
-    }
-
-        .banner-tools button {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            border: 1px solid rgba(255,255,255,.45);
-            background: rgba(255,255,255,.15);
-            color: #fff;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all .2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-            .banner-tools button:hover {
-                background: #fff;
-                color: var(--p-primary);
-                transform: translateY(-2px);
+            // Local helper to safely reset headers
+            void SetHeader(string name, string value)
+            {
+                try { headers.Remove(name); } catch { /* ignore if not present */ }
+                headers.Add(name, value);
             }
 
-    /* Section card */
-    .profile-section {
-        background: #fff;
-        border: 1px solid var(--p-border);
-        border-radius: 12px;
-        margin-bottom: 10px;
-        box-shadow: 0 1px 3px rgba(20,40,60,.05);
-        overflow: hidden;
-        transition: box-shadow .2s;
-    }
+            // Requested headers
 
-        .profile-section:hover {
-            box-shadow: 0 4px 14px rgba(20,40,60,.1);
-        }
+            SetHeader("Referrer-Policy", "no-referrer");
+            SetHeader("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
 
-    .profile-section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 9px 14px;
-        cursor: pointer;
-        user-select: none;
-        border-left: 4px solid var(--p-accent);
-        background: #f8fafc;
-    }
 
-        .profile-section-header:hover {
-            background: #eef3f7;
-        }
-
-    .profile-section-title {
-        margin: 0;
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--p-primary);
-    }
-
-    .profile-section-header .chev {
-        font-size: 11px;
-        color: var(--p-muted);
-        transition: transform .2s;
-    }
-
-    .profile-section.collapsed .chev {
-        transform: rotate(-90deg);
-    }
-
-    .profile-section.collapsed .profile-section-body {
-        display: none;
-    }
-
-    .profile-section-body {
-        padding: 12px 14px 14px;
-        border-top: 1px solid var(--p-border);
-    }
-
-    /* Profile field grid (single-line values) */
-    .pf-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-        gap: 10px 14px;
-    }
-
-    .pf-item {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        padding: 8px 12px;
-        background: #f8fafc;
-        border: 1px solid var(--p-border);
-        border-radius: 6px;
-    }
-
-        .pf-item.wide {
-            grid-column: 1 / -1;
-        }
-
-    .pf-label {
-        font-size: 10.5px;
-        color: var(--p-muted);
-        text-transform: uppercase;
-        letter-spacing: .4px;
-        margin-bottom: 2px;
-        white-space: nowrap;
-    }
-
-    .pf-value {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--p-text);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .pf-subtitle {
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--p-accent);
-        margin: 4px 0 8px;
-        padding-bottom: 4px;
-        border-bottom: 1px dashed var(--p-border);
-    }
-
-        .pf-subtitle:not(:first-child) {
-            margin-top: 16px;
-        }
-
-    /* Tables (dynamic sections) */
-    .profile-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .profile-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
-    }
-
-        .profile-table th {
-            background: #eaf0f5;
-            color: var(--p-primary);
-            font-weight: 600;
-            text-align: center;
-            padding: 7px 10px;
-            border: 1px solid var(--p-border);
-            white-space: nowrap;
-        }
-
-        .profile-table td {
-            padding: 7px 10px;
-            border: 1px solid var(--p-border);
-            text-align: center;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
-        .profile-table.wrap-text td {
-            white-space: normal;
-            text-align: left;
-            overflow-wrap: anywhere;
-            min-width: 120px;
-        }
-
-        .profile-table tbody tr:nth-child(even) {
-            background: #fafbfd;
-        }
-
-        .profile-table tbody tr:hover {
-            background: #eef5f8;
-        }
-
-    /* Status / messages */
-    #profileMessage:empty {
-        display: none;
-    }
-
-    .profile-loading {
-        padding: 8px;
-        color: var(--p-muted);
-        font-size: 12px;
-    }
-
-    .profile-error {
-        padding: 8px;
-        color: #b42318;
-        font-size: 12px;
-    }
-
-    .profile-empty {
-        padding: 8px;
-        color: var(--p-muted);
-        font-size: 12px;
-        font-style: italic;
-    }
-
-    #profileMessage.profile-loading, #profileMessage.profile-error {
-        margin-bottom: 10px;
-    }
-
-    .profile-view-btn, .profile-row-view-btn {
-        padding: 2px 12px;
-        border: 1px solid var(--p-accent);
-        background: #fff;
-        color: var(--p-accent);
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-        .profile-view-btn:hover, .profile-row-view-btn:hover {
-            background: var(--p-accent);
-            color: #fff;
-        }
-
-    .profile-note {
-        margin-top: 8px;
-        font-weight: 600;
-        font-style: italic;
-        font-size: 11px;
-        color: var(--p-muted);
-    }
-
-    @@media (max-width: 991px) {
-        .pf-item.wide .pf-value {
-            white-space: normal;
-        }
-    }
-
-    @@media (max-width: 768px) {
-        .profile-page {
-            padding: 8px;
-        }
-    }
-
-    @@media (max-width: 576px) {
-        .banner-body {
-            flex-direction: column;
-            text-align: center;
-        }
-
-        .hero-name {
-            white-space: normal;
-            font-size: 20px;
-        }
-    }
-</style>
-
-@{
-    // key (data-f), label
-    var employment = new (string Key, string Label)[]
-    {
-        ("empcode", "Employee Code"), ("empname", "Employee Name"), ("doj", "Date of Join"),
-        ("dept", "Department"), ("desig", "Designation"), ("branch", "Branch"),
-        ("post", "Post Name"), ("emptype", "Employee Type"), ("exp", "Experience")
-    };
-
-    var personal = new (string Key, string Label)[]
-    {
-        ("gender", "Gender"), ("marital", "Marital Status"), ("dob", "Date of Birth"),
-        ("phone", "Contact No"), ("email", "Email-ID"), ("blood", "Blood Group")
-    };
-
-    var statutory = new (string Key, string Label)[]
-    {
-        ("aadhar", "Aadhar No"), ("pan", "PAN No"), ("uan", "UAN No"),
-        ("pfwage", "PF Wage"), ("esi", "ESI No")
-    };
-
-    var emergency = new (string Key, string Label)[]
-    {
-        ("emerg_father", "Father Name"), ("emerg_resphone", "Residency Phone Number"), ("emerg_contact", "Contact Number")
-    };
-
-    // id, title, target container id, collapsed by default
-    var sections = new (int Id, string Title, string Target, bool Collapsed)[]
-    {
-        (22, "Employee Status",                      "emp_status_dtls", false),
-        (16, "Family Members Occupation",            "famocc_rpt",      true),
-        (17, "Blood Relative & Spouse",              "bldspo_rpt",      true),
-        (4,  "Salary Details",                       "empSalary",       false),
-        (5,  "Bank Details",                         "empBankDetails",  true),
-        (24, "Staff Account",                        "staffaccnt",      true),
-        (21, "RD/FD Details",                        "rdfd_dtls",       true),
-        (6,  "Previous Employment Details",          "empOrgDetails",   true),
-        (7,  "Education Details",                    "empEduDetails",   true),
-        (8,  "Transfer Details",                     "emptfr",          true),
-        (9,  "Promotion Details",                    "empprom",         true),
-        (10, "Training Details",                     "emptrain",        true),
-        (11, "Course Details",                       "empcs",           true),
-        (12, "Disciplinary Details",                 "empds",           true),
-        (13, "Customer Complaints Resolution",       "empcust_dtls",    true),
-        (14, "Leave Report",                         "leave_rpt",       true),
-        (18, "Irregularities Report",                "irregulat_prt",   true),
-        (19, "Penalty Report",                       "penalty_prt",     true),
-        (20, "Termination Details",                  "termination_prt", true),
-        (30, "Caution Details",                      "Caution_dtl",     true),
-        (31, "Watch List Details",                   "Watch_dtl",       true)
-    };
-}
-
-<div class="container-fluid profile-page">
-
-    <div id="profileMessage" role="status"></div>
-
-    <!-- PROFILE BANNER -->
-    <div class="profile-banner">
-        <div class="banner-tools">
-            <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all">
-                <i class="fa-solid fa-angles-down"></i>
-            </button>
-            <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all">
-                <i class="fa-solid fa-angles-up"></i>
-            </button>
-        </div>
-
-        <div class="banner-body">
-            <div class="hero-photo">
-                <img id="heroPhoto" alt="Profile photo" style="display:none;">
-                <span id="heroInitials">--</span>
-            </div>
-            <div class="hero-info">
-                <div class="hero-title"><i class="fa-regular fa-id-badge"></i> Employee Profile</div>
-                <h4 class="hero-name" id="heroName">---</h4>
-                <div id="heroMeta"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- EMPLOYMENT DETAILS -->
-    <section class="profile-section" id="div1">
-        <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong1">Employment Details</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-grid">
-                @foreach (var f in employment)
-                {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- PERSONAL & STATUTORY -->
-    <section class="profile-section" id="div_personal">
-        <div class="profile-section-header">
-            <strong class="profile-section-title">Personal &amp; Statutory Details</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-subtitle">Personal</div>
-            <div class="pf-grid">
-                @foreach (var f in personal)
-                {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
-                }
-            </div>
-            <div class="pf-subtitle">Statutory / Identity</div>
-            <div class="pf-grid">
-                @foreach (var f in statutory)
-                {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- ADDRESS -->
-    <section class="profile-section" id="div2">
-        <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong2">Address Details</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-subtitle">Permanent Address</div>
-            <div class="pf-grid">
-                <div class="pf-item wide">
-                    <span class="pf-label">Address</span>
-                    <span class="pf-value" data-f="perm_addr">---</span>
-                </div>
-                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="perm_pin">---</span></div>
-                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="perm_po">---</span></div>
-                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="perm_res">---</span></div>
-            </div>
-
-            <div class="pf-subtitle">Present Address</div>
-            <div class="pf-grid" id="div15">
-                <div class="pf-item wide">
-                    <span class="pf-label">Address</span>
-                    <span class="pf-value" data-f="pres_addr">---</span>
-                </div>
-                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="pres_pin">---</span></div>
-                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="pres_po">---</span></div>
-                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="pres_res">---</span></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- EMERGENCY CONTACTS -->
-    <section class="profile-section" id="div3">
-        <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong3">Emergency Contacts</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-grid">
-                @foreach (var f in emergency)
-                {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- DYNAMIC SECTIONS -->
-    @foreach (var s in sections)
-    {
-        <section class="profile-section @(s.Collapsed ? "collapsed" : "")" id="div@(s.Id)">
-            <div class="profile-section-header">
-                <strong class="profile-section-title" id="strong@(s.Id)">@s.Title</strong>
-                <i class="fa fa-chevron-down chev"></i>
-            </div>
-            <div class="profile-section-body">
-                <div class="profile-table-wrapper" id="@s.Target"></div>
-            </div>
-        </section>
-    }
-
-</div>
-
-<script>
-    // Collapse / expand (UI only - does not touch data loading)
-    $(document).on("click", ".profile-section-header", function () {
-        $(this).closest(".profile-section").toggleClass("collapsed");
-    });
-    $("#btnExpandAll").on("click", function () {
-        $(".profile-section").removeClass("collapsed");
-    });
-    $("#btnCollapseAll").on("click", function () {
-        $(".profile-section").addClass("collapsed");
-    });
-</script>
-
-<script>
-
-    // ==========================================
-    // SESSION VALUES
-    // ==========================================
-
-    var root = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["root"]?.ToString() ?? ""));
-    var empCode = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["EmpCode"]?.ToString() ?? ""));
-    var baselink = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["baseurl"]?.ToString() ?? ""));
-
-    const PROFILE_FLAG = "EMP_PROFILE_MVC";
-
-    // ==========================================
-    // ROW "VIEW" BUTTON LINKS
-    // ==========================================
-    // The clicked row value + employee code are appended:  <url><empCode>~<rowValue>
-    // Example:  leave: "/Leave/Leave_report?emp="
-
-    const VIEW_URLS = {
-        leave: "",
-        disciplinary: ""
-    };
-
-    // ==========================================
-    // PROFILE PHOTO
-    // ==========================================
-
-    function GetPhotoLink(code) {
-        const path = document.location.hostname === 'localhost'
-            ? "/employee_profile/GetPhoto"
-            : `/${root}/employee_profile/GetPhoto`;
-        return path + "?empCode=" + encodeURIComponent(code);
-    }
-
-    function SetPhoto(code) {
-        if (!code) return;
-
-        const img = $("#heroPhoto");
-
-        img.off("load error")
-            .on("load", function () {
-                img.show();
-                $("#heroInitials").hide();
-            })
-            .on("error", function () {
-                img.hide();
-                $("#heroInitials").show(); // fallback to initials
-            })
-            .attr("src", GetPhotoLink(code));
-    }
-
-    // ==========================================
-    // PROFILE SECTIONS
-    // ==========================================
-    // viewCols : columns (0-based index) that should show a View button
-    // wrap     : long text table, allow wrapping
-
-    const profileSections = [
-
-        { flag: "70", sub: "1", target: "basic" },
-
-        { flag: "233", target: "emp_status_dtls" },
-
-        { flag: "69", target: "empSalary" },
-
-        { flag: "68", target: "empBankDetails" },
-
-        { flag: "236", target: "staffaccnt" },
-
-        { flag: "71", target: "empOrgDetails" },
-
-        { flag: "72", target: "empEduDetails" },
-
-        { flag: "118", target: "emptfr", excludeLast: 2 },
-
-        { flag: "119", target: "empprom", excludeLast: 1 },
-
-        { flag: "120", target: "emptrain" },
-
-        { flag: "121", target: "empcs" },
-
-        { flag: "122", target: "empds", viewCols: [{ index: 4, type: "disciplinary" }] },
-
-        { flag: "301", sub: "1", target: "empcust_dtls" },
-
-        { flag: "201", target: "leave_rpt", viewCols: [{ index: 7, type: "leave" }] },
-
-        { flag: "313", sub: "4", target: "famocc_rpt" },
-
-        { flag: "313", sub: "5", target: "bldspo_rpt" },
-
-        { flag: "320", sub: "2", target: "irregulat_prt" },
-
-        { flag: "320", sub: "1", target: "penalty_prt" },
-
-        { flag: "320", sub: "5", target: "termination_prt", wrap: true },
-
-        { flag: "355", sub: "3", target: "rdfd_dtls" },
-
-        { flag: "416", sub: "8", target: "Caution_dtl", wrap: true },
-
-        { flag: "416", sub: "13", target: "Watch_dtl", wrap: true }
-
-    ];
-
-    // ==========================================
-    // BASIC DETAILS FIELD MAP  (data-f  ->  index in API row)
-    // ==========================================
-
-    const FIELD_MAP = {
-        empcode: 0, empname: 1, doj: 2, dept: 3, desig: 4, branch: 5, post: 6,
-        emptype: 23, exp: 31,
-
-        gender: 7, marital: 8, dob: 9, phone: 10, email: 11, blood: 30,
-
-        aadhar: 19, pan: 20, uan: 21, pfwage: 22, esi: 28,
-
-        perm_addr: 12, perm_pin: 13, perm_po: 14, perm_res: 29,
-
-        pres_addr: 24, pres_pin: 25, pres_po: 26, pres_res: 27,
-
-        emerg_father: 15, emerg_resphone: 16, emerg_contact: 17
-    };
-
-    // ==========================================
-    // DOCUMENT READY
-    // ==========================================
-
-    $(document).ready(function () {
-
-        console.log("MY PROFILE PAGE LOADED");
-
-        SetPhoto(empCode);
-
-        LoadEmployeeProfile();
-
-    });
-
-    // ==========================================
-    // API URL
-    // ==========================================
-
-    function GetLink() {
-
-        return document.location.hostname === 'localhost'
-            ? "/employee_profile/getAPIData"
-            : `/${root}/employee_profile/getAPIData`;
-
-    }
-
-    // ==========================================
-    // ALERT
-    // ==========================================
-
-    function showSwalAlert(txt, icon) {
-
-        if (typeof Swal !== "undefined") {
-
-            Swal.fire({
-                text: txt,
-                icon: icon
-            });
-
-        } else {
-
-            alert(txt);
 
         }
 
-    }
+        [WebMethod(EnableSession = true)]
+        public static string get_emp(string input)
+        {
+            // Ensure headers for static webmethod/AJAX invocations too
+            AddSecurityHeadersToCurrentResponse();
 
-    // ==========================================
-    // LOAD EMPLOYEE PROFILE
-    // ==========================================
-
-    async function LoadEmployeeProfile() {
-
-        if (!empCode) {
-
-            $("#profileMessage")
-                .addClass("profile-error")
-                .text("Employee code is not available.");
-
-            return;
+            byte[] s;
+            HRM_Service.ServiceClient obj;
+            obj = new HRM_Service.ServiceClient();
+            DataTable ds = new DataTable();
+            ds = obj.proc_hrm_common_select("54", "225", input);
+            string DocFileName = ds.Rows[0][1].ToString();
+            if (ds.Rows.Count > 0)
+            {
+                s = (byte[])(ds.Rows[0][0]);
+                string ct = ds.Rows[0][1].ToString();
+                profileView d = new profileView();
+                d.DownloadFile(DocFileName, s, ct);
+            }
+            return DocFileName;
         }
 
-        $("#profileMessage")
-            .removeClass("profile-error")
-            .addClass("profile-loading")
-            .text("Loading employee profile...");
 
-        const requests = profileSections.map(function (section) {
-
-            ShowSectionLoading(section.target);
-
-            return LoadProfileSection(section);
-
-        });
-
-        const results = await Promise.allSettled(requests);
-
-        const failed = results.filter(function (result) {
-
-            return result.status === "rejected";
-
-        });
-
-        $("#profileMessage")
-            .removeClass("profile-loading");
-
-        if (failed.length > 0) {
-
-            $("#profileMessage")
-                .addClass("profile-error")
-                .text("Some profile sections could not be loaded.");
-
-        } else {
-
-            $("#profileMessage").empty();
-
-        }
-
-    }
-
-    // ==========================================
-    // LOAD EACH PROFILE SECTION
-    // ==========================================
-
-    async function LoadProfileSection(section) {
-
-        // Format: EMP_PROFILE_MVC^flag|empCode[~subFlag]
-
-        const indata = PROFILE_FLAG
-            + "^"
-            + section.flag
-            + "|"
-            + empCode
-            + (section.sub ? "~" + section.sub : "");
-
-        try {
-
-            const response = await $.ajax({
-
-                type: "GET",
-
-                url: GetLink(),
-
-                data: {
-                    datas: indata
-                },
-
-                dataType: "text"
-
-            });
-
-            const data = ParseApiResponse(response);
-
-            if (section.target === "basic") {
-
-                BindBasicDetails(data);
-
-            } else {
-
-                BindDynamicTable(
-                    section.target,
-                    data,
-                    section
-                );
-
+        public void DownloadFile(string fn, byte[] s, string ct)
+        {
+            System.Web.HttpResponse Response = System.Web.HttpContext.Current.Response;
+            using (Stream file = File.OpenWrite(Server.MapPath("~/Enrollment/warn_doc/" + fn)))
+            {
+                file.Write(s, 0, s.Length);
             }
 
-            return data;
-
-        } catch (error) {
-
-            console.error(
-                "ERROR LOADING:",
-                section.target,
-                error
-            );
-
-            ShowSectionError(section.target);
-
-            throw error;
-
         }
 
-    }
 
-    // ==========================================
-    // PARSE API RESPONSE
-    // ==========================================
+        [WebMethod(EnableSession = true)]
+        public static string emp_profile(string input)
+        {
+            // usr = Session["username"].ToString(); 
+            string result = "";
+            string htmlSalary = "";
+            string htmlbkdet = "";
+            string htmlOrgdet = "";
+            string htmlEdudet = "";
+            string htmlOtfr = "";
+            string htmlprm = "";
+            string htmltr = "";
+            string htmlcs = "";
+            string htmldisc = "";
+            string htmlcustdtls = "";
+            string htmlleave = "";
+            string htmlfamocc = "";
+            string htmlbldspo = "";
+            string htmlpenalty = "";
+            string htmlirregular = "";
+            string htmltermination = "";
+            string htmlrddet = "";
+            string htmlempstat = "";
+            string token_name;
+            HttpCookie cook = new HttpCookie("AuthToken");
+            cook = HttpContext.Current.Request.Cookies["AuthToken"];
+            if (cook != null)
+            {
+                token_name = cook.Value;
+            }
+            else
+            {
+                token_name = "Empty value";
+            }
+            string AuthTokn = HttpContext.Current.Session["AuthToken"].ToString();
+            if (token_name != AuthTokn)
+            {
+                result = "TOKEN";
+            }
+            try
+            {
+                HRM_Service.ServiceClient obj = new HRM_Service.ServiceClient();
+                DataTable dt = new DataTable();
+                //  dt = obj.getdata("82", usr);
+                dt = obj.select_data("70", HttpContext.Current.Session["username"].ToString() + "~" + 1);
+                if (dt != null)
+                {
+                    if (dt.Rows.Count > 0)
+                    {
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            int index = 0;
+                            result = "beper";
+                            foreach (var item in row.ItemArray)
+                            {
 
-    function ParseApiResponse(response) {
-
-        if (response === null || response === undefined) {
-            return [];
-        }
-
-        let data = response;
-
-        for (let i = 0; i < 6; i++) {
-
-            if (typeof data === "string") {
-
-                let text = data.trim();
-
-                if (
-                    text === "" ||
-                    text.toLowerCase() === "no record" ||
-                    text.toLowerCase() === "null"
-                ) {
-                    return [];
+                                if (item.ToString() != "")
+                                {
+                                    result = result + item;
+                                }
+                                else
+                                {
+                                    result = result + "---";
+                                }
+                                index++;
+                                if (row.ItemArray.Length > index)
+                                    result = result + "~";
+                            }
+                        }
+                    }
+                    else
+                    {
+                        result = "No record";
+                    }
+                }
+                else
+                {
+                    result = "No record";
                 }
 
-                try {
 
-                    data = JSON.parse(text);
-                    continue;
 
-                } catch (error) {
 
-                    // Existing controller may remove {"RESP":
-                    // leaving an extra closing brace.
 
-                    if (text.endsWith("}")) {
+                //--------------------------------new
+                // Employee Salary Details
 
-                        try {
+                DataTable dtSalary = new DataTable();
+                // //hrmquery
 
-                            data = JSON.parse(text.slice(0, -1));
-                            continue;
 
-                        } catch (secondError) {
+                dtSalary = obj.select_data("69", HttpContext.Current.Session["username"].ToString());
+                //    dtSalary = obj.getdata("124", input);
+                if (dtSalary != null)
+                {
+                    if (dtSalary.Rows.Count > 0)
+                    {
+                        result = result + "beSal";
+                        htmlSalary = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlSalary += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlSalary += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtSalary.Columns.Count; i++)
+                            htmlSalary += "<th style = 'text-align: center;' data-class='expand'>" + dtSalary.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlSalary += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtSalary.Rows.Count; i++)
+                        {
+                            htmlSalary += "<tr>";
+                            for (int j = 0; j < dtSalary.Columns.Count; j++)
+                                htmlSalary += "<td>" + dtSalary.Rows[i][j].ToString() + "</td>";
+                            htmlSalary += "</tr>";
+                        }
+                        htmlSalary += "</tbody></table>";
+                        bool hasExGratia = dtSalary.AsEnumerable()
+.Any(r =>
+{
+string value = r[0].ToString().Trim(); // Component Column
+value = value.Replace("-", "")
+.Replace("_", "")
+.Replace(" ", "")
+.ToLower();
+return value == "exgratia";
+});
+if (hasExGratia)
+{
+htmlSalary += @"
+<div style='margin-top:10px; margin-bottom:10px;'>
+<b><i>
+Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC.
+</i></b>
+</div>";
+}
+                        result = result + htmlSalary;
+                    }
+                    else
+                    {
+                        result = result + "beSal";
+                        htmlSalary = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlSalary += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlSalary += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtSalary.Columns.Count; i++)
+                            htmlSalary += "<th style = 'text-align: center;' data-class='expand'>" + dtSalary.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlSalary += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtSalary.Rows.Count; i++)
+                        {
+                            htmlSalary += "<tr>";
+                            for (int j = 0; j < dtSalary.Columns.Count; j++)
+                                htmlSalary += "<td>---</td>";
+                            htmlSalary += "</tr>";
+                        }
+                        htmlSalary += "</tbody></table>";
+                        bool hasExGratia = dtSalary.AsEnumerable()
+.Any(r =>
+{
+string value = r[0].ToString().Trim(); // Component Column
+value = value.Replace("-", "")
+.Replace("_", "")
+.Replace(" ", "")
+.ToLower();
+return value == "exgratia";
+});
+if (hasExGratia)
+{
+htmlSalary += @"
+<div style='margin-top:10px; margin-bottom:10px;'>
+<b><i>
+Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC.
+</i></b>
+</div>";
+}
+                        result = result + htmlSalary;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
 
-                            console.error(
-                                "JSON Parse Error:",
-                                secondError
-                            );
+                // Employee Bank Details
 
+                DataTable dtbankDetails = new DataTable();
+                //hrmquery
+
+
+                dtbankDetails = obj.select_data("68", HttpContext.Current.Session["username"].ToString());
+                //    dtbankDetails = obj.getdata("145", input);
+                if (dtbankDetails != null)
+                {
+                    if (dtbankDetails.Rows.Count > 0)
+                    {
+                        result = result + "bebkdet";
+                        htmlbkdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlbkdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbkdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbankDetails.Columns.Count; i++)
+                            htmlbkdet += "<th style = 'text-align: center;' data-class='expand'>" + dtbankDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlbkdet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtbankDetails.Rows.Count; i++)
+                        {
+                            htmlbkdet += "<tr>";
+                            for (int j = 0; j < dtbankDetails.Columns.Count; j++)
+                                htmlbkdet += "<td>" + dtbankDetails.Rows[i][j].ToString() + "</td>";
+                            htmlbkdet += "</tr>";
+                        }
+                        htmlbkdet += "</tbody></table>";
+                        result = result + htmlbkdet;
+                    }
+                    else
+                    {
+                        result = result + "bebkdet";
+                        htmlbkdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlbkdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbkdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbankDetails.Columns.Count; i++)
+                            htmlbkdet += "<th style = 'text-align: center;' data-class='expand'>" + dtbankDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlbkdet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtbankDetails.Rows.Count; i++)
+                        {
+                            htmlbkdet += "<tr>";
+                            for (int j = 0; j < dtbankDetails.Columns.Count; j++)
+                                htmlbkdet += "<td>---</td>";
+                            htmlbkdet += "</tr>";
+                        }
+                        htmlbkdet += "</tbody></table>";
+                        result = result + htmlbkdet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                // Employee organisation Details
+
+                DataTable dtOrgDetails = new DataTable();
+                //hrmquery
+                dtOrgDetails = obj.select_data("71", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", input);
+                if (dtOrgDetails != null)
+                {
+                    if (dtOrgDetails.Rows.Count > 0)
+                    {
+                        result = result + "beOrgdet";
+                        htmlOrgdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlOrgdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOrgdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOrgDetails.Columns.Count; i++)
+                            htmlOrgdet += "<th style = 'text-align: center;' data-class='expand'>" + dtOrgDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOrgdet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtOrgDetails.Rows.Count; i++)
+                        {
+                            htmlOrgdet += "<tr>";
+                            for (int j = 0; j < dtOrgDetails.Columns.Count; j++)
+                                htmlOrgdet += "<td>" + dtOrgDetails.Rows[i][j].ToString() + "</td>";
+                            htmlOrgdet += "</tr>";
+                        }
+                        htmlOrgdet += "</tbody></table>";
+                        result = result + htmlOrgdet;
+                    }
+                    else
+                    {
+                        result = result + "beOrgdet";
+                        htmlOrgdet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlOrgdet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOrgdet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOrgDetails.Columns.Count; i++)
+                            htmlOrgdet += "<th style = 'text-align: center;' data-class='expand'>" + dtOrgDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOrgdet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtOrgDetails.Rows.Count; i++)
+                        {
+                            htmlOrgdet += "<tr>";
+                            for (int j = 0; j < dtOrgDetails.Columns.Count; j++)
+                                htmlOrgdet += "<td>---</td>";
+                            htmlOrgdet += "</tr>";
+                        }
+                        htmlOrgdet += "</tbody></table>";
+                        result = result + htmlOrgdet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                // Employee Education Details
+
+                DataTable dtEduDetails = new DataTable();
+                //hrmquery
+                dtEduDetails = obj.select_data("72", HttpContext.Current.Session["username"].ToString());
+                //  dtEduDetails = obj.getdata("147", input);
+                if (dtEduDetails != null)
+                {
+                    if (dtEduDetails.Rows.Count > 0)
+                    {
+                        result = result + "beEdudet";
+                        htmlEdudet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlEdudet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlEdudet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtEduDetails.Columns.Count; i++)
+                            htmlEdudet += "<th style = 'text-align: center;' data-class='expand'>" + dtEduDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlEdudet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtEduDetails.Rows.Count; i++)
+                        {
+                            htmlEdudet += "<tr>";
+                            for (int j = 0; j < dtEduDetails.Columns.Count; j++)
+                                htmlEdudet += "<td>" + dtEduDetails.Rows[i][j].ToString() + "</td>";
+                            htmlEdudet += "</tr>";
+                        }
+                        htmlEdudet += "</tbody></table>";
+                        result = result + htmlEdudet;
+                    }
+                    else
+                    {
+                        result = result + "beEdudet";
+                        htmlEdudet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlEdudet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlEdudet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtEduDetails.Columns.Count; i++)
+                            htmlEdudet += "<th style = 'text-align: center;' data-class='expand'>" + dtEduDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlEdudet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtEduDetails.Rows.Count; i++)
+                        {
+                            htmlEdudet += "<tr>";
+                            for (int j = 0; j < dtEduDetails.Columns.Count; j++)
+                                htmlEdudet += "<td>---</td>";
+                            htmlEdudet += "</tr>";
+                        }
+                        htmlEdudet += "</tbody></table>";
+                        result = result + htmlEdudet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+
+
+
+
+                //-----------------------------new change21may
+
+
+
+                // EmployeeTransfer Details
+
+                DataTable dtOtfr = new DataTable();
+                //hrmquery
+                dtOtfr = obj.select_data("118", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", input);
+                if (dtOtfr != null)
+                {
+                    if (dtOtfr.Rows.Count > 0)
+                    {
+                        result = result + "dtOtfr";
+                        htmlOtfr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_tfrDetails' style='width:1000px;'>";
+                        htmlOtfr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOtfr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOtfr.Columns.Count - 2; i++)
+                            htmlOtfr += "<th style = 'text-align: center;' data-class='expand'>" + dtOtfr.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOtfr += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtOtfr.Rows.Count; i++)
+                        {
+                            htmlOtfr += "<tr>";
+                            for (int j = 0; j < dtOtfr.Columns.Count - 2; j++)
+                                htmlOtfr += "<td>" + dtOtfr.Rows[i][j].ToString() + "</td>";
+                            htmlOtfr += "</tr>";
+                        }
+                        htmlOtfr += "</tbody></table>";
+                        result = result + htmlOtfr;
+                    }
+                    else
+                    {
+                        result = result + "dtOtfr";
+                        htmlOtfr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_tfrDetails' style='width:1000px;'>";
+                        htmlOtfr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlOtfr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtOtfr.Columns.Count - 2; i++)
+                            htmlOtfr += "<th style = 'text-align: center;' data-class='expand'>" + dtOtfr.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlOtfr += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtOtfr.Rows.Count; i++)
+                        {
+                            htmlOtfr += "<tr>";
+                            for (int j = 0; j < dtOtfr.Columns.Count - 2; j++)
+                                htmlOtfr += "<td>---</td>";
+                            htmlOtfr += "</tr>";
+                        }
+                        htmlOtfr += "</tbody></table>";
+                        result = result + htmlOtfr;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //htmlprm
+                // EmployeeTransfer Details
+
+                DataTable dtprom = new DataTable();
+                //hrmquery
+                dtprom = obj.select_data("119", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", input);
+                if (dtprom != null)
+                {
+                    if (dtprom.Rows.Count > 0)
+                    {
+                        result = result + "dtprom";
+                        htmlprm = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_promDetails' style='width:1000px;'>";
+                        htmlprm += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlprm += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtprom.Columns.Count - 1; i++)
+                            htmlprm += "<th style = 'text-align: center;' data-class='expand'>" + dtprom.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlprm += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtprom.Rows.Count; i++)
+                        {
+                            htmlprm += "<tr>";
+                            for (int j = 0; j < dtprom.Columns.Count - 1; j++)
+                                htmlprm += "<td>" + dtprom.Rows[i][j].ToString() + "</td>";
+                            htmlprm += "</tr>";
+                        }
+                        htmlprm += "</tbody></table>";
+                        result = result + htmlprm;
+                    }
+                    else
+                    {
+                        result = result + "dtprom";
+                        htmlprm = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_promDetails' style='width:1000px;'>";
+                        htmlprm += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlprm += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtprom.Columns.Count - 1; i++)
+                            htmlprm += "<th style = 'text-align: center;' data-class='expand'>" + dtprom.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlprm += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtprom.Rows.Count; i++)
+                        {
+                            htmlprm += "<tr>";
+                            for (int j = 0; j < dtprom.Columns.Count - 1; j++)
+                                htmlprm += "<td>---</td>";
+                            htmlprm += "</tr>";
+                        }
+                        htmlprm += "</tbody></table>";
+                        result = result + htmlprm;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                ///////// training
+
+                DataTable dttrain = new DataTable();
+                //hrmquery
+                dttrain = obj.select_data("120", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dttrain != null)
+                {
+                    if (dttrain.Rows.Count > 0)
+                    {
+                        result = result + "dttrain";
+                        htmltr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_trainDetails' style='width:1000px;'>";
+                        htmltr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttrain.Columns.Count; i++)
+                            htmltr += "<th style = 'text-align: center;' data-class='expand'>" + dttrain.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltr += "</tr></thead><tbody>";
+                        for (int i = 0; i < dttrain.Rows.Count; i++)
+                        {
+                            htmltr += "<tr>";
+                            for (int j = 0; j < dttrain.Columns.Count; j++)
+                                htmltr += "<td>" + dttrain.Rows[i][j].ToString() + "</td>";
+                            htmltr += "</tr>";
+                        }
+                        htmltr += "</tbody></table>";
+                        result = result + htmltr;
+                    }
+                    else
+                    {
+                        result = result + "dttrain";
+                        htmltr = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_trainDetails' style='width:1000px;'>";
+                        htmltr += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltr += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttrain.Columns.Count; i++)
+                            htmltr += "<th style = 'text-align: center;' data-class='expand'>" + dttrain.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltr += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dttrain.Rows.Count; i++)
+                        {
+                            htmltr += "<tr>";
+                            for (int j = 0; j < dttrain.Columns.Count; j++)
+                                htmltr += "<td>---</td>";
+                            htmltr += "</tr>";
+                        }
+                        htmltr += "</tbody></table>";
+                        result = result + htmltr;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                ////course
+
+
+                DataTable dtcs = new DataTable();
+                //hrmquery
+                dtcs = obj.select_data("121", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtcs != null)
+                {
+                    if (dtcs.Rows.Count > 0)
+                    {
+                        result = result + "dtcs";
+                        htmlcs = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_csDetails' style='width:1000px;'>";
+                        htmlcs += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcs += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcs.Columns.Count; i++)
+                            htmlcs += "<th style = 'text-align: center;' data-class='expand'>" + dtcs.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcs += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtcs.Rows.Count; i++)
+                        {
+                            htmlcs += "<tr>";
+                            for (int j = 0; j < dtcs.Columns.Count; j++)
+                                htmlcs += "<td>" + dtcs.Rows[i][j].ToString() + "</td>";
+                            htmlcs += "</tr>";
+                        }
+                        htmlcs += "</tbody></table>";
+                        result = result + htmlcs;
+                    }
+                    else
+                    {
+                        result = result + "dtcs";
+                        htmlcs = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_csDetails' style='width:1000px;'>";
+                        htmlcs += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcs += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcs.Columns.Count; i++)
+                            htmlcs += "<th style = 'text-align: center;' data-class='expand'>" + dtcs.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcs += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtcs.Rows.Count; i++)
+                        {
+                            htmlcs += "<tr>";
+                            for (int j = 0; j < dtcs.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlcs += "</tr>";
+                        }
+                        htmlcs += "</tbody></table>";
+                        result = result + htmlcs;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Discciplinary
+
+
+                DataTable dtdisc = new DataTable();
+                dtdisc = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                if (dtdisc != null)
+                {
+                    if (dtdisc.Rows.Count > 0)
+                    {
+                        result = result + "dtdisc";
+                        htmldisc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmldisc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmldisc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtdisc.Columns.Count; i++)
+                            htmldisc += "<th style = 'text-align: center;' data-class='expand'>" + dtdisc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmldisc += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtdisc.Rows.Count; i++)
+                        {
+                            htmldisc += "<tr>";
+                            for (int j = 0; j < dtdisc.Columns.Count; j++)
+
+                                if (j == 4)
+                                {
+                                    data1 += "<td><button type = 'button' id = '" + dtdisc.Rows[i][j].ToString() + "' onclick = 'get_emp1(this.id)' > View </ button ></td>";
+
+
+                                }
+                                else
+                                {
+                                    data1 += "<td>" + dtdisc.Rows[i][j].ToString() + "</td>";
+                                }
+                            htmldisc += data1;
+                            htmldisc += "</tr>";
+                            data1 = "";
+                        }
+                        htmldisc += "</tbody></table>";
+                        result = result + htmldisc;
+                    }
+                    else
+                    {
+                        result = result + "dtdisc";
+                        htmldisc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmldisc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmldisc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtdisc.Columns.Count; i++)
+                            htmldisc += "<th style = 'text-align: center;' data-class='expand'>" + dtdisc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmldisc += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtdisc.Rows.Count; i++)
+                        {
+                            htmldisc += "<tr>";
+                            for (int j = 0; j < dtdisc.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmldisc += "</tr>";
+                        }
+                        htmldisc += "</tbody></table>";
+                        result = result + htmldisc;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Customer Complaints Resolution Details
+
+
+                DataTable dtcustdtls = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtcustdtls = obj.proc_hrm_common_select("301", "1", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtcustdtls != null)
+                {
+                    if (dtcustdtls.Rows.Count > 0)
+                    {
+                        result = result + "dtcustdtls";
+                        htmlcustdtls = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlcustdtls += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcustdtls += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcustdtls.Columns.Count; i++)
+                            htmlcustdtls += "<th style = 'text-align: center;' data-class='expand'>" + dtcustdtls.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcustdtls += "<th style = 'text-align: center;'>VIEW</th>";
+                        htmlcustdtls += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtcustdtls.Rows.Count; i++)
+                        {
+                            htmlcustdtls += "<tr>";
+                            for (int j = 0; j < dtcustdtls.Columns.Count; j++)
+                                htmlcustdtls += "<td>" + dtcustdtls.Rows[i][j].ToString() + "</td>";
+                            htmlcustdtls += "<td><button type='button' id='viewButton' onclick='viewButtonClick()'>View</button></td>";
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                            htmlcustdtls += "</tr>";
+                        }
+                        htmlcustdtls += "</tbody></table>";
+                        result = result + htmlcustdtls;
+                    }
+                    else
+                    {
+                        result = result + "dtcustdtls";
+                        htmlcustdtls = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlcustdtls += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlcustdtls += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtcustdtls.Columns.Count; i++)
+                            htmlcustdtls += "<th style = 'text-align: center;' data-class='expand'>" + dtcustdtls.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlcustdtls += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtcustdtls.Rows.Count; i++)
+                        {
+                            htmlcustdtls += "<tr>";
+                            for (int j = 0; j < dtcustdtls.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlcustdtls += "</tr>";
+                        }
+                        htmlcustdtls += "</tbody></table>";
+                        result = result + htmlcustdtls;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Leave Report
+
+                DataTable dtleave = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtleave = obj.get_leave_data("201", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtleave != null)
+                {
+                    if (dtleave.Rows.Count > 0)
+                    {
+                        result = result + "dtleave";
+                        htmlleave = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlleave += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlleave += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtleave.Columns.Count; i++)
+                            htmlleave += "<th style = 'text-align: center;' data-class='expand'>" + dtleave.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        //htmlleave += "<th>'</th>";
+                        htmlleave += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtleave.Rows.Count; i++)
+                        {
+                            htmlleave += "<tr>";
+                            for (int j = 0; j < dtleave.Columns.Count; j++)
+
+                                if (j == 7)
+                                {
+                                    htmlleave += "<td><button type = 'button' id = '" + dtleave.Rows[i][j].ToString() + "' onclick = 'viewButtonClick1(this.id)' > View </ button ></td>";
+
+                                }
+                                else
+                                {
+                                    htmlleave += "<td>" + dtleave.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                        }
+                        htmlleave += "</tbody></table>";
+                        result = result + htmlleave;
+                    }
+                    else
+                    {
+                        result = result + "dtleave";
+                        htmlleave = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlleave += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlleave += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtleave.Columns.Count; i++)
+                            htmlleave += "<th style = 'text-align: center;' data-class='expand'>" + dtleave.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlleave += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtleave.Rows.Count; i++)
+                        {
+                            htmlleave += "<tr>";
+                            for (int j = 0; j < dtleave.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlleave += "</tr>";
+                        }
+                        htmlleave += "</tbody></table>";
+                        result = result + htmlleave;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                DataTable dtfamocc = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                //dtfamocc = obj.get_leave_data("201", HttpContext.Current.Session["username"].ToString());
+                dtfamocc = obj.proc_hrm_common_select("313", "4", HttpContext.Current.Session["username"].ToString());
+
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtfamocc != null)
+                {
+                    if (dtfamocc.Rows.Count > 0)
+                    {
+                        result = result + "dtfamocc";
+                        htmlfamocc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlfamocc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlfamocc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtfamocc.Columns.Count; i++)
+                            htmlfamocc += "<th style = 'text-align: center;' data-class='expand'>" + dtfamocc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        //htmlfamocc += "<th>'</th>";
+                        htmlfamocc += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtfamocc.Rows.Count; i++)
+                        {
+                            htmlfamocc += "<tr>";
+                            for (int j = 0; j < dtfamocc.Columns.Count; j++)
+                                if (j == 8)
+                                {
+                                    htmlfamocc += "<td><button type = 'button' id = '" + dtfamocc.Rows[i][j].ToString() + "' onclick = 'viewButtonClick1(this.id)' > View </ button ></td>";
+
+                                }
+                                else
+                                {
+                                    htmlfamocc += "<td>" + dtfamocc.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                        }
+                        htmlfamocc += "</tbody></table>";
+                        result = result + htmlfamocc;
+                    }
+                    else
+                    {
+                        result = result + "dtfamocc";
+                        htmlfamocc = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlfamocc += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlfamocc += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtfamocc.Columns.Count; i++)
+                            htmlfamocc += "<th style = 'text-align: center;' data-class='expand'>" + dtfamocc.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlfamocc += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtfamocc.Rows.Count; i++)
+                        {
+                            htmlfamocc += "<tr>";
+                            for (int j = 0; j < dtfamocc.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlfamocc += "</tr>";
+                        }
+                        htmlfamocc += "</tbody></table>";
+                        result = result + htmlfamocc;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+                DataTable dtbldspo = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                //dtfamocc = obj.get_leave_data("201", HttpContext.Current.Session["username"].ToString());
+                dtbldspo = obj.proc_hrm_common_select("313", "5", HttpContext.Current.Session["username"].ToString());
+
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtbldspo != null)
+                {
+                    if (dtbldspo.Rows.Count > 0)
+                    {
+                        result = result + "dtbldspo";
+                        htmlbldspo = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlbldspo += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbldspo += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbldspo.Columns.Count; i++)
+                            htmlbldspo += "<th style = 'text-align: center;' data-class='expand'>" + dtbldspo.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        //htmlfamocc += "<th>'</th>";
+                        htmlbldspo += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtbldspo.Rows.Count; i++)
+                        {
+                            htmlbldspo += "<tr>";
+                            for (int j = 0; j < dtbldspo.Columns.Count; j++)
+                                if (j == 8)
+                                {
+                                    htmlbldspo += "<td><button type = 'button' id = '" + dtbldspo.Rows[i][j].ToString() + "' onclick = 'viewButtonClick1(this.id)' > View </ button ></td>";
+
+                                }
+                                else
+                                {
+                                    htmlbldspo += "<td>" + dtbldspo.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            //htmlcustdtls += "<td><button type='button'>View</button></td>";
+                        }
+                        htmlbldspo += "</tbody></table>";
+                        result = result + htmlbldspo;
+                    }
+                    else
+                    {
+                        result = result + "dtbldspo";
+                        htmlbldspo = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_famoccDetails' style='width:1000px;'>";
+                        htmlbldspo += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlbldspo += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtbldspo.Columns.Count; i++)
+                            htmlbldspo += "<th style = 'text-align: center;' data-class='expand'>" + dtbldspo.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlbldspo += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtbldspo.Rows.Count; i++)
+                        {
+                            htmlbldspo += "<tr>";
+                            for (int j = 0; j < dtbldspo.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlbldspo += "</tr>";
+                        }
+                        htmlbldspo += "</tbody></table>";
+                        result = result + htmlbldspo;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //irregular report
+
+
+
+                DataTable dtirregular = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtirregular = obj.proc_hrm_common_select("320", "2", HttpContext.Current.Session["username"].ToString());
+
+
+
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtirregular != null)
+                {
+                    if (dtirregular.Rows.Count > 0)
+                    {
+                        result = result + "dtirregular";
+                        htmlirregular = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlirregular += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlirregular += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtirregular.Columns.Count; i++)
+                            htmlirregular += "<th style = 'text-align: center;' data-class='expand'>" + dtirregular.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlirregular += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtirregular.Rows.Count; i++)
+                        {
+                            htmlirregular += "<tr>";
+                            for (int j = 0; j < dtirregular.Columns.Count; j++)
+                                htmlirregular += "<td>" + dtirregular.Rows[i][j].ToString() + "</td>";
+                            htmlirregular += "</tr>";
+                        }
+                        htmlirregular += "</tbody></table>";
+                        result = result + htmlirregular;
+                    }
+                    else
+                    {
+                        result = result + "dtirregular";
+                        htmlirregular = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlirregular += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlirregular += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtirregular.Columns.Count; i++)
+                            htmlirregular += "<th style = 'text-align: center;' data-class='expand'>" + dtirregular.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlirregular += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtirregular.Rows.Count; i++)
+                        {
+                            htmlirregular += "<tr>";
+                            for (int j = 0; j < dtirregular.Columns.Count; j++)
+                                htmlirregular += "<td>---</td>";
+                            htmlirregular += "</tr>";
+                        }
+                        htmlirregular += "</tbody></table>";
+                        result = result + htmlirregular;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+                //penalty report
+
+
+
+                DataTable dtpenalty = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dtpenalty = obj.proc_hrm_common_select("320", "1", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dtpenalty != null)
+                {
+                    if (dtpenalty.Rows.Count > 0)
+                    {
+                        result = result + "dtpenalty";
+                        htmlpenalty = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlpenalty += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlpenalty += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtpenalty.Columns.Count; i++)
+                            htmlpenalty += "<th style = 'text-align: center;' data-class='expand'>" + dtpenalty.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+
+                        htmlpenalty += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtpenalty.Rows.Count; i++)
+                        {
+                            htmlpenalty += "<tr>";
+                            for (int j = 0; j < dtpenalty.Columns.Count; j++)
+                            {
+                                if (j == 4)
+                                {
+                                    htmlpenalty += "<td><button type = 'button' id = '" + dtpenalty.Rows[i][j].ToString() + "' onclick = 'authorizedview(this.id)' > View </ button ></td>";
+
+
+                                }
+                                else if (j == 5)
+                                {
+                                    htmlpenalty += "<td><button type = 'button' id = '" + dtpenalty.Rows[i][j].ToString() + "' onclick = 'empshortlyview(this.id)' > View </ button ></td>";
+                                }
+                                else
+                                {
+                                    htmlpenalty += "<td>" + dtpenalty.Rows[i][j].ToString() + "</td>";
+                                }
+
+                            }
+
+                            htmlpenalty += "</tr>";
+                        }
+                        htmlpenalty += "</tbody></table>";
+                        result = result + htmlpenalty;
+                    }
+                    else
+                    {
+                        result = result + "dtpenalty";
+                        htmlpenalty = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmlpenalty += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlpenalty += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtpenalty.Columns.Count; i++)
+                            htmlpenalty += "<th style = 'text-align: center;' data-class='expand'>" + dtpenalty.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlpenalty += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtpenalty.Rows.Count; i++)
+                        {
+                            htmlpenalty += "<tr>";
+                            for (int j = 0; j < dtpenalty.Columns.Count; j++)
+                                htmlcs += "<td>---</td>";
+                            htmlpenalty += "</tr>";
+                        }
+                        htmlpenalty += "</tbody></table>";
+                        result = result + htmlpenalty;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+                //termination
+                DataTable dttermination = new DataTable();
+                //hrmquery
+                //dtcustdtls = obj.select_data("122", HttpContext.Current.Session["username"].ToString());
+                dttermination = obj.proc_hrm_common_select("320", "5", HttpContext.Current.Session["username"].ToString());
+                //  dtOrgDetails = obj.getdata("146", empidvalue);
+                if (dttermination != null)
+                {
+                    if (dttermination.Rows.Count > 0)
+                    {
+                        result = result + "dttermination";
+                        htmltermination = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmltermination += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltermination += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttermination.Columns.Count; i++)
+                            htmltermination += "<th style = 'text-align: center;' data-class='expand'>" + dttermination.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltermination += "</tr></thead><tbody>";
+                        for (int i = 0; i < dttermination.Rows.Count; i++)
+                        {
+                            htmltermination += "<tr>";
+                            for (int j = 0; j < dttermination.Columns.Count; j++)
+                                htmltermination += "<td style='text-align: justify;'>" + dttermination.Rows[i][j].ToString() + "</td>";
+                            htmltermination += "</tr>";
+                        }
+                        htmltermination += "</tbody></table>";
+                        result = result + htmltermination;
+                    }
+                    else
+                    {
+                        result = result + "dttermination";
+                        htmltermination = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_discDetails' style='width:1000px;'>";
+                        htmltermination += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmltermination += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dttermination.Columns.Count; i++)
+                            htmltermination += "<th style = 'text-align: center;' data-class='expand'>" + dttermination.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmltermination += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dttermination.Rows.Count; i++)
+                        {
+                            htmltermination += "<tr>";
+                            for (int j = 0; j < dttermination.Columns.Count; j++)
+                                htmltermination += "<td>---</td>";
+                            htmltermination += "</tr>";
+                        }
+                        htmltermination += "</tbody></table>";
+                        result = result + htmltermination;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //RD/FD Details
+
+                DataTable dtrdfdDetails = new DataTable();
+
+                dtrdfdDetails = obj.proc_hrm_common_select("355", "3", HttpContext.Current.Session["username"].ToString());
+
+                if (dtrdfdDetails != null)
+                {
+                    if (dtrdfdDetails.Rows.Count > 0)
+                    {
+                        result = result + "dt_bank";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtrdfdDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + dtrdfdDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i < dtrdfdDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < dtrdfdDetails.Columns.Count; j++)
+                                htmlrddet += "<td>" + dtrdfdDetails.Rows[i][j].ToString() + "</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                    else
+                    {
+                        result = result + "dt_bank";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dtrdfdDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + dtrdfdDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dtrdfdDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < dtrdfdDetails.Columns.Count; j++)
+                                htmlrddet += "<td>---</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //Employee Status Details
+
+
+                DataTable dt_emp_status = new DataTable();
+
+                dt_emp_status = obj.select_data("233", HttpContext.Current.Session["username"].ToString());
+
+                if (dt_emp_status != null)
+                {
+                    if (dt_emp_status.Rows.Count > 0)
+                    {
+                        result = result + "dt_empstat";
+                        htmlempstat = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_salaryDetails' style='width:1000px;'>";
+                        htmlempstat += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b;text-align: center;'>";
+                        htmlempstat += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dt_emp_status.Columns.Count; i++)
+                            htmlempstat += "<th style = 'text-align: center;' data-class='expand'>" + dt_emp_status.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlempstat += "</tr></thead><tbody>";
+                        for (int i = 0; i < dt_emp_status.Rows.Count; i++)
+                        {
+                            htmlempstat += "<tr>";
+                            for (int j = 0; j < dt_emp_status.Columns.Count; j++)
+                                htmlempstat += "<td>" + dt_emp_status.Rows[i][j].ToString() + "</td>";
+                            htmlempstat += "</tr>";
+                        }
+                        htmlempstat += "</tbody></table>";
+                        result = result + htmlempstat;
+                    }
+                    else
+                    {
+                        result = result + "dt_empstat";
+                        htmlempstat = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_emp_status' style='width:1000px;'>";
+                        htmlempstat += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b;text-align: center;'>";
+                        htmlempstat += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < dt_emp_status.Columns.Count; i++)
+                            htmlempstat += "<th style = 'text-align: center;' data-class='expand'>" + dt_emp_status.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlempstat += "</tr></thead><tbody>";
+                        for (int i = 0; i <= dt_emp_status.Rows.Count; i++)
+                        {
+                            htmlempstat += "<tr>";
+                            for (int j = 0; j < dt_emp_status.Columns.Count; j++)
+                                htmlempstat += "<td>---</td>";
+                            htmlempstat += "</tr>";
+                        }
+                        htmlempstat += "</tbody></table>";
+                        result = result + htmlempstat;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+        //-------------Salary account balance-------------------------------------//
+
+                DataTable dtStaffAccount = new DataTable();
+                // Assuming you have a method to get staff account details based on the user's session
+                dtStaffAccount = obj.select_data("236", HttpContext.Current.Session["username"].ToString());
+
+                string result1 = string.Empty;
+                string htmlStaffAccount = string.Empty;
+
+                if (dtStaffAccount != null)
+                {
+                    if (dtStaffAccount.Rows.Count > 0)
+                    {
+                        // Adding a marker to indicate we have staff account data
+                        result += "beStaffAccntdet";
+
+                        // Start building the HTML for the staff account table
+                        htmlStaffAccount += "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_staffAccount' style='width:1000px;'>";
+                        htmlStaffAccount += "<thead style='color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlStaffAccount += "<tr style='height:30px;font-size:12px;'>";
+
+                        // Generate table headers from DataTable columns
+                        for (int i = 0; i < dtStaffAccount.Columns.Count; i++)
+                        {
+                            htmlStaffAccount += "<th data-class='expand'>" + dtStaffAccount.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
                         }
 
+                        htmlStaffAccount += "</tr></thead><tbody>";
+
+                        // Loop through each row of the DataTable
+                        for (int i = 0; i < dtStaffAccount.Rows.Count; i++)
+                        {
+                            htmlStaffAccount += "<tr>";
+                            for (int j = 0; j < dtStaffAccount.Columns.Count; j++)
+                            {
+                                htmlStaffAccount += "<td>" + dtStaffAccount.Rows[i][j].ToString() + "</td>";
+                            }
+                            htmlStaffAccount += "</tr>";
+                        }
+
+                        htmlStaffAccount += "</tbody></table>";
+                        result += htmlStaffAccount;
                     }
+                    else
+                    {
+                        // No records found, display an empty table with a message
+                        result += "beStaffAccntdet"; // Indicating we checked for staff account details
+                        htmlStaffAccount += "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_staffAccount' style='width:1000px;'>";
+                        htmlStaffAccount += "<thead style='color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlStaffAccount += "<tr style='height:30px;font-size:12px;'>";
 
-                    console.error(
-                        "Unable to parse API response."
-                    );
+                        // Assuming the structure remains the same, adding headers
+                        for (int i = 0; i < dtStaffAccount.Columns.Count; i++)
+                        {
+                            htmlStaffAccount += "<th data-class='expand'>" + dtStaffAccount.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        }
 
-                    return text;
+                        htmlStaffAccount += "</tr></thead><tbody>";
 
+                        // Generate a single row with placeholders for no data
+                        htmlStaffAccount += "<tr>";
+                        for (int j = 0; j < dtStaffAccount.Columns.Count; j++)
+                        {
+                            htmlStaffAccount += "<td>---</td>"; // Placeholder for no data
+                        }
+                        htmlStaffAccount += "</tr>";
+
+                        htmlStaffAccount += "</tbody></table>";
+                        result += htmlStaffAccount;
+                    }
+                }
+                else
+                {
+                    result = "No record"; // Indicate that no records were found
+                }
+
+                //----------------------------- Caution_dtl--------------------------//
+               DataTable CautionDetails = new DataTable();
+
+                CautionDetails = obj.proc_hrm_common_select("416", "8", HttpContext.Current.Session["username"].ToString());
+
+                if (CautionDetails != null)
+                {
+                    if (CautionDetails.Rows.Count > 0)
+                    {
+                        result = result + "caution_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_CautionDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < CautionDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + CautionDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i < CautionDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < CautionDetails.Columns.Count; j++)
+                            {
+                                string cellValue = CautionDetails.Rows[i][j].ToString();
+                                string id = "content_" + i + "_" + j;
+                                if (cellValue.Length > 100)
+                                {
+                                    string shortText = cellValue.Substring(0, 20) + "...";
+                                    htmlrddet += "<td style='max-width:400px;word-wrap:break-word;'>";
+                                    htmlrddet += "<span id='" + id + "_short'>" + shortText + "</span>";
+                                    htmlrddet += "<span id='" + id + "_full' style='display:none;'>" + cellValue + "</span>";
+                                    htmlrddet += " <a href='javascript:void(0)' onclick=\"toggleContent('" + id + "')\"style='color:black;'>View</a>";
+                                    htmlrddet += "</td>";
+                                }
+                                else
+                                {
+                                    htmlrddet += "<td>" + cellValue + "</td>";
+                                }
+                            }
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                    else
+                    {
+                        result = result + "caution_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_CautionDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < CautionDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + CautionDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= CautionDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < CautionDetails.Columns.Count; j++)
+                                htmlrddet += "<td>---</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
+                }
+
+                //----------------------------- Watch_dtl--------------------------//
+                DataTable WatchDetails = new DataTable();
+
+                WatchDetails = obj.proc_hrm_common_select("416", "13", HttpContext.Current.Session["username"].ToString());
+
+                if (WatchDetails != null)
+                {
+                    if (WatchDetails.Rows.Count > 0)
+                    {
+                        result = result + "watch_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_WatchDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < WatchDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + WatchDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i < WatchDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < WatchDetails.Columns.Count; j++)
+                            {
+                                string cellValue = WatchDetails.Rows[i][j].ToString();
+                                string id = "content_" + i + "_" + j;
+                                if (cellValue.Length > 100)
+                                {
+                                    string shortText = cellValue.Substring(0, 20) + "...";
+                                    htmlrddet += "<td style='max-width:400px;word-wrap:break-word;'>";
+                                    htmlrddet += "<span id='" + id + "_short'>" + shortText + "</span>";
+                                    htmlrddet += "<span id='" + id + "_full' style='display:none;'>" + cellValue + "</span>";
+                                    htmlrddet += " <a href='javascript:void(0)' onclick=\"toggleContent('" + id + "')\"style='color:black;'>View</a>";
+                                    htmlrddet += "</td>";
+                                }
+                                else
+                                {
+                                    htmlrddet += "<td>" + cellValue + "</td>";
+                                }
+                            }
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                    else
+                    {
+                        result = result + "watch_dt";
+                        htmlrddet = "<table class='responsive-table table-striped table-bordered table-hover align-center' id='tbl_WatchDetails' style='width:1000px;'>";
+                        htmlrddet += "<thead style = 'color: white; grid-row-align:center;background-color:#686b6b'>";
+                        htmlrddet += "<tr style='height:30px;font-size:12px;'>";
+                        for (int i = 0; i < WatchDetails.Columns.Count; i++)
+                            htmlrddet += "<th style = 'text-align: center;' data-class='expand'>" + WatchDetails.Columns[i].ColumnName.Replace('_', ' ') + "</th>";
+                        htmlrddet += "</tr></thead><tbody>";
+                        for (int i = 0; i <= WatchDetails.Rows.Count; i++)
+                        {
+                            htmlrddet += "<tr>";
+                            for (int j = 0; j < WatchDetails.Columns.Count; j++)
+                                htmlrddet += "<td>---</td>";
+                            htmlrddet += "</tr>";
+                        }
+                        htmlrddet += "</tbody></table>";
+                        result = result + htmlrddet;
+                    }
+                }
+                else
+                {
+                    result = "No record";
                 }
 
             }
 
-            if (
-                data &&
-                typeof data === "object" &&
-                !Array.isArray(data)
-            ) {
 
-                if (Object.prototype.hasOwnProperty.call(data, "RESP")) {
 
-                    data = data.RESP;
-                    continue;
 
-                }
-
-                if (Object.prototype.hasOwnProperty.call(data, "data")) {
-
-                    data = data.data;
-                    continue;
-
-                }
-
-                if (Object.prototype.hasOwnProperty.call(data, "Data")) {
-
-                    data = data.Data;
-                    continue;
-
-                }
-
+            catch (Exception ex)
+            {
+                return ex.Message;
             }
 
-            break;
 
+            return result;
         }
-
-        return data;
-
+        [WebMethod(EnableSession = true)]
+        public static string Documents_upload(string input, string upload_file)
+        {
+            string result = "";
+            try
+            {
+                string InputString = upload_file.Split(',')[1];
+                Byte[] imgByte = Convert.FromBase64String(InputString);
+                HRM_Service.ServiceClient obj;
+                obj = new HRM_Service.ServiceClient();
+                string final = input + "?" + HttpContext.Current.Session["username"].ToString();
+                DataTable ds = new DataTable();
+                result = obj.EnrolDocumentUpload("91", input, imgByte);
+            }
+            catch (Exception e)
+            {
+                result = e.Message.ToString();
+            }
+            return result;
+        }
     }
+}
 
-    // ==========================================
-    // NORMALIZE ROWS
-    // ==========================================
 
-    function NormalizeRows(data) {
 
-        if (data === null || data === undefined) {
-            return [];
-        }
+--------------------------------
 
-        if (Array.isArray(data)) {
-            return data;
-        }
 
-        if (typeof data === "object") {
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Main.Master" AutoEventWireup="true" CodeBehind="profileView.aspx.cs" Inherits="Ma_AppSuite.Enrollment.profileView" %>
 
-            if (Array.isArray(data.Table)) {
-                return data.Table;
-            }
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <script src="../App_Themes/Theme/assets/js/aes.js"></script>
+    <script>
+        
 
-            if (Array.isArray(data.table)) {
-                return data.table;
-            }
-
-            if (Array.isArray(data.rows)) {
-                return data.rows;
-            }
-
-            if (Array.isArray(data.Rows)) {
-                return data.Rows;
-            }
-
-            return [data];
-
-        }
-
-        return [];
-
-    }
-
-    // ==========================================
-    // DISPLAY VALUE
-    // ==========================================
-
-    function DisplayValue(value) {
-
-        if (
-            value === null ||
-            value === undefined ||
-            value === ""
-        ) {
-            return "---";
-        }
-
-        return String(value);
-
-    }
-
-    // ==========================================
-    // PROFILE FIELD HELPERS
-    // ==========================================
-
-    function SetField(key, value) {
-
-        const text = DisplayValue(value);
-
-        $('[data-f="' + key + '"]')
-            .text(text)
-            .attr("title", text);
-
-    }
-
-    function GetInitials(name) {
-
-        const parts = String(name || "")
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean);
-
-        if (!parts.length) {
-            return "--";
-        }
-
-        if (parts.length === 1) {
-            return parts[0].substring(0, 2).toUpperCase();
-        }
-
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-
-    }
-
-    function SetHero(values) {
-
-        const name = values ? values[FIELD_MAP.empname] : "";
-
-        $("#heroName").text(DisplayValue(name));
-        $("#heroInitials").text(GetInitials(name));
-
-        const meta = $("#heroMeta").empty();
-
-        if (!values) {
-            return;
-        }
-
-        [
-            values[FIELD_MAP.empcode] ? "Code: " + values[FIELD_MAP.empcode] : "",
-            values[FIELD_MAP.desig],
-            values[FIELD_MAP.dept],
-            values[FIELD_MAP.branch]
-        ].forEach(function (item) {
-
-            if (item) {
-
-                meta.append(
-                    $("<span>")
-                        .addClass("hero-chip")
-                        .text(item)
-                );
-
-            }
-
+        $(window).load(function () {
+            empProfile();
         });
 
-    }
 
-    // ==========================================
-    // BASIC DETAILS
-    // ==========================================
+        function empProfile() {
+            //var empid = $("#empid").val();
+            //var empid = $("[id*=txt_session]").val();
+            var empid = 1;
+            $.ajax({
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                url: "profileView.aspx/emp_profile",
+                data: "{ input: '" + empid + "' }",
+                dataType: "json",
+                success: function (Result) {
+                    var res = Result.d;
+                    // alert(res);
+                    if (Result.d == "TOKEN") {
+                        alert("Token Mismatch");
+                        window.location.href = "../Login.aspx";
+                    }
+                    var Personalres = res.split("beper");
+                    var PersonalresValues = Personalres[1].split("~");
+                    var esi_no = PersonalresValues[28].split("beSal");
+                    var bld_grp = PersonalresValues[30].split("beSal");
+                    var perm_res = PersonalresValues[29].split("beSal");
+                    //alert(perm_res[0]);
 
-    function BindBasicDetails(data) {
+                    if (PersonalresValues != "No record") {
+                        $("#div1").show();
+                        $("#strong1").show();
+                        var Row = document.getElementById("empdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[0];
+                        Cells[1].innerText = PersonalresValues[1];
+                        Cells[2].innerText = PersonalresValues[2];
+                        Cells[3].innerText = PersonalresValues[3];
+                        Cells[4].innerText = PersonalresValues[4];
+                        Cells[5].innerText = PersonalresValues[5];
+                        Cells[6].innerText = PersonalresValues[6];
+                        Cells[7].innerText = PersonalresValues[23];
+                        Cells[8].innerText = PersonalresValues[31].split("beSal")[0];
 
-        const rows = NormalizeRows(data);
 
-        if (!rows.length) {
+                        var Row = document.getElementById("empdetails1");
+                        var Cells = Row.getElementsByTagName("td");
 
-            ClearBasicDetails();
-            return;
+                        Cells[0].innerText = PersonalresValues[7];
+                        Cells[1].innerText = PersonalresValues[8];
+                        Cells[2].innerText = PersonalresValues[9];
+                        Cells[3].innerText = PersonalresValues[10];
+                        Cells[4].innerText = PersonalresValues[11];
+                        Cells[5].innerText = PersonalresValues[19];
+                        Cells[6].innerText = PersonalresValues[20];
+                        Cells[7].innerText = PersonalresValues[21];
+                        Cells[8].innerText = PersonalresValues[22].split("beSal")[0];
+                        Cells[9].innerText = esi_no[0];
+                        Cells[10].innerText = bld_grp[0];
 
-        }
+                        // Cells[15].innerText = res[15];
+                        // Cells[16].innerText = res[16];
 
-        const firstRow = rows[0];
+                        $("#div2").show();
+                        $("#strong2").show();
+                        var Row = document.getElementById("addressdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[12];
+                        Cells[1].innerText = PersonalresValues[13];
+                        Cells[2].innerText = PersonalresValues[14];
+                        Cells[3].innerText = perm_res[0];
 
-        let values = [];
+                        $("#div3").show();
+                        $("#strong3").show();
+                        var Row = document.getElementById("emergdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[15];
+                        Cells[1].innerText = PersonalresValues[16];
+                        Cells[2].innerText = PersonalresValues[17];
 
-        if (Array.isArray(firstRow)) {
 
-            values = firstRow;
+                        $("#div15").show();
+                        $("#strong15").show();
+                        var Row = document.getElementById("presaddressdetails");
+                        var Cells = Row.getElementsByTagName("td");
+                        Cells[0].innerText = PersonalresValues[24];
+                        Cells[1].innerText = PersonalresValues[25];
+                        Cells[2].innerText = PersonalresValues[26];
+                        Cells[3].innerText = PersonalresValues[27].split("beSal")[0];
+                        //$("#div4").show();
+                        //$("#strong4").show();
+                        //var salaryres = res.split("beSal");
+                        //var salaryresValues = salaryres[1];
+                        //$("#empSalary").empty();
+                        //$("#empSalary").append(salaryresValues);
 
-        } else if (
-            typeof firstRow === "object" &&
-            firstRow !== null
-        ) {
+                        ////new
+                        $("#lb_aadr").show();
+                        $("#div_adr").show();
+                        $("#div4").show();
+                        $("#strong4").show();
+                        var salaryres = res.split("beSal");
+                        var salaryresValues = salaryres[1].split("bebkdet")[0];
+                        $("#empSalary").empty();
+                        $("#empSalary").append(salaryresValues);
 
-            values = Object.values(firstRow);
+                        $("#div5").show();
+                        $("#strong5").show();
+                        var bkDetailsRes = res.split("bebkdet");
+                        var bkDetailsResValues = bkDetailsRes[1].split("beOrgdet")[0];
+                        $("#empBankDetails").empty();
+                        $("#empBankDetails").append(bkDetailsResValues);
 
-        }
+                        $("#div6").show();
+                        $("#strong6").show();
+                        var QualifDetailsRes = res.split("beOrgdet");
+                        var QualifDetailsResValues = QualifDetailsRes[1].split("beEdudet")[0];
+                        $("#empOrgDetails").empty();
+                        $("#empOrgDetails").append(QualifDetailsResValues);
 
-        if (!values.length) {
+                        $("#div7").show();
+                        $("#strong7").show();
+                        var EducationDetailsRes = res.split("beEdudet");
+                        var EducationDetailsResValues = EducationDetailsRes[1].split("dtOtfr")[0];
+                        $("#empEduDetails").empty();
+                        $("#empEduDetails").append(EducationDetailsResValues);
 
-            ClearBasicDetails();
-            return;
+                        // ----new 
+                        $("#div8").show();
+                        $("#strong8").show();
+                        var tfrDetailsRes = res.split("dtOtfr");
+                        var tfrDetailsResValues = tfrDetailsRes[1].split("dtprom")[0];
+                        $("#emptfr").empty();
+                        $("#emptfr").append(tfrDetailsResValues);
 
-        }
 
-        Object.keys(FIELD_MAP).forEach(function (key) {
+                        $("#div9").show();
+                        $("#strong9").show();
+                        var promRes = res.split("dtprom");
+                        var promDetailsResValues = promRes[1].split("dttrain")[0];
+                        $("#empprom").empty();
+                        $("#empprom").append(promDetailsResValues);
+                        //training
+                        $("#div10").show();
+                        $("#strong10").show();
+                        var trRes = res.split("dttrain");
+                        var trDetailsResValues = trRes[1].split("dtcs")[0];
+                        $("#emptrain").empty();
+                        $("#emptrain").append(trDetailsResValues);
+                        //course
+                        $("#div11").show();
+                        $("#strong11").show();
+                        var csRes = res.split("dtcs");
+                        var csDetailsResValues = csRes[1].split("dtdisc")[0];
+                        $("#empcs").empty();
+                        $("#empcs").append(csDetailsResValues);
+                        //Disciplinary
+                        $("#div12").show();
+                        $("#strong12").show();
+                        var dsRes = res.split("dtdisc");
+                        var dsDetailsResValues = dsRes[1].split("dtcustdtls")[0];
+                        $("#empds").empty();
+                        $("#empds").append(dsDetailsResValues);
+                        //Customer Complaints Resolution Details
+                        $("#div13").show();
+                        $("#strong13").show();
+                        var cuRes = res.split("dtcustdtls");
+                        var cuDetailsResValues = cuRes[1].split("dtleave")[0];
+                        $("#empcust_dtls").empty();
+                        $("#empcust_dtls").append(cuDetailsResValues);
+                        //Leave Report
+                        $("#div14").show();
+                        $("#strong14").show();
+                        var dsleav = res.split("dtleave");
+                        var dsleavDetailsValues = dsleav[1].split("dtfamocc")[0];
+                        $("#leave_rpt").empty();
+                        $("#leave_rpt").append(dsleavDetailsValues);
+                        //Family Occupation
+                        $("#div16").show();
+                        $("#strong16").show();
+                        var dsfam = res.split("dtfamocc");
+                        var dsfamoccDetailsValues = dsfam[1].split("dtbldspo")[0];
+                        $("#famocc_rpt").empty();
+                        $("#famocc_rpt").append(dsfamoccDetailsValues);
+                        //Spouse & Blood Relative
+                        $("#div17").show();
+                        $("#strong17").show();
+                        var dsbldspo = res.split("dtbldspo");
+                        var dsbldspoDetailsValues = dsbldspo[1].split("dtirregular")[0];
+                        $("#bldspo_rpt").empty();
+                        $("#bldspo_rpt").append(dsbldspoDetailsValues);
 
-            SetField(key, values[FIELD_MAP[key]]);
+                        //irregular
+                        $("#div18").show();
+                        $("#strong18").show();
+                        var dsRegular = res.split("dtirregular");
+                        var dsirrgularValues = dsRegular[1].split("dtpenalty")[0];
+                        $("#irregulat_prt").empty();
+                        $("#irregulat_prt").append(dsirrgularValues);
+                        //penalty
+                        $("#div19").show();
+                        $("#strong19").show();
+                        var dspenalty = res.split("dtpenalty");
+                        var dspnltValues = dspenalty[1].split("dttermination")[0];
+                        $("#penalty_prt").empty();
+                        $("#penalty_prt").append(dspnltValues);
 
-        });
+                        //termination
+                        $("#div20").show();
+                        $("#strong20").show();
+                        var dstermi = res.split("dttermination");
+                        var dstermiValues = dstermi[1].split("dt_bank")[0];
+                        $("#termination_prt").empty();
+                        $("#termination_prt").append(dstermiValues);
 
-        SetHero(values);
+                        //RD/FD Details
+                        $("#div21").show();
+                        $("#strong21").show();
+                        var dsrdfdtl = res.split("dt_bank");
+                        var dsrdfdValues = dsrdfdtl[1].split("dt_empstat")[0];
+                        $("#rdfd_dtls").empty();
+                        $("#rdfd_dtls").append(dsrdfdValues);
 
-    }
+                        //employee Status
+                        $("#div22").show();
+                        // $("#strong22").show();
+                        var stat_dtl = res.split("dt_empstat");
+                        var stat_dtl_Values = stat_dtl[1].split("beStaffAccntdet")[0];
+                        $("#emp_status_dtls").empty();
+                        $("#emp_status_dtls").append(stat_dtl_Values);
 
-    // ==========================================
-    // CLEAR BASIC DETAILS
-    // ==========================================
+                        $("#div24").show();
+                        $("#strong24").show();
+                        var staff_dtl = res.split("beStaffAccntdet");
+                        var staff_dtl_Values = staff_dtl[1].split("caution_dt")[0];
+                        $("#staffaccnt").empty();
+                        $("#staffaccnt").append(staff_dtl_Values);
 
-    function ClearBasicDetails() {
+                        $("#div30").show();
+                        $("#strong30").show();
+                        var staff_dtl1 = res.split("caution_dt");
+                        var staff_dtl1_Values1 = staff_dtl1[1].split("watch_dt")[0];
+                        $("#Caution_dtl").empty();
+                        $("#Caution_dtl").append(staff_dtl1_Values1);
+                        //end
 
-        $(".pf-value").text("---").attr("title", "");
-
-        SetHero(null);
-
-    }
-
-    // ==========================================
-    // DYNAMIC TABLES
-    // ==========================================
-
-    function BindDynamicTable(targetId, data, section) {
-
-        const container = $("#" + targetId);
-
-        if (!container.length) {
-            return;
-        }
-
-        container.empty();
-
-        const rows = NormalizeRows(data);
-
-        if (!rows.length) {
-
-            container.append(
-                $("<div>")
-                    .addClass("profile-empty")
-                    .text("No record")
-            );
-
-            return;
-        }
-
-        const firstRow = rows[0];
-
-        let columns = [];
-
-        if (Array.isArray(firstRow)) {
-
-            columns = firstRow.map(function (_, index) {
-
-                return "Column " + (index + 1);
-
+                        $("#div31").show();
+                            $("#strong31").show();
+                            var staff_dtls = res.split("watch_dt");
+                            var staff_dtls_Values1 = staff_dtls[1];
+                            $("#Watch_dtl").empty();
+                            $("#Watch_dtl").append(staff_dtls_Values1);
+                    }
+                    else {
+                        $("#div1").show();
+                        var row1 = document.getElementById('tbl_basicdetails').rows.length;
+                        //alert(row1);
+                        for (i1 = 1; i1 < row1; i1++) {
+                            var cellCount1 = document.getElementById('tbl_basicdetails').rows[i1].cells.length;
+                            for (j1 = 0; j1 < cellCount1; j1++) {
+                                document.getElementById('tbl_basicdetails').rows[i1].cells[j1].innerText = "---";
+                            }
+                        }
+                        var roww1 = document.getElementById('tbl_basicdetails1').rows.length;
+                        //alert(roww1);
+                        for (i1 = 1; i1 < roww1; i1++) {
+                            var cellCounts1 = document.getElementById('tbl_basicdetails1').rows[i1].cells.length;
+                            for (j1 = 0; j1 < cellCounts1; j1++) {
+                                document.getElementById('tbl_basicdetails1').rows[i1].cells[j1].innerText = "---";
+                            }
+                        }
+                        $("#div2").show();
+                        var row2 = document.getElementById('tbl_addressdetails').rows.length;
+                        for (i2 = 1; i2 < row2; i2++) {
+                            var cellCount2 = document.getElementById('tbl_addressdetails').rows[i2].cells.length;
+                            for (j2 = 0; j2 < cellCount2; j2++) {
+                                document.getElementById('tbl_addressdetails').rows[i2].cells[j2].innerText = "---";
+                            }
+                        }
+                        $("#div3").show();
+                        var row3 = document.getElementById('tbl_emergcontacts').rows.length;
+                        for (i3 = 1; i3 < row3; i3++) {
+                            var cellCount3 = document.getElementById('tbl_emergcontacts').rows[i3].cells.length;
+                            for (j3 = 0; j3 < cellCount3; j3++) {
+                                document.getElementById('tbl_emergcontacts').rows[i3].cells[j3].innerText = "---";
+                            }
+                        }
+                    }
+                }
             });
-
-        } else if (
-            typeof firstRow === "object" &&
-            firstRow !== null
-        ) {
-
-            columns = Object.keys(firstRow);
-
-        } else {
-
-            columns = ["Value"];
-
         }
-
-        if (section.excludeLast) {
-
-            columns = columns.slice(
-                0,
-                Math.max(
-                    0,
-                    columns.length - section.excludeLast
-                )
-            );
-
+        function doc_upload() {
+            var sess = $("[id*=txt_session]").val();
+            var fileList = document.getElementById("ffile").files;
+            var fileReader = new FileReader();
+            if (fileReader && fileList && fileList.length) {
+                var d = new Date();
+                var timeStamp = d.getDate() + "-" + d.getMonth() + "-" + d.getFullYear() + "_" + d.getHours() + ":" + d.getMinutes() + ":" + d.getSeconds();
+                var fileName = fileList[0].name;
+                fileReader.readAsDataURL(fileList[0]);
+                fileReader.onload = function () {
+                    var imageData = fileReader.result;
+                    var d1 = imageData.split(":");
+                    var d3 = d1[1].split(";");
+                    var data = fileName;
+                    $.ajax({
+                        type: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        url: "profileView.aspx/Documents_upload",
+                        data: "{ input: '" + sess + "',upload_file: '" + imageData + "'}",
+                        dataType: "json",
+                        success: function (Result) {
+                            alert(Result.d);
+                            window.location = "../Enrollment/profileView.aspx";
+                        },
+                        error: function (Result) {
+                            alert("Please check size of the document size  must be  less than 3MB ");
+                            return false;
+                        }
+                    });
+                };
+            } else { alert("Please browse files to upload"); }
         }
-
-        if (!columns.length) {
-
-            container.text("No columns available.");
-            return;
-
-        }
-
-        const table = $("<table>")
-            .addClass(
-                "profile-table table-striped table-bordered table-hover"
-            );
-
-        if (section.wrap) {
-            table.addClass("wrap-text");
-        }
-
-        const thead = $("<thead>");
-        const headerRow = $("<tr>");
-
-        columns.forEach(function (column) {
-
-            headerRow.append(
-                $("<th>").text(
-                    column.replace(/_/g, " ")
-                )
-            );
-
-        });
-
-        thead.append(headerRow);
-        table.append(thead);
-
-        const tbody = $("<tbody>");
-
-        rows.forEach(function (row) {
-
-            const tr = $("<tr>");
-
-            columns.forEach(function (column, columnIndex) {
-
-                let value;
-
-                if (Array.isArray(row)) {
-
-                    value = row[columnIndex];
-
-                } else if (
-                    typeof row === "object" &&
-                    row !== null
-                ) {
-
-                    value = row[column];
-
-                } else {
-
-                    value = row;
-
-                }
-
-                const td = $("<td>");
-
-                const viewCol = (section.viewCols || []).find(function (v) {
-                    return v.index === columnIndex;
+        function viewButtonClick() {
+            var empid = $("[id*=txt_session]").val();
+            var key = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var iv = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var userId = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(empid), key,
+                {
+                    keySize: 128 / 8,
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
                 });
+            //alert(userId);
+            window.open("../Enrollment/Cust_Complaints.aspx?emp=" + userId, "_blank");
+        }
 
-                if (viewCol) {
+        function viewButtonClick1(input) {
+            var empid = $("[id*=txt_session]").val();
+            var key = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var iv = CryptoJS.enc.Utf8.parse('7061737323313233');
+            var userId = CryptoJS.AES.encrypt(CryptoJS.enc.Utf8.parse(empid), key,
+                {
+                    keySize: 128 / 8,
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+            var final = userId + "~" + input;
+            window.open("../Leave/Leave_report.aspx?emp=" + final, "_blank");
+        }
 
-                    // View button column (Leave Report / Disciplinary etc.)
+        function encriptecode(val) {
+            var sessionkey = $("[id*=hdSesssion]").val();
+            var keySession = sessionkey.substring(0, 16);
+            var key = CryptoJS.enc.Utf8.parse(keySession);
+            var iv = CryptoJS.enc.Utf8.parse(keySession);
+            var encryptedInput = CryptoJS.AES.encrypt(val, key, {
+                keySize: 128 / 8,
+                iv: iv,
+                mode: CryptoJS.mode.CBC,
+                padding: CryptoJS.pad.Pkcs7
+            });
+            var encryptedString = encryptedInput.toString(); // Convert encrypted data to string
+            alert(encryptedString);
+            $("[id*=hd_ecode]").val(encryptedString);
+        }
 
-                    if (String(value ?? "").trim() !== "") {
+        function get_emp1(input) {
+            alert(input);
+            var empid = $("[id*=txt_session]").val();
+            var final = empid + '~' + input;
 
-                        td.append(
-                            $("<button>")
-                                .attr("type", "button")
-                                .addClass("profile-row-view-btn")
-                                .attr("data-type", viewCol.type)
-                                .attr("data-id", String(value))
-                                .text("View")
-                        );
+            if (empid == "") {
+                alert("Please Enter Employee Code");
 
-                    } else {
+            }
+            else {
 
-                        td.text("---");
-
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: "profileView.aspx/get_emp",
+                    data: "{ input: '" + final + "' }",
+                    dataType: "json",
+                    success: function (Result) {
+                        Result = Result.d;
+                        var res = Result.split('~');
+                        if (Result == "") {
+                            alert("No Data Found");
+                            $("#txt_emp").val("");
+                        }
+                        else {
+                            window.open("warn_doc/" + Result, "_blank");
+                        }
+                    },
+                    error: function (Result) {
                     }
-
-                } else if (
-                    (
-                        targetId === "Caution_dtl" ||
-                        targetId === "Watch_dtl"
-                    ) &&
-                    String(value ?? "").length > 100
-                ) {
-
-                    AppendExpandableText(td, value);
-
-                } else {
-
-                    td.text(DisplayValue(value));
-
-                }
-
-                tr.append(td);
-
-            });
-
-            tbody.append(tr);
-
-        });
-
-        table.append(tbody);
-
-        container.append(table);
-
-        // Ex Gratia note
-
-        if (targetId === "empSalary") {
-
-            const hasExGratia = rows.some(function (row) {
-
-                const value = Array.isArray(row)
-                    ? row[0]
-                    : row[columns[0]];
-
-                return String(value ?? "")
-                    .replace(/[-_\s]/g, "")
-                    .toLowerCase() === "exgratia";
-
-            });
-
-            if (hasExGratia) {
-
-                container.append(
-                    $("<div>")
-                        .addClass("profile-note")
-                        .text(
-                            "Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC."
-                        )
-                );
-
+                });
             }
 
-        }
 
-    }
-
-    // ==========================================
-    // ROW VIEW BUTTON CLICK
-    // ==========================================
-
-    $(document).on("click", ".profile-row-view-btn", function () {
-
-        OpenRowView(
-            $(this).attr("data-type"),
-            $(this).attr("data-id")
-        );
-
-    });
-
-    function OpenRowView(type, id) {
-
-        const baseUrl = VIEW_URLS[type];
-
-        if (!baseUrl) {
-
-            showSwalAlert(
-                "View link is not configured yet for '" + type + "' (ID: " + id + "). Set it in VIEW_URLS.",
-                "info"
-            );
-
-            return;
 
         }
 
-        window.open(
-            baseUrl + encodeURIComponent(empCode + "~" + id),
-            "_blank"
-        );
+        function authorizedview(input) {
+            //alert("hi");
+            var empid = $("[id*=txt_session]").val();
+            var final = empid + "~" + input;
 
-    }
+            // alert(final);
+            window.open("../empprofile_rpt_view/authorized_signatory_penaty_rpt.aspx?emp=" + final, "_blank");
+        }
+        function empshortlyview(input) {
+            //alert("hi");
+            var empid = $("[id*=txt_session]").val();
+            var final = empid + "~" + input;
 
-    // ==========================================
-    // EXPANDABLE TEXT
-    // ==========================================
+            // alert(final);
+            window.open("../empprofile_rpt_view/employee_short_penalty_rpt.aspx?emp=" + final, "_blank");
+        }
+        function toggleContent(id) {
+            var shortText = document.getElementById(id + "_short");
+            var fullText = document.getElementById(id + "_full");
 
-    function AppendExpandableText(cell, value) {
-
-        const text = String(value ?? "");
-
-        const shortText = $("<span>")
-            .text(text.substring(0, 20) + "...");
-
-        const fullText = $("<span>")
-            .text(text)
-            .hide();
-
-        const button = $("<button>")
-            .attr("type", "button")
-            .addClass("profile-view-btn")
-            .text("View");
-
-        button.on("click", function () {
-
-            const expanded = fullText.is(":visible");
-
-            if (expanded) {
-
-                fullText.hide();
-                shortText.show();
-                button.text("View");
-
-            } else {
-
-                shortText.hide();
-                fullText.show();
-                button.text("Hide");
-
+            if (fullText.style.display === "none") {
+                fullText.style.display = "inline";
+                shortText.style.display = "none";
             }
+            else {
+                fullText.style.display = "none";
+                shortText.style.display = "inline";
+            }
+        }
+    </script>
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+    <div class="crumbs">
+        <ul id="breadcrumbs" class="breadcrumb">
+            <li><i class="icon-home"></i><a href="../Index/index.aspx">Dashboard </a></li>
+            <li class="current"><a href="../Enrollment/profileView.aspx" title="">My Profile </a></li>
+        </ul>
+        <%--<ul class="crumb-buttons">
+                            <li class="range"><a href="#"><i class="icon-calendar"></i><span></span><i class="icon-angle-down"></i></a></li>
+                        </ul>--%>
+    </div>
+    <div class="col-md-12">
+        <form id="Form1" class="form-horizontal row-border" action="#" runat="server">
+            <div class="row">
+                <div class="ma-header">
+                    <div class="col-md-12">
+                        <h3 style="color: #091221"><i class="icon-reorder"></i>My Profile</h3>
+                        <asp:TextBox ID="txt_session" runat="server" hidden="hidden"></asp:TextBox>
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong1">Basic Details</strong>
+            <div class="ibox-content align-center" id="div1" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_basicdetails" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;" data-class="expand">Employee Code</th>
+                                    <th style="text-align: center;">Employee Name</th>
+                                    <th style="text-align: center;">Date of Join</th>
+                                    <th style="text-align: center;">Department Name</th>
+                                    <th style="text-align: center;">Designation</th>
+                                    <th style="text-align: center;">Branch Name</th>
+                                    <th style="text-align: center;">Post Name</th>
+                                    <th style="text-align: center;">EMPLOYEE TYPE</th>
+                                    <th style="text-align: center;">EXPERIENCE</th>
 
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="empdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br />
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_basicdetails1" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;" data-class="expand">Gender</th>
+                                    <th style="text-align: center;">Martial Status</th>
+                                    <th style="text-align: center;">Date of Birth</th>
+                                    <th style="text-align: center;">Contact No</th>
+                                    <th style="text-align: center;">Email-ID</th>
+                                    <th style="text-align: center;">Aadhar No</th>
+                                    <th style="text-align: center;">PAN No</th>
+                                    <th style="text-align: center;">UAN No</th>
+                                    <th style="text-align: center;">PF wage</th>
+                                    <th style="text-align: center;">ESI No</th>
+                                    <th style="text-align: center;">Blood group</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="empdetails1">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <%--                    <strong style="color: #091221;padding-left:3%;display:none;" id="strong22"> RD/FD Details</strong>--%>
+            <div class="ibox-content align-center" id="div22" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="emp_status_dtls">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong2">Permanent Address Details</strong>
+            <div class="ibox-content align-center" id="div2" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_addressdetails" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;">Permanent  Address</th>
+                                    <th style="text-align: center;">Permanent  Pincode</th>
+                                    <th style="text-align: center;">Post Office</th>
+                                    <th style="text-align: center;">Residence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="addressdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong15">Present Address Details</strong>
+            <div class="ibox-content align-center" id="div15" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_presaddressdetails" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;">Present  Address</th>
+                                    <th style="text-align: center;">Present  Pincode</th>
+                                    <th style="text-align: center;">Post Office</th>
+                                    <th style="text-align: center;">Residence</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="presaddressdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong16">Family Members Occupation</strong>
+            <div class="ibox-content align-center" id="div16" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="famocc_rpt">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong17">Blood Relative & Spouse</strong>
+            <div class="ibox-content align-center" id="div17" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="bldspo_rpt">
+                    </div>
+                </div>
+            </div>
+
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong3">Emergency Contacts</strong>
+            <div class="ibox-content align-center" id="div3" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive">
+                        <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_emergcontacts" style="width: 1000px;">
+                            <thead style="color: white; grid-row-align: center; background-color: #686b6b">
+                                <tr style="height: 30px; font-size: x-small;">
+                                    <th style="text-align: center;" data-class="expand">Father Name</th>
+                                    <th style="text-align: center;">Residency Phone Number</th>
+                                    <th style="text-align: center;">Contact Number</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="emergdetails">
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <%--<strong style="color: #091221; padding-left: 3%; display: none;" id="lb_aadr">Upload Your Aadhar</strong>
+            <div class="ibox-content align-center" id="div_adr" style="display: none;">
+                <div class="ibox-table" style="margin-right: 49%;">
+                    <input type="file" style="display: inline;" id="ffile" name="vehicle1" value="Aadhar" />
+                    <input type="button" id="upload" value="UPLOAD" class="btn-prop" onclick="doc_upload()" style="border-radius: 25px;" />
+                </div>
+
+            </div>--%>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong4">Salary Details</strong>
+            <div class="ibox-content align-center" id="div4" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empSalary">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong5">Bank Details</strong>
+            <div class="ibox-content align-center" id="div5" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empBankDetails">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong24">Staff Account</strong>
+            <div class="ibox-content align-center" id="div24" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="staffaccnt">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong21">RD/FD Details</strong>
+            <div class="ibox-content align-center" id="div21" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="rdfd_dtls">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong6">Previous Employment Details</strong>
+            <div class="ibox-content align-center" id="div6" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empOrgDetails">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong7">Education Details</strong>
+            <div class="ibox-content align-center" id="div7" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empEduDetails">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong8">Transfer Details</strong>
+            <div class="ibox-content align-center" id="div8" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="emptfr">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong9">Promotion Details</strong>
+            <div class="ibox-content align-center" id="div9" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empprom">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong10">Training Details</strong>
+            <div class="ibox-content align-center" id="div10" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="emptrain">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong11">Course Details</strong>
+            <div class="ibox-content align-center" id="div11" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empcs">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong12">Disciplinary Details</strong>
+            <div class="ibox-content align-center" id="div12" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empds">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong13">Customer Complaints Resolution Details</strong>
+            <div class="ibox-content align-center" id="div13" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="empcust_dtls">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong14">Leave Report</strong>
+            <div class="ibox-content align-center" id="div14" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="leave_rpt">
+                    </div>
+                </div>
+            </div>
+
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong18">Irregularities Report</strong>
+            <div class="ibox-content align-center" id="div18" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="irregulat_prt">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong19">Penalty Report</strong>
+            <div class="ibox-content align-center" id="div19" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="penalty_prt">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong20">Termination Details</strong>
+            <div class="ibox-content align-center" id="div20" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="termination_prt">
+                    </div>
+                </div>
+            </div>
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong30">Caution Details</strong>
+            <div class="ibox-content align-center" id="div30" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="Caution_dtl">
+                    </div>
+                </div>
+            </div>
+
+            <strong style="color: #091221; padding-left: 3%; display: none;" id="strong31">Watch List Details</strong>
+            <div class="ibox-content align-center" id="div31" style="display: none;">
+                <div class="ibox-table">
+                    <div class="table-responsive" id="Watch_dtl">
+                    </div>
+                </div>
+            </div>
+            <input id="hdSesssion" type="hidden" runat="server" />
+            <asp:TextBox ID="hd_ecode" runat="server" hidden="hidden"></asp:TextBox>
+        </form>
+    </div>
+</asp:Content>
+
+-------------------------
+
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Cust_Complaints.aspx.cs" Inherits="Ma_AppSuite.Enrollment.Cust_Complaints" %>
+<%@ Register assembly="Microsoft.ReportViewer.WebForms, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91" namespace="Microsoft.Reporting.WebForms" tagprefix="rsweb" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <script type="text/javascript">
+    $(window).load(function () {
+        debugger;
+        var data = $("[id*=hid_data]").text();
+        //alert(data);
+            var decrypted = CryptoJS.AES.decrypt(data, "Secret Passphrase");
+        var emp = decrypted.toString(CryptoJS.enc.Utf8);
+        $("[id*=hd_ecode]").text(emp);
+            //alert(ecode);
+        
         });
 
-        cell.append(shortText);
-        cell.append(fullText);
-        cell.append(" ");
-        cell.append(button);
 
-    }
-
-    // ==========================================
-    // SECTION LOADING
-    // ==========================================
-
-    function ShowSectionLoading(targetId) {
-
-        if (targetId === "basic") {
-
-            $(".pf-value").text("Loading...");
-
-            return;
-        }
-
-        $("#" + targetId)
-            .empty()
-            .append(
-                $("<div>")
-                    .addClass("profile-loading")
-                    .text("Loading...")
-            );
-
-    }
-
-    // ==========================================
-    // ERROR DISPLAY
-    // ==========================================
-
-    function ShowSectionError(targetId) {
-
-        if (targetId === "basic") {
-
-            ClearBasicDetails();
-
-            $("#profileMessage")
-                .addClass("profile-error")
-                .text("Unable to load basic employee details.");
-
-            return;
-        }
-
-        $("#" + targetId)
-            .empty()
-            .append(
-                $("<div>")
-                    .addClass("profile-error")
-                    .text("Unable to load this section.")
-            );
-
-    }
 
 </script>
+    <title></title>
+</head>
+<body>
+    <form id="form1" runat="server">
+                        <asp:TextBox ID="hid_data" runat="server" hidden="hidden" ></asp:TextBox>
+                        <asp:TextBox ID="hd_ecode" runat="server" hidden="hidden" ></asp:TextBox>
+
+
+    <p>
+            <asp:ScriptManager ID="ScriptManager1" runat="server">
+            </asp:ScriptManager>
+        <rsweb:ReportViewer ID="ReportViewer1" runat="server" Font-Names="Verdana" Font-Size="8pt" WaitMessageFont-Names="Verdana" WaitMessageFont-Size="14pt" Width="1012px" Height="482px">
+            <LocalReport ReportEmbeddedResource="Ma_AppSuite.Enrollment.cust_comp_dtls.rdlc">
+               
+            </LocalReport>
+        </rsweb:ReportViewer>
+      
+    </p>
+       
+  
+    </form>
+</body>
+</html>
+
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Microsoft.Reporting.WebForms;
+using System.Data;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.IO;
+using System.Collections;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
+using System.Text;
+using System.Drawing;
+using System.Web.Services;
+using System.Web.Configuration;
+using System.Security.Cryptography;
+
+namespace Ma_AppSuite.Enrollment
+{
+    public partial class Cust_Complaints : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                string dt = Request["emp"];
+                string[] ecd = dt.Split('~');
+                this.hid_data.Text = ecd[0].ToString();
+                var keybytes = Encoding.UTF8.GetBytes("7061737323313233");
+                var iv = Encoding.UTF8.GetBytes("7061737323313233");
+                var decod = this.hid_data.Text;
+                decod = decod.Replace(" ", "+");
+                var encrypted = Convert.FromBase64String(decod);
+                var dempcode = DecryptStringFromBytes(encrypted, keybytes, iv);
+
+                HRM_Service.ServiceClient obj;
+                obj = new HRM_Service.ServiceClient();
+                DataTable ds = new DataTable();
+
+                ds = obj.proc_hrm_common_select("301", "2", dempcode);
+                ReportDataSource rds = new ReportDataSource("cust_dtls", ds);
+
+                DataTable ds1 = new DataTable();
+                ds1 = obj.proc_hrm_common_select("301", "3", dempcode);
+                ReportDataSource rds1 = new ReportDataSource("Cust_cmp_dtls", ds1);
+
+
+                ReportViewer1.LocalReport.DataSources.Clear();
+                ReportViewer1.Visible = true;
+                ReportViewer1.LocalReport.EnableExternalImages = true;
+                ReportViewer1.LocalReport.ReportPath = Server.MapPath("cust_comp_dtls.rdlc");
+                ReportViewer1.LocalReport.DataSources.Add(rds);
+                ReportViewer1.LocalReport.DataSources.Add(rds1);
+
+                ReportViewer1.SizeToReportContent = true;
+                ReportViewer1.LocalReport.Refresh();
+            }
+        }
+        private static string DecryptStringFromBytes(byte[] cipherText, byte[] key, byte[] iv)
+        {
+            // Check arguments.
+            if (cipherText == null || cipherText.Length <= 0)
+            {
+                throw new ArgumentNullException("cipherText");
+            }
+            if (key == null || key.Length <= 0)
+            {
+                throw new ArgumentNullException("key");
+            }
+            if (iv == null || iv.Length <= 0)
+            {
+                throw new ArgumentNullException("key");
+            }
+
+            // Declare the string used to hold
+            // the decrypted text.
+            string plaintext = null;
+
+            // Create an RijndaelManaged object
+            // with the specified key and IV.
+            using (var rijAlg = new RijndaelManaged())
+            {
+                //Settings
+                rijAlg.Mode = CipherMode.CBC;
+                rijAlg.Padding = PaddingMode.PKCS7;
+                rijAlg.FeedbackSize = 128;
+
+                rijAlg.Key = key;
+                rijAlg.IV = iv;
+
+                // Create a decrytor to perform the stream transform.
+                var decryptor = rijAlg.CreateDecryptor(rijAlg.Key, rijAlg.IV);
+
+                // Create the streams used for decryption.
+                using (var msDecrypt = new MemoryStream(cipherText))
+                {
+                    using (var csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
+                    {
+                        using (var srDecrypt = new StreamReader(csDecrypt))
+                        {
+                            // Read the decrypted bytes from the decrypting stream
+                            // and place them in a string.
+                            plaintext = srDecrypt.ReadToEnd();
+                        }
+                    }
+                }
+            }
+
+            return plaintext;
+        }
+    }
+}
+﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Leave_report.aspx.cs" Inherits="Ma_AppSuite.Leave.Leave_report" %>
+
+    
+            
+<%@ Register assembly="Microsoft.ReportViewer.WebForms, Version=11.0.0.0, Culture=neutral, PublicKeyToken=89845dcd8080cc91" namespace="Microsoft.Reporting.WebForms" tagprefix="rsweb" %>
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <script type="text/javascript">
+    $(window).load(function () {
+        debugger;
+        var data = $("[id*=hid_data]").text();
+        //alert(data);
+            var decrypted = CryptoJS.AES.decrypt(data, "Secret Passphrase");
+        var emp = decrypted.toString(CryptoJS.enc.Utf8);
+        $("[id*=hd_ecode]").text(emp);
+            //alert(ecode);
+        
+        });
+
+
+
+</script>
+    <title></title>
+</head>
+<body>
+    <form id="form1" runat="server">
+                        <asp:TextBox ID="hid_data" runat="server" hidden="hidden" ></asp:TextBox>
+                        <asp:TextBox ID="hd_ecode" runat="server" hidden="hidden" ></asp:TextBox>
+
+
+    <p>
+            <asp:ScriptManager ID="ScriptManager1" runat="server">
+            </asp:ScriptManager>
+        <rsweb:ReportViewer ID="ReportViewer1" runat="server" Font-Names="Verdana" Font-Size="8pt" WaitMessageFont-Names="Verdana" WaitMessageFont-Size="14pt" Width="1012px" Height="482px">
+            <LocalReport ReportEmbeddedResource="Ma_AppSuite.Leave.Leave_rpt.rdlc">
+                <%--<DataSources>
+                    <rsweb:ReportDataSource DataSourceId="ObjectDataSource1" Name="tb_empdtl" />
+                    <rsweb:ReportDataSource DataSourceId="ObjectDataSource1" Name="tb_leavreport" />
+                </DataSources>--%>
+            </LocalReport>
+        </rsweb:ReportViewer>
+       <%-- <asp:ObjectDataSource ID="ObjectDataSource1" runat="server" TypeName="leavdataTableAdapters."></asp:ObjectDataSource>--%>
+     <%--   <br />
+    </p>
+        <p>
+            &nbsp;</p>
+        <p>
+            &nbsp;</p>
+        <p>
+            &nbsp;</p>--%>
+    <div>
+    
+    </div>
+<%--    <asp:HiddenField ID="hid_data" runat="server" />--%>
+
+<%--        <asp:HiddenField ID="hd_ecode" runat="server" />--%>
+
+    </form>
+</body>
+</html>
+
+
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using Microsoft.Reporting.WebForms;
+using System.Data;
+using System.Configuration;
+using System.Data.SqlClient;
+using System.IO;
+using System.Collections;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
+using System.Text;
+using System.Drawing;
+using System.Web.Services;
+using System.Web.Configuration;
+using System.Security.Cryptography;
+
+namespace Ma_AppSuite.Leave
+{
+    public partial class Leave_report : System.Web.UI.Page
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+
+            string user = "";
+
+            if (string.IsNullOrEmpty(Session["username"] as string))
+            {
+                Response.Redirect("~/Login.aspx");
+            }
+            else
+            {
+                user = Session["username"].ToString();
+
+                if (!IsPostBack)
+                {
+
+                    string date_sel = Request["emp"];
+                    //this.hid_data.Value = date_sel;
+                    string[] ecd = date_sel.Split('~');
+                    this.hid_data.Text = ecd[0].ToString();
+                    string date_selected = ecd[1].ToString() + '~' + ecd[2].ToString();
+
+                    var keybytes = Encoding.UTF8.GetBytes("7061737323313233");
+                    var iv = Encoding.UTF8.GetBytes("7061737323313233");
+                    var decod = this.hid_data.Text;
+                    decod = decod.Replace(" ", "+");
+                    var encrypted = Convert.FromBase64String(decod);
+                    var dempcode = DecryptStringFromBytes(encrypted, keybytes, iv);
+
+                    //String InputDataDecrypted = ClientsideEncryption.AESEncrytDecry.DecryptStringAES(this.hid_data.Text);
+                    //string empcd = hd_ecode.Text;
+                    string emp1 = dempcode + '~' + date_selected;
+                    HRM_Service.ServiceClient obj;
+                    obj = new HRM_Service.ServiceClient();
+                    DataTable ds = new DataTable();
+
+                    ds = obj.get_leave_data("151", emp1);
+                    ReportDataSource rds = new ReportDataSource("tb_empdtl", ds);
+                    DataTable ds1 = new DataTable();
+                    ds1 = obj.get_leave_data("152", emp1);
+                    ReportDataSource rds1 = new ReportDataSource("tb_leavreport", ds1);
+
+                    ReportViewer1.LocalReport.DataSources.Clear();
+                    ReportViewer1.Visible = true;
+                    ReportViewer1.LocalReport.EnableExternalImages = true;
+                    ReportViewer1.LocalReport.ReportPath = Server.MapPath("Leave_rpt.rdlc");
+                    ReportViewer1.LocalReport.DataSources.Add(rds);
+                    ReportViewer1.LocalReport.DataSources.Add(rds1);
+
+                    ReportViewer1.SizeToReportContent = true;
+                    ReportViewer1.LocalReport.Refresh();
+                }
+            }
+        }
+
+        protected void Page_Unload(object sender, System.EventArgs e)
+        {
+            ReportViewer1.Dispose();
+            GC.Collect();
+        }
+        private static string DecryptStringFromBytes(byte[] cipherText, byte[] key, byte[] iv)
+        {
+            // Check arguments.
+            if (cipherText == null || cipherText.Length <= 0)
+            {
+                throw new ArgumentNullException("cipherText");
+            }
+            if (key == null || key.Length <= 0)
+            {
+                throw new ArgumentNullException("key");
+            }
+            if (iv == null || iv.Length <= 0)
+            {
+                throw new ArgumentNullException("key");
+            }
+
+            // Declare the string used to hold
+            // the decrypted text.
+            string plaintext = null;
+
+            // Create an RijndaelManaged object
+            // with the specified key and IV.
+            using (var rijAlg = new RijndaelManaged())
+            {
+                //Settings
+                rijAlg.Mode = CipherMode.CBC;
+                rijAlg.Padding = PaddingMode.PKCS7;
+                rijAlg.FeedbackSize = 128;
+
+                rijAlg.Key = key;
+                rijAlg.IV = iv;
+
+                // Create a decrytor to perform the stream transform.
+                var decryptor = rijAlg.CreateDecryptor(rijAlg.Key, rijAlg.IV);
+
+                // Create the streams used for decryption.
+                using (var msDecrypt = new MemoryStream(cipherText))
+                {
+                    using (var csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
+                    {
+                        using (var srDecrypt = new StreamReader(csDecrypt))
+                        {
+                            // Read the decrypted bytes from the decrypting stream
+                            // and place them in a string.
+                            plaintext = srDecrypt.ReadToEnd();
+                        }
+                    }
+                }
+            }
+
+            return plaintext;
+        }
+    }
+}
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Main.Master" AutoEventWireup="true" CodeBehind="authorized_signatory_penaty_rpt.aspx.cs" Inherits="Ma_AppSuite.empprofile_rpt_view.authorized_signatory_penaty_rpt" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <script src="../App_Themes/Theme/assets/js/authorized_plty.js"></script>
+  
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+     <form id="form2" class="form-horizontal row-border" action="#" runat="server" style="height: 114px">
+        <div class="row">
+            <div class="ma-header  col-md-12">
+                <asp:TextBox ID="txt_br" runat="server" hidden="hidden"></asp:TextBox>
+                <asp:TextBox ID="txt_session" runat="server" hidden="hidden" ></asp:TextBox>
+               <asp:TextBox ID="empdate" runat="server" hidden="hidden" ></asp:TextBox>
+
+            <h3 style="color: #091221"><i class="icon-reorder"></i>AUTHORIZED SIGNATORY PENALTY REPORT</h3><br />
+            </div>
+            <br />
+            <br /><br /><br />
+             <div class="form-group align-center">
+             <asp:Button ID="BtnExport" runat="server" Text="Export" CssClass="btn-prop" OnClick="BtnExport_Click" />
+
+             <input id="btn_sal_exit" type="button" value="EXIT" onclick="exit();" class="btn-prop"   />
+                  <br /><br />
+                          
+             </div>
+             <div class="widget-header clonedInput align-left">      
+        <h4><i class="glyphicon glyphicon-th-list"></i> Penalty Report<span class="required"> *</span></h4>
+        </div>
+
+          <div id="Div1" class="clonedInput">
+            <div class="widget-content">
+              <div class="form-group" id="date_range">
+              <div class="ibox-content" id="tbl_d" hidden="hidden">
+                        <div class="ibox-table">
+                            <div class="table-responsive"> 
+                                
+                                <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_delrec" style="width: 1200px;">
+                                    <tbody></tbody>
+                                       
+                                </table>
+                                
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                </div> 
+            </div>
+            <br />
+            </div>
+         </form>
+
+
+</asp:Content>﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Web.Services;
+using System.Data;
+using System.IO;
+
+namespace Ma_AppSuite.empprofile_rpt_view
+{
+    public partial class authorized_signatory_penaty_rpt : System.Web.UI.Page
+    {
+        GHelper.Report.ExcelExport Gobj = new GHelper.Report.ExcelExport();
+        static string usr = "";
+        static string edate = "";
+        static string input = "";
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            string str = Request.QueryString.Get("emp");
+            this.empdate.Text = str.ToString();
+            edate = empdate.Text;
+
+        }
+        private string GetHeader(DataTable dTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<thead><tr>");
+            foreach (DataColumn dColumn in dTable.Columns)
+            {
+                dString.AppendFormat("<th>{0}</th>", dColumn.ColumnName);
+            }
+            dString.Append("</tr></thead>");
+            return dString.ToString();
+        }
+        private string GetBody(DataTable dTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<tbody>");
+            foreach (DataRow dRow in dTable.Rows)
+            {
+                dString.Append("<tr class='odd_gradeX'>");
+                for (int dCount = 0; dCount < dTable.Columns.Count; dCount++)
+                {
+                    dString.AppendFormat("<td style=text-align:left>{0}</td>", dRow[dCount]);
+                }
+                dString.Append("</tr>");
+            }
+            dString.Append("</tbody>");
+            return dString.ToString();
+        }
+        private string GetFooter(DataTable dTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<tfoot><tr>");
+            foreach (DataColumn dColumn in dTable.Columns)
+            {
+                dString.AppendFormat("<th>{0}</th>", dColumn.ColumnName);
+            }
+            dString.Append("</tr></tfoot>");
+            return dString.ToString();
+        }
+        public class view_rec
+        {
+
+            public string penalty_dt { get; set; }
+            public string trans_id { get; set; }
+            public string pnlt_amt { get; set; }
+           
+
+        }
+        public List<view_rec> view_rec_data { get; set; }
+
+        [WebMethod(EnableSession = true)]
+        public static List<view_rec> view_dtls(string input)
+        {
+            HRM_Service.ServiceClient obj;
+
+
+            List<view_rec> view_rec_leave = new List<view_rec>();
+            obj = new HRM_Service.ServiceClient();
+            DataTable ds = new DataTable();
+            
+            ds = obj.proc_hrm_common_select("320", "3", edate);
+            try
+            {
+                if (ds.Rows.Count > 0)
+                {
+                    foreach (DataRow dr in ds.Rows)
+                    {
+                        view_rec_leave.Add(new view_rec()
+                        {
+                            penalty_dt = dr["pty_date"].ToString(),
+                            trans_id = dr["trans_id"].ToString(),
+                            pnlt_amt = dr["pty_amt"].ToString(),
+                            
+
+
+                        });
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+            }
+            return view_rec_leave;
+
+        }
+        [WebMethod(EnableSession = true)]
+        protected void BtnExport_Click(object sender, EventArgs e)
+
+        {
+
+            HRM_Service.ServiceClient obj;
+            obj = new HRM_Service.ServiceClient();
+            DataTable ds = new DataTable();
+           
+            ds = obj.proc_hrm_common_select("320", "3", edate);
+
+            if (ds.Rows.Count > 0)
+            {
+                DataTableToHTMLTable(ds);
+                // exporttoexcel("Transfer_Automation");
+                DateTime dt = DateTime.Now;
+                string date = dt.ToString("MM/dd/yyyy");
+                string fname = "authorized signatory penalty report";
+                System.IO.StringWriter tw = new System.IO.StringWriter();
+                System.Web.UI.HtmlTextWriter hw = new System.Web.UI.HtmlTextWriter(tw);
+                DataGrid dgGrid = new DataGrid();
+                dgGrid.DataSource = ds;
+                dgGrid.DataBind();
+                //Get the HTML for the control.
+                dgGrid.RenderControl(hw);
+                //Write the HTML back to the browser.
+                //Response.ContentType = application/vnd.ms-excel;
+                Response.ContentType = "application/vnd.ms-excel";
+                Response.AppendHeader("Content-Disposition", "attachment; filename=" + fname.ToString() + date + ".xls");
+                this.EnableViewState = false;
+                Response.Write(tw.ToString());
+                Response.End();
+                Response.Redirect("empprofile_rpt_view/authorized_signatory_penaty_rpt.aspx");
+
+            }
+        }
+
+
+
+        public string DataTableToHTMLTable(DataTable inTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<table id='example' class='display' cellpadding='0' cellspacing='0' border='0'>");
+            dString.Append(GetHeader(inTable));
+            dString.Append(GetBody(inTable));
+            dString.Append("</table>");
+
+            return "";
+        }
+    }
+}
+﻿<%@ Page Title="" Language="C#" MasterPageFile="~/Main.Master" AutoEventWireup="true" CodeBehind="employee_short_penalty_rpt.aspx.cs" Inherits="Ma_AppSuite.empprofile_rpt_view.employee_short_penalty_rpt" %>
+<asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+    <script src="../App_Themes/Theme/assets/js/short_pnlty.js"></script>
+    
+</asp:Content>
+<asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
+     <form id="form2" class="form-horizontal row-border" action="#" runat="server" style="height: 114px">
+        <div class="row">
+            <div class="ma-header  col-md-12">
+                <asp:TextBox ID="txt_br" runat="server" hidden="hidden"></asp:TextBox>
+                <asp:TextBox ID="txt_session" runat="server" hidden="hidden" ></asp:TextBox>
+               <asp:TextBox ID="empdate" runat="server" hidden="hidden" ></asp:TextBox>
+
+            <h3 style="color: #091221"><i class="icon-reorder"></i> EMPLOYEE SHORTLY PENALTY REPORT</h3><br />
+            </div>
+            <br />
+            <br /><br /><br />
+             <div class="form-group align-center">
+             <asp:Button ID="BtnExport" runat="server" Text="Export" CssClass="btn-prop" OnClick="BtnExport_Click" />
+
+             <input id="btn_sal_exit" type="button" value="EXIT" onclick="exit();" class="btn-prop"   />
+                  <br /><br />
+                          
+             </div>
+             <div class="widget-header clonedInput align-left">      
+        <h4><i class="glyphicon glyphicon-th-list"></i> Penalty Report<span class="required"> *</span></h4>
+        </div>
+
+          <div id="Div1" class="clonedInput">
+            <div class="widget-content">
+              <div class="form-group" id="date_range">
+              <div class="ibox-content" id="tbl_d" hidden="hidden">
+                        <div class="ibox-table">
+                            <div class="table-responsive"> 
+                                
+                                <table class="responsive-table table-striped table-bordered table-hover align-center " id="tbl_delrec" style="width: 1200px;">
+                                    <tbody></tbody>
+                                       
+                                </table>
+                                
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                </div> 
+            </div>
+            <br />
+            </div>
+         </form>
+</asp:Content>
+
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using System.Web.Services;
+using System.Data;
+using System.IO;
+
+namespace Ma_AppSuite.empprofile_rpt_view
+{
+    public partial class employee_short_penalty_rpt : System.Web.UI.Page
+    {
+        GHelper.Report.ExcelExport Gobj = new GHelper.Report.ExcelExport();
+        static string usr = "";
+        static string edate = "";
+        static string input = "";
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            string str = Request.QueryString.Get("emp");
+            this.empdate.Text = str.ToString();
+            edate = empdate.Text;
+
+        }
+        private string GetHeader(DataTable dTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<thead><tr>");
+            foreach (DataColumn dColumn in dTable.Columns)
+            {
+                dString.AppendFormat("<th>{0}</th>", dColumn.ColumnName);
+            }
+            dString.Append("</tr></thead>");
+            return dString.ToString();
+        }
+        private string GetBody(DataTable dTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<tbody>");
+            foreach (DataRow dRow in dTable.Rows)
+            {
+                dString.Append("<tr class='odd_gradeX'>");
+                for (int dCount = 0; dCount < dTable.Columns.Count; dCount++)
+                {
+                    dString.AppendFormat("<td style=text-align:left>{0}</td>", dRow[dCount]);
+                }
+                dString.Append("</tr>");
+            }
+            dString.Append("</tbody>");
+            return dString.ToString();
+        }
+        private string GetFooter(DataTable dTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<tfoot><tr>");
+            foreach (DataColumn dColumn in dTable.Columns)
+            {
+                dString.AppendFormat("<th>{0}</th>", dColumn.ColumnName);
+            }
+            dString.Append("</tr></tfoot>");
+            return dString.ToString();
+        }
+        public class view_rec
+        {
+
+            public string penalty_dt { get; set; }
+            public string trans_id { get; set; }
+            public string pnlt_amt { get; set; }
+
+
+        }
+        public List<view_rec> view_rec_data { get; set; }
+
+        [WebMethod(EnableSession = true)]
+        public static List<view_rec> view_dtls(string input)
+        {
+            HRM_Service.ServiceClient obj;
+
+
+            List<view_rec> view_rec_leave = new List<view_rec>();
+            obj = new HRM_Service.ServiceClient();
+            DataTable ds = new DataTable();
+
+            ds = obj.proc_hrm_common_select("320", "4", edate);
+            try
+            {
+                if (ds.Rows.Count > 0)
+                {
+                    foreach (DataRow dr in ds.Rows)
+                    {
+                        view_rec_leave.Add(new view_rec()
+                        {
+                            penalty_dt = dr["pty_date"].ToString(),
+                            trans_id = dr["trans_id"].ToString(),
+                            pnlt_amt = dr["pty_amt"].ToString(),
+
+
+
+                        });
+                    }
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+            }
+            return view_rec_leave;
+
+        }
+        [WebMethod(EnableSession = true)]
+        protected void BtnExport_Click(object sender, EventArgs e)
+
+        {
+
+            HRM_Service.ServiceClient obj;
+            obj = new HRM_Service.ServiceClient();
+            DataTable ds = new DataTable();
+
+            ds = obj.proc_hrm_common_select("320", "4", edate);
+
+            if (ds.Rows.Count > 0)
+            {
+                DataTableToHTMLTable(ds);
+                // exporttoexcel("Transfer_Automation");
+                DateTime dt = DateTime.Now;
+                string date = dt.ToString("MM/dd/yyyy");
+                string fname = "employee shortly penalty report";
+                System.IO.StringWriter tw = new System.IO.StringWriter();
+                System.Web.UI.HtmlTextWriter hw = new System.Web.UI.HtmlTextWriter(tw);
+                DataGrid dgGrid = new DataGrid();
+                dgGrid.DataSource = ds;
+                dgGrid.DataBind();
+                //Get the HTML for the control.
+                dgGrid.RenderControl(hw);
+                //Write the HTML back to the browser.
+                //Response.ContentType = application/vnd.ms-excel;
+                Response.ContentType = "application/vnd.ms-excel";
+                Response.AppendHeader("Content-Disposition", "attachment; filename=" + fname.ToString() + date + ".xls");
+                this.EnableViewState = false;
+                Response.Write(tw.ToString());
+                Response.End();
+                Response.Redirect("empprofile_rpt_view/employee_short_penalty_rpt.aspx");
+
+            }
+        }
+
+
+
+        public string DataTableToHTMLTable(DataTable inTable)
+        {
+            System.Text.StringBuilder dString = new System.Text.StringBuilder();
+            dString.Append("<table id='example' class='display' cellpadding='0' cellspacing='0' border='0'>");
+            dString.Append(GetHeader(inTable));
+            dString.Append(GetBody(inTable));
+            dString.Append("</table>");
+
+            return "";
+        }
+    }
+}
