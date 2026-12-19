@@ -1,37 +1,50 @@
 [HttpGet]
-public IActionResult ViewWarningDoc(string id)
+public async Task<IActionResult> ViewWarningDoc(string id)
 {
     // employee code ONLY from the session, never from the browser
     var empCode = HttpContext.Session.GetString("EmpCode");
+
     if (string.IsNullOrEmpty(empCode) || string.IsNullOrEmpty(id))
         return NotFound();
 
-    using (var con = new OracleConnection(_connectionString))          // your connection
-    using (var cmd = new OracleCommand("PROC_HRMS_EMP_PROFILE_MVC", con)) // your proc name
+    // SAME call getAPIData makes, with flag 225
+    string json = await CallYourApi("EMP_PROFILE_MVC^225|" + empCode + "~" + id);
+
+    if (string.IsNullOrWhiteSpace(json))
+        return NotFound();
+
+    using var doc = System.Text.Json.JsonDocument.Parse(json);
+    var root = doc.RootElement;
+
+    if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
+        root.TryGetProperty("RESP", out var resp))
+        root = resp;
+
+    if (root.ValueKind != System.Text.Json.JsonValueKind.Array || root.GetArrayLength() == 0)
+        return NotFound();
+
+    var row = root[0];                     // '222' (no document) has no DOC_UPLD, so this returns NotFound
+
+    string b64 = null, name = "Warning Document.pdf";
+
+    if (row.ValueKind == System.Text.Json.JsonValueKind.Object)
     {
-        cmd.CommandType = CommandType.StoredProcedure;
-        cmd.Parameters.Add("p_flag", OracleDbType.Varchar2).Value = "225";
-        cmd.Parameters.Add("p_input", OracleDbType.Varchar2).Value = empCode + "~" + id;
-        cmd.Parameters.Add("p_as_outresult", OracleDbType.RefCursor, ParameterDirection.Output);
-
-        con.Open();
-
-        using (var rdr = cmd.ExecuteReader())
+        foreach (var p in row.EnumerateObject())
         {
-            // no document: the proc returns a single column ('222')
-            if (!rdr.Read() || rdr.FieldCount < 2)
-                return NotFound();
-
-            byte[] bytes;
-            using (var blob = rdr.GetOracleBlob(0))
-                bytes = blob.Value;
-
-            var name = Path.GetFileName(rdr.GetString(1));
-
-            Response.Headers["X-File-Name"] = name;
-            Response.Headers["Access-Control-Expose-Headers"] = "X-File-Name";
-
-            return File(bytes, "application/pdf");
+            if (p.Name.Equals("DOC_UPLD", StringComparison.OrdinalIgnoreCase))
+                b64 = p.Value.GetString();
+            else if (p.Name.Equals("DOC_NAME", StringComparison.OrdinalIgnoreCase))
+                name = System.IO.Path.GetFileName(p.Value.GetString());
         }
     }
+
+    if (string.IsNullOrEmpty(b64))
+        return NotFound();
+
+    var bytes = Convert.FromBase64String(b64);
+
+    Response.Headers["X-File-Name"] = name;
+    Response.Headers["Access-Control-Expose-Headers"] = "X-File-Name";
+
+    return File(bytes, "application/pdf");
 }
