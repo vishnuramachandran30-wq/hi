@@ -1679,76 +1679,41 @@
     // ==========================================
     // DISCIPLINARY DOCUMENT (flag 225)
     // ==========================================
-    // Request : EMP_PROFILE_MVC^225|empCode~docId
-    // Response: first row -> column 0 = file data (base64), column 1 = file name
+    // The file is NOT sent through the JSON getAPIData flow (a BLOB does not
+    // survive it). A separate controller action returns the PDF bytes:
+    //   GET <controller>/ViewWarningDoc?id=<docId>
+    // The server takes the employee code from the session.
 
     async function OpenDisciplinaryDoc(id) {
 
+        const url = GetLink().replace("getAPIData", "ViewWarningDoc")
+            + "?id=" + encodeURIComponent(id);
+
         try {
 
-            const response = await $.ajax({
+            const response = await fetch(url, { credentials: "same-origin" });
 
-                type: "GET",
-                url: GetLink(),
-                data: { datas: PROFILE_FLAG + "^225|" + empCode + "~" + id },
-                dataType: "text"
-
-            });
-
-            const rows = NormalizeRows(ParseApiResponse(response));
-
-            if (!rows.length) {
+            if (!response.ok) {
 
                 showSwalAlert("No Data Found", "info");
                 return;
 
             }
 
-            const row = rows[0];
-            const vals = Array.isArray(row) ? row : Object.values(row);
+            const blob = await response.blob();
 
-            const raw = vals[0];
-            const fileName = String(vals[1] || "document.pdf");
-
-            if (!raw) {
+            if (!blob.size) {
 
                 showSwalAlert("No Data Found", "info");
                 return;
 
             }
 
-            // Convert the blob coming from flag 225 into bytes.
-            // Supports: base64 string, data URL, or an array of byte numbers.
-            let bytes;
+            const pdfBlob = new Blob([blob], { type: "application/pdf" });
+            const blobUrl = URL.createObjectURL(pdfBlob);
 
-            if (Array.isArray(raw)) {
+            const fileName = response.headers.get("X-File-Name") || "Warning Document.pdf";
 
-                bytes = new Uint8Array(raw);
-
-            } else {
-
-                let b64 = String(raw).trim();
-
-                const comma = b64.indexOf("base64,");
-                if (comma !== -1) {
-                    b64 = b64.substring(comma + 7);
-                }
-
-                b64 = b64.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/");
-
-                const bin = atob(b64);
-                bytes = new Uint8Array(bin.length);
-
-                for (let i = 0; i < bin.length; i++) {
-                    bytes[i] = bin.charCodeAt(i);
-                }
-
-            }
-
-            const blob = new Blob([bytes], { type: "application/pdf" });
-            const url = URL.createObjectURL(blob);
-
-            // Show the PDF inside the popup
             $("#pvTitle").text(fileName);
 
             const body = $("#pvBody").empty();
@@ -1758,14 +1723,14 @@
                     .css({ textAlign: "right", marginBottom: "8px" })
                     .append(
                         $("<a>")
-                            .attr({ href: url, target: "_blank" })
+                            .attr({ href: blobUrl, target: "_blank" })
                             .addClass("profile-view-btn")
                             .css({ textDecoration: "none", marginRight: "6px" })
                             .text("Open in new tab")
                     )
                     .append(
                         $("<a>")
-                            .attr({ href: url, download: fileName })
+                            .attr({ href: blobUrl, download: fileName })
                             .addClass("profile-view-btn")
                             .css({ textDecoration: "none" })
                             .text("Download")
@@ -1774,14 +1739,12 @@
 
             body.append(
                 $("<iframe>")
-                    .attr({ src: url, title: fileName })
+                    .attr({ src: blobUrl, title: fileName })
                     .css({ width: "100%", height: "70vh", border: "1px solid var(--p-border)" })
             );
 
             $("#viewModal").css("display", "flex");
-
-            // free the memory when the popup is closed
-            $("#viewModal").data("blobUrl", url);
+            $("#viewModal").data("blobUrl", blobUrl);
 
         } catch (error) {
 
@@ -1792,7 +1755,6 @@
 
     }
 
-    // Popup close: X button, click on dark area, Esc key
     function CloseViewModal() {
 
         const modal = $("#viewModal");
