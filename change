@@ -1,826 +1,706 @@
-@model AppSuiteMVC.Models.MenuModel.MenuListModel
-@using Microsoft.AspNetCore.Http
-@inject IHttpContextAccessor httpContextAccessor
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MANAPPURAM APPSUITE</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    @*    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    *@
-    <link rel="stylesheet" href="~/css/Megadrop.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/index.css">
-    @*    <link rel="stylesheet" href="~/css/menuicon.css">
-    *@
-    <script src="~/js/projectscript.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.2/rollups/aes.js" integrity="sha256-/H4YS+7aYb9kJ5OKhFYPUjSJdrtV6AeyJOtTkw6X72o=" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-
-    <style>
-            .navbar {
-                position: fixed;
-            }
-
-            .submenu_content {
-                margin-top: 5px;
-                padding: 0px 33px;
-                max-height: 0;
-                overflow: hidden;
-                transition: max-height 0.2s ease-out;
-                background-color: transparent;
-                /*            font-size:smaller;
-                            */ color: lightblue;
-                font-weight: 400;
-                font-size: 0.7vw;
-                height: auto;
-            }
-
-            .submenu_link:hover {
-                color: black;
-                /*            background-color: #03a6a6;
-                            */ font-weight: 400;
-                width: 100%;
-                padding-left: 0px;
-                transition: left 0.7s;
-                cursor: pointer;
-            }
-
-            .submenu_link {
-                height: 30px;
-                padding-left: 2px;
-            }
-
-                .submenu_link span {
-                    padding-left: 4px;
-                }
-
-            .submenu_a, submenu_a:hover, submenu_a:active, submenu_a:focus {
-                text-decoration: none;
-                color: inherit;
-            }
-
-                .submenu_a:hover {
-                    color: black;
-                }
-
-            /*==================== CORPORATE ALERT ====================*/
-
-            #employeeAlertModal {
-                font-family: "Segoe UI", sans-serif;
-            }
-
-            .modal-xl {
-                max-width: 70% !important;
-            }
-
-            /* Modal */
-
-            #employeeAlertModal .modal-content {
-                border: none;
-                border-radius: 12px;
-                overflow: hidden;
-                box-shadow: 0 15px 40px rgba(0,0,0,.15);
-            }
-
-            /* Header */
-
-            .corporate-alert-header {
-                background: linear-gradient(135deg,#0f4c81,#1d3557);
-                padding: 15px 20px !important;
-                border-bottom: none !important;
-            }
-
-                .corporate-alert-header .modal-title {
-                    font-family: "Segoe UI", sans-serif;
-                    font-size: 20px !important;
-                    font-weight: 600;
-                    color: #fff;
-                    margin: 0;
-                    letter-spacing: .3px;
-                }
-
-            /* Remove Close */
-
-            .btn-close {
-                display: none !important;
-            }
-
-            /* Body */
-
-            #employeeAlertModal .modal-body {
-                padding: 15px;
-                background: #f8fafc;
-            }
-
-            /* Table */
-
-            .alert-table {
-                margin-bottom: 0;
-                background: white;
-                border-radius: 8px;
-                overflow: hidden;
-            }
-
-                /* Header Row */
-
-                .alert-table thead th {
-                    background: #edf2f7 !important;
-                    color: #2d3748 !important;
-                    font-size: 13px !important;
-                    font-weight: 600 !important;
-                    padding: 12px !important;
-                    text-align: center;
-                    border: 1px solid #dee2e6;
-                }
-
-                /* Data */
-
-                .alert-table tbody td {
-                    font-size: 13px !important;
-                    color: #4a5568 !important;
-                    padding: 14px !important;
-                    border: 1px solid #e2e8f0;
-                    vertical-align: middle;
-                }
-
-            /* Alert Message */
-
-            .alert-message {
-                font-size: 13px !important;
-                font-weight: 500;
-                color: #2d3748 !important;
-                line-height: 1.6;
-            }
-
-            /* Link */
-
-            .alert-link {
-                display: inline-block;
-                background: #0d6efd;
-                color: white !important;
-                text-decoration: none;
-                padding: 6px 12px;
-                border-radius: 4px;
-                font-size: 12px;
-                font-weight: 600;
-            }
-
-                .alert-link:hover {
-                    background: #084298;
-                    color: white !important;
-                }
-
-            /* Type Badge */
-
-            .alert-type {
-                background: #fff3cd;
-                color: #856404;
-                border-radius: 20px;
-                padding: 4px 10px;
-                font-size: 12px;
-                font-weight: 600;
-            }
-
-            /* Block Status */
-
-            .block-status {
-                color: #dc3545;
-                font-weight: 600;
-                font-size: 13px;
-            }
-
-            /* Hover */
-
-            .alert-table tbody tr:hover {
-                background: #f8fafc;
-            }
-
-            /* Modal Animation */
-
-            .modal-content {
-                animation: popupFade .3s ease;
-            }
-
-            @@keyframes popupFade {
-                from {
-                    opacity: 0;
-                    transform: translateY(-15px);
-                }
-
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-        /* Professional Employee Name Dropdown */
-
-        .navbar_content .employee-dropdown {
-            position: relative;
-            width: auto;
-            height: auto;
-            float: none;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        /* Employee Name */
-
-        .employee-dropdown-toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 8px;
-            color: #000 !important;
-            font-family: 'Inter', sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none !important;
-            white-space: nowrap;
-            cursor: pointer;
-            background: transparent;
-            border: none;
-        }
-
-        /* Name Black Color */
-
-        .employee-name {
-            color: #000 !important;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.1px;
-        }
-
-        /* Dropdown Arrow */
-
-        .dropdown-arrow {
-            font-size: 10px;
-            color: #000 !important;
-            transition: transform 0.2s ease;
-        }
-
-        .employee-dropdown-toggle[aria-expanded="true"] .dropdown-arrow {
-            transform: rotate(180deg);
-        }
-
-        /* Hover */
-
-        .employee-dropdown-toggle:hover {
-            color: #000 !important;
-            background: #f3f4f6;
-            border-radius: 5px;
-        }
-
-        /* Dropdown Menu */
-
-        .employee-dropdown-menu {
-            min-width: 220px;
-            width: max-content;
-            height: auto;
-            padding: 6px 0;
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 7px;
-            box-shadow: 0 5px 18px rgba(0,0,0,0.12);
-            z-index: 1050;
-        }
-
-            /* Dropdown Items */
-
-            .employee-dropdown-menu .dropdown-item {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 10px 15px;
-                color: #222;
-                font-size: 12px;
-                font-weight: 500;
-                cursor: pointer;
-            }
-
-                .employee-dropdown-menu .dropdown-item i {
-                    font-size: 17px;
-                    color: #555;
-                }
-
-                /* Hover Effect */
-
-                .employee-dropdown-menu .dropdown-item:hover {
-                    background-color: #f3f4f6;
-                    color: #000;
-                }
-
-            .employee-dropdown-menu .dropdown-divider {
-                margin: 4px 0;
-            }
-    </style>
-    <script type="text/javascript">
-
-
-            window.onload = function() {
-                preventBack();
-            };
-            function preventBack() {
-                window.history.forward();
-            }
-
-            setTimeout("preventBack()", 0);
-            window.onunload = function() {
-                null
-            };
-
-
-    </script>
-</head>
-<body>
-    <header>
-        <nav class="navbar">
-            <div class="logo_item">
-                <i class="bx bx-menu" id="sidebarOpen"></i>
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfRDZab3WsjZsEqK6j3ysMXSKrsOStieYemw&usqp=CAU" alt="">
-                <a href="#" style="text-decoration:none"> <h5 style="color:black ; padding:0; margin:0; letter-spacing:1px; font-size:medium; " class="d-sm-none d-md-block d-none d-sm-block">MANAPPURAM APPSUITE</h5></a>
-            </div>
-            <div class="navbar_content">
-                <div onclick="loadDashBoard()"> <a><i class='bx bx-home'></i></a></div>
-                <i class='bx bx-sun' id="darkLight"></i>
-                <i class='bx bx-bell'></i>
-                <!-- Employee Profile Image -->
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyu6SQca-TBrVXH71O_rfpKsGe1vxUiqLwPQ&usqp=CAU"
-                     alt="Employee Profile"
-                     class="profile"
-                     onclick="loadDashBoard()"
-                     style="cursor:pointer;" />
-
-                <!-- Employee Name Dropdown -->
-                <div class="dropdown employee-dropdown">
-
-                    <a href="#"
-                       class="employee-dropdown-toggle"
-                       id="employeeDropdown"
-                       role="button"
-                       data-bs-toggle="dropdown"
-                       aria-expanded="false">
-
-                        <span class="employee-name">
-                            @httpContextAccessor.HttpContext.Session.GetString("EmpName")
-                        </span>
-
-                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
-
-                    </a>
-
-                    <ul class="dropdown-menu dropdown-menu-end employee-dropdown-menu"
-                        aria-labelledby="employeeDropdown">
-
-                        <!-- View Employee Profile -->
-                        <li>
-                            <a class="dropdown-item"
-                               href="#"
-                               onclick="loadEmployeeProfile(); return false;">
-
-                                <i class="bx bx-user-circle"></i>
-                                View Employee Profile
-
-                            </a>
-                        </li>
-
-                        <li><hr class="dropdown-divider"></li>
-
-                        <!-- Change Password -->
-                        <li>
-                            <a class="dropdown-item"
-                               href="#"
-                               onclick="loadChangePW(); return false;">
-
-                                <i class="bx bx-lock-open"></i>
-                                Change Password
-
-                            </a>
-                        </li>
-
-                        <li><hr class="dropdown-divider"></li>
-
-                        <!-- Logout -->
-                        <li>
-                            <a class="dropdown-item"
-                               href="#"
-                               onclick="logout(); return false;">
-
-                                <i class="bx bx-log-out"></i>
-                                Logout
-
-                            </a>
-                        </li>
-
-                    </ul>
-
-                </div>
-               
-        </nav>
-    </header>
-
-
-    <nav class="sidebar" style="height:100%">
-        <div class="menu_content">
-            <ul class="menu_items">
-                @foreach (var item in Model.M_NAME)
-                {
-                    <li class="item">
-                        <div href="#" id=@Html.DisplayFor(modelItem => item.MENU_ID) class="nav_link">
-                            <span class="navlink_icon">
-                                <i class='bx bx-notepad'></i>
-                            </span>
-                            <span class="navlink">@Html.DisplayFor(modelItem => item.MENU_NAME)</span>
-                            <i class="bx bx-chevron-right arrow-left" style=" padding-top: 10px;"></i>
-                        </div>
-                        <div class="submenu_content">
-                            @foreach (var subitem in Model.S_NAME)
-                            {
-                                if (subitem.MAIN_MENU_ID == item.MENU_ID)
-                                {
-                                    <div class="submenu_link">
-                                        <a id=@Html.DisplayFor(modelItem => subitem.LINK) class="submenu_a" onclick="load_internalPage(id);"><i class="fa fa-circle" style="font-size:8px;padding-left:3px" id=@Html.DisplayFor(modelItem => subitem.SUBMENU_ID)></i><span> @Html.DisplayFor(modelItem => subitem.SUBMENU_NAME) </span></a>
-                                    </div>
-                                }
-                            }
-                        </div>
-                    </li>
-                }
-
-            </ul>
+@{
+    ViewData["Title"] = "";
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="@Url.Content("~/css/empprofile-print.css")" media="print" />
+
+<style>
+    @@page { size: A4 landscape; margin: 8mm; }
+    .ep { --ep-accent:#12908e; --ep-accent-dark:#0c6e6c; --ep-ink:#1f2937; --ep-muted:#6b7280; --ep-line:#e5e7eb; --ep-bg:#f6f8fa;
+          color: var(--ep-ink); padding: 18px 2px 40px; }
+    .ep * { box-sizing: border-box; }
+
+    .ep-crumbs { font-size: 12px; color: var(--ep-muted); margin: 4px 0 10px; }
+    .ep-crumbs a { color: var(--ep-accent-dark); text-decoration: none; }
+    .ep-crumbs span { margin: 0 6px; }
+    .ep-h1 { font-size: 22px; font-weight: 600; margin: 0 0 14px; color: #091221; }
+
+    /* search */
+    .ep-search { background: #fff; border: 1px solid var(--ep-line); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;
+                 display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    .ep-search label { display: block; font-size: 12px; color: var(--ep-muted); margin-bottom: 4px; }
+    .ep-search input { height: 40px; width: 260px; max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; font-size: 14px; background: #fff; }
+    .ep-search input:focus { outline: none; border-color: var(--ep-accent); box-shadow: 0 0 0 3px rgba(18,144,142,.15); }
+    .ep-btn { height: 40px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--ep-accent); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .4px; cursor: pointer; }
+    .ep-btn:hover { background: var(--ep-accent-dark); }
+    .ep-btn[disabled] { opacity: .6; cursor: default; }
+
+    /* profile header */
+    .ep-profile { background: linear-gradient(135deg, #12908e 0%, #0c6e6c 100%); color: #fff; border-radius: 14px; padding: 20px 22px;
+                  display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 18px; grid-column: 1 / -1; }
+    .ep-avatar { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.6);
+                 display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; flex: 0 0 auto; }
+    .ep-pname { font-size: 20px; font-weight: 600; margin: 0 0 2px; }
+    .ep-psub { font-size: 13px; opacity: .9; }
+    .ep-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ep-chip { background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+    .ep-pgrid { margin-left: auto; display: grid; grid-template-columns: repeat(2, minmax(130px, auto)); gap: 8px 28px; font-size: 12px; }
+    .ep-pgrid b { display: block; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; opacity: .75; }
+
+    /* cards */
+    #epSections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .ep-card { background: #fff; border: 1px solid var(--ep-line); border-radius: 12px; grid-column: 1 / -1; box-shadow: 0 1px 2px rgba(0,0,0,.04); overflow: hidden; }
+    .ep-card.half { grid-column: auto; }
+    .ep-card-h { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--ep-line); cursor: pointer; user-select: none; }
+    .ep-card-h h4 { margin: 0; font-size: 14px; font-weight: 600; color: #091221; }
+    .ep-card-h h4::before { content: ""; display: inline-block; width: 4px; height: 14px; background: var(--ep-accent); border-radius: 2px; margin-right: 10px; vertical-align: -2px; }
+    .ep-badge { background: #e6f4f4; color: var(--ep-accent-dark); border-radius: 999px; font-size: 11px; font-weight: 600; padding: 1px 9px; }
+    .ep-badge:empty { display: none; }
+    .ep-chev { margin-left: auto; width: 8px; height: 8px; border-right: 2px solid #9ca3af; border-bottom: 2px solid #9ca3af; transform: rotate(45deg); transition: transform .15s; }
+    .ep-card.collapsed .ep-chev { transform: rotate(-45deg); }
+    .ep-card.collapsed .ep-card-b { display: none; }
+    .ep-card.collapsed .ep-card-h { border-bottom: 0; }
+    .ep-card-b { padding: 16px 18px; }
+    .ep-muted { color: var(--ep-muted); font-size: 13px; }
+
+    /* key / value grid */
+    .ep-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 22px; }
+    .ep-kv-item.wide { grid-column: 1 / -1; }
+    .ep-k { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--ep-muted); margin-bottom: 2px; }
+    .ep-v { display: block; font-size: 14px; font-weight: 500; word-break: break-word; }
+    .ep-v.empty { color: #c0c4cc; font-weight: 400; }
+
+    /* tables */
+    .ep-tw { overflow-x: auto; margin: -4px -6px; padding: 4px 6px; }
+    .ep-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ep-t th { background: #f3f4f6; color: #374151; text-align: left; font-weight: 600; font-size: 12px; padding: 9px 12px; white-space: nowrap; border-bottom: 1px solid var(--ep-line); }
+    .ep-t td { padding: 9px 12px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+    .ep-t tbody tr:nth-child(even) { background: #fafbfc; }
+    .ep-t tbody tr:hover { background: #f0f9f9; }
+    .ep-t td.empty { color: #c0c4cc; }
+    .ep-link { color: var(--ep-accent-dark); cursor: pointer; font-size: 12px; text-decoration: underline; }
+    .ep-vbtn { border: 1px solid var(--ep-accent); background: #fff; color: var(--ep-accent-dark); border-radius: 6px; font-size: 12px; font-weight: 600; padding: 3px 12px; cursor: pointer; }
+    .ep-vbtn:hover { background: var(--ep-accent); color: #fff; }
+    .ep-printhead { display: none; }
+    .ep-hide { display: none; }
+    .ep-longtd { max-width: 420px; word-wrap: break-word; }
+    .ep-note { margin-top: 12px; padding: 8px 12px; background: #fff8e6; border-left: 3px solid #f5b400; font-size: 12px; border-radius: 4px; }
+
+    #epLoader { display: none; text-align: center; padding: 30px; color: var(--ep-muted); }
+    #epLoader i { display: inline-block; width: 22px; height: 22px; border: 3px solid #d7eeee; border-top-color: var(--ep-accent); border-radius: 50%; animation: epspin .8s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @@keyframes epspin { to { transform: rotate(360deg); } }
+
+    @@media (max-width: 900px) {
+        #epSections { grid-template-columns: 1fr; }
+        .ep-card.half { grid-column: 1 / -1; }
+        .ep-pgrid { margin-left: 0; width: 100%; }
+    }
+</style>
+
+<div class="ep col-md-12">
+    <div class="ep-printhead">
+        <img src="@Url.Content("~/images/AssetLiabilityLogo.png")" alt="Manappuram Finance Limited" />
+        <div class="ep-printtitle">
+            <div class="ep-printapp">MANAPPURAM APPSUITE</div>
+            <div class="ep-printname">Employee Profile View</div>
         </div>
+        <div class="ep-printtime"><b>Date &amp; Time :</b> <span id="epPrintTime"></span></div>
+    </div>
+    <div class="ep-crumbs"><a href="@Url.Action("Dashboard", "Home")">Dashboard</a><span>/</span>Employee Profile View</div>
+    <h1 class="ep-h1">Employee Profile View</h1>
 
-
-    </nav>
-
-
-    <!-------------------------------------------------------- Alert Popup --------------------------------------------->
-    <div class="modal fade"
-         id="employeeAlertModal"
-         tabindex="-1"
-         aria-hidden="true"
-         data-bs-backdrop="static"
-         data-bs-keyboard="false">
-
-        <div class="modal-dialog modal-xl modal-dialog-centered">
-
-            <div class="modal-content alert-modal-custom">
-
-                <div class="modal-header corporate-alert-header">
-                    <h4 class="modal-title">
-                        <i class="fas fa-bell me-2"></i>
-                        Employee Pending Work Alerts
-                    </h4>
-                </div>
-
-                <div class="modal-body">
-
-                    <table class="table table-bordered alert-table">
-
-                        <thead>
-                            <tr>
-                                <th>Alert Message</th>
-                                <th>Link</th>
-                                <th>Exit Block Cause</th>
-                                <th>Type</th>
-                                <th>Block Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="tblAlertBody">
-
-                            <tr>
-                                <td class="alert-message">
-                                    The appointment order completion steps are pending for newly joined employees.
-                                    Please complete the process.
-                                </td>
-
-                                <td>
-                                    <a href="#" class="alert-link">
-                                        Update Now
-                                    </a>
-                                </td>
-
-                                <td>952040</td>
-
-                                <td>
-                                    <span class="alert-type">Monetary</span>
-                                </td>
-
-                                <td class="block-status">
-                                    Module Blocked
-                                </td>
-
-                            </tr>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
+    <div class="ep-search">
+        <div>
+            <label for="txt_empid">Employee Code</label>
+            <input type="text" maxlength="6" id="txt_empid" autocomplete="off" placeholder="Enter Employee Code" inputmode="numeric" />
         </div>
-
+        <button type="button" class="ep-btn" id="btn_search">SEARCH</button>
     </div>
 
-    <!-------------------------------------------------------- Alert Popup end--------------------------------------------->
-    <div class="megadrop"> <div class="col"> @RenderBody()</div></div>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+    <div id="epLoader"><i></i>Loading employee details...</div>
+    <div id="epSections"></div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/empprofile-common.js")"></script>
     <script>
-            function loadChangePW() {
-
-                var baselink = '@ViewData["baseurl"]';
-
-                document.location.href = baselink + "MaaPortal/changePassword";
-            }
-
-
-    </script>
-    <script>
-
-            //---------------------------------------ALERT ONLOAD--------------------------------------
-
-        
-
-            window.onload = function Loadfunction() {
-                PostDataAPICall();
-
-            }
-
-
-
-            function PostDataAPICall() {
-                debugger;
-
-                const EmpCode = '@ViewData["EmpCode"]';
-
-               
-
-                indata = 'GET_ALERT^' + EmpCode;
-
-                var response = '';
-
-                var _link = '';
-                if (document.location.hostname == 'localhost') { _link = "/EarlyGoing/postAPIData"; }
-                else { var root = '@ViewData["root"]'; _link = "/" + root + "/EarlyGoing/postAPIData"; }
-
-                const a = "";
-                $.ajax({
-                    type: "POST",
-                    url: _link,
-                    data: { datas: indata },
-                    async: false,
-                    success: function(response) {
-
-                        var result = typeof response === "string"
-                            ? JSON.parse(response)
-                            : response;
-
-                        var count = result[0].RES;
-                        alert(count);
-
-                        if (count == 2) {
-
-                            var alertModal = new bootstrap.Modal(
-                                document.getElementById('employeeAlertModal')
-                            );
-
-                            alertModal.show();
-                        }
-                        else {
-
-                        }
-                    },
-
-                    error: function(response) {
-                        check = 0;
-
-                    }
-                });
-            }
-
-            //--------------------------------------------------LOAD END---------------------------------------
-
-            function load_internalPage(id_link) {
-                var _link = '';
-                if (document.location.hostname == 'localhost') {
-                    _link = id_link;
-
-                }
-                else {
-                    var root = '@ViewData["root"]'; _link = "/" + root + id_link;
-
-                }
-
-                window.location.href = _link;
-            }
-            //--------------------------------------SUBMENU LOADING------------------------------------
-
-
-
-            // Call the renderData function to display data
-            function render(id) {
-                $("ul.mainmenu-list").remove();
-                $("div.dcontainer1").remove();
-                $("div.dcontainer2").remove();
-                $("div.pagecontiner").remove();
-
-                renderData(id);
-                //renderData1(id);
-                //renderData2(id);
-            }
-            function cleardata() {
-                $("div.dropdown").remove();
-            }
-
-            //-----------------------------------------------------------------------------------------
-
-            const body = document.querySelector("body");
-            const darkLight = document.querySelector("#darkLight");
-            const sidebar = document.querySelector(".sidebar");
-            const submenuItems = document.querySelectorAll(".submenu_item");
-            const sidebarOpen = document.querySelector("#sidebarOpen");
-            const sidebarClose = document.querySelector(".collapse_sidebar");
-            sidebarExpand = document.querySelector(".expand_sidebar");
-            sidebarOpen.addEventListener("click", () => sidebar.classList.toggle("close"));
-            sidebarClose.addEventListener("click", () => {
-                sidebar.classList.add("close", "hoverable");
-            });
-            sidebarExpand.addEventListener("click", () => {
-                sidebar.classList.remove("close", "hoverable");
-            });
-            sidebar.addEventListener("mouseenter", () => {
-                if (sidebar.classList.contains("hoverable")) {
-                    sidebar.classList.remove("close");
-                }
-            });
-            sidebar.addEventListener("mouseleave", () => {
-                if (sidebar.classList.contains("hoverable")) {
-                    sidebar.classList.add("close");
-                }
-            });
-            darkLight.addEventListener("click", () => {
-                body.classList.toggle("dark");
-                if (body.classList.contains("dark")) {
-                    document.setI
-                    darkLight.classList.replace("bx-sun", "bx-moon");
-                } else {
-
-                    darkLight.classList.replace("bx-moon", "bx-sun");
-                }
-            });
-            submenuItems.forEach((item, index) => {
-                item.addEventListener("click", () => {
-                    item.classList.toggle("show_submenu");
-                    submenuItems.forEach((item2, index2) => {
-                        if (index !== index2) {
-                            item2.classList.remove("show_submenu");
-                        }
-                    });
-                });
-            });
-            if (window.innerWidth < 768) {
-                sidebar.classList.add("close");
-            } else {
-                sidebar.classList.remove("close");
-            }
-
-            function getID(id) {
-
-                $.ajax({
-                    url: '@Url.Action("Index")',
-                    type: 'POST',
-                    cache: false,
-                    data: { datas: id }
-                }).done(function() {
-                });
-            }
-
-            //-------------  Encryption ----------------------------
-
-            function logout() {
-
-                var root = '';
-                var baselink = '@ViewData["baseurl"]';
-
-                if (document.location.hostname == 'localhost') {
-                    window.location.href = "/home/Logout";
-                }
-                else {
-                    root = '@ViewData["root"]';
-                    domainurl = baselink + root;
-                    window.location.href = domainurl + "/Home/Logout";
-                }
-            }
-
-
-
-            function loadloginPage() {
-                root = '@ViewData["root"]';
-                var baselink = '@ViewData["baseurl"]';
-                var domainurl = baselink + root;
-
-                document.location.href = domainurl;
-            }
-
-
-
-    </script>
-    <script src="~/js/projectscript.js"></script>
-    <script>
-
-            // var coll = document.getElementsByClassName("nav_link");
-            // var menuArrow = document.getElementsByClassName("bx bx-chevron-right arrow-left");
-
-            // var i;
-
-            // for (i = 0; i < coll.length; i++) {
-            //     coll[i].addEventListener("click", function () {
-
-            //         var content = this.nextElementSibling;
-            //         if (content.style.maxHeight) {
-            //             content.style.maxHeight = null;
-            //         } else {
-            //             content.style.maxHeight = content.scrollHeight + "px";
-            //         }
-
-            //         menuArrow.classList.toggle("bx bx-chevron-down arrow-left");
-
-
-            //     });
-            // }
-
-
-
-            // Replace your toggle code here:
-            const menuLinks = document.querySelectorAll('.nav_link');
-
-            menuLinks.forEach(link => {
-                link.addEventListener('click', function() {
-                    const submenuContent = this.nextElementSibling;
-
-                    const isOpen = submenuContent.style.maxHeight && submenuContent.style.maxHeight !== '0px';
-
-                    document.querySelectorAll('.submenu_content').forEach(sc => {
-                        sc.style.maxHeight = null;
-                    });
-
-                    if (!isOpen) {
-                        submenuContent.style.maxHeight = submenuContent.scrollHeight + "px";
-                    }
-                });
-            });
-
-            // rest of your scripts...
-    </script>
-
-
-</script>
-
-<script>
-        function loadDashBoard() {
-            let ecode = '@Model.EmpCode';
-
-            var _link = '';
-            if (document.location.hostname == 'localhost') {
-                _link = "/Home/Dashboard?session=";
-            }
-            else {
-                var root = '@ViewData["root"]'; _link = "/" + root + "/Home/Dashboard?session=";
-            }
-            window.location.href = _link;
-
+    (function () {
+        // ---------- CONFIG ----------
+        const GET_URL  = '@Url.Action("getAPIData", "EmpProfile")';
+        const HOME_URL = '@Url.Action("Dashboard", "Home")';
+
+        // flags from PROC_HRMS_EMP_PROFILE_MVC (sent as flag^empid, the controller adds the session user)
+        const F = {
+            access: '29', personal: '70',
+            salary: '69', bank: '68', org: '71', edu: '72', tfr: '118', prom: '119', train: '120',
+            course: '121', disc: '122', ref: '211', status: '233', staff: '236', leave: '201',
+            famocc: '4', bldspo: '5', penalty: '1', irreg: '2', rdfd: '3', termination: '6',
+            cust: '7', caution: '8', watch: '13'
+        };
+
+        // the View buttons ask the server for a signed link (employee + dates are locked inside it)
+        const LINK_URL = '@Url.Action("ReportLink", "EmpProfile")';
+        const KINDS = { leave: 'leave', authorized: 'auth', shortly: 'short', cust: 'cust' };
+
+        // ---------- SECTIONS ----------
+        // kv  = label/value cards built from the single flag-70 row by column position
+        // api = a table (or kv when kv:true) straight from an API flag
+        const SECTIONS = [
+            { id: 'status', title: 'Employment Status', type: 'api', flag: F.status, kv: true, hideIfEmpty: true },
+            { id: 'personal', title: 'Personal Details', type: 'kv', fields: [
+                ['Gender', 7], ['Marital Status', 8], ['Date of Birth', 9], ['Contact No', 10], ['Email ID', 11],
+                ['Aadhar No', 19], ['PAN No', 20], ['UAN No', 21], ['PF Wage', 22], ['ESI No', 28], ['Blood Group', 30] ] },
+            { id: 'emerg', title: 'Emergency Contacts', type: 'kv', fields: [
+                ['Father Name', 15], ['Residency Phone Number', 16], ['Contact Number', 17] ] },
+            { id: 'perm', title: 'Permanent Address', type: 'kv', half: true, fields: [
+                ['Address', 12, true], ['Pincode', 13], ['Post Office', 14], ['Residence', 29] ] },
+            { id: 'pres', title: 'Present Address', type: 'kv', half: true, fields: [
+                ['Address', 24, true], ['Pincode', 25], ['Post Office', 26], ['Residence', 27] ] },
+            { id: 'famocc', title: 'Family Members Occupation', type: 'api', flag: F.famocc },
+            { id: 'bldspo', title: 'Blood Relative & Spouse', type: 'api', flag: F.bldspo },
+            { id: 'salary', title: 'Salary Details', type: 'api', flag: F.salary, exGratia: true },
+            { id: 'bank', title: 'Bank Details', type: 'api', flag: F.bank },
+            { id: 'staff', title: 'Staff Account Balance', type: 'api', flag: F.staff },
+            { id: 'rdfd', title: 'RD / FD Details', type: 'api', flag: F.rdfd },
+            { id: 'org', title: 'Previous Employment', type: 'api', flag: F.org },
+            { id: 'edu', title: 'Education Details', type: 'api', flag: F.edu },
+            { id: 'tfr', title: 'Transfer Details', type: 'api', flag: F.tfr },
+            { id: 'prom', title: 'Promotion Details', type: 'api', flag: F.prom },
+            { id: 'train', title: 'Training Details', type: 'api', flag: F.train },
+            { id: 'course', title: 'Course Details', type: 'api', flag: F.course },
+            { id: 'disc', title: 'Disciplinary Details', type: 'api', flag: F.disc },
+            { id: 'ref', title: 'Reference Details', type: 'api', flag: F.ref },
+            { id: 'cust', title: 'Customer Complaints Resolution', type: 'api', flag: F.cust, extraView: 'cust' },
+            { id: 'leave', title: 'Leave Report', type: 'api', flag: F.leave, btn: { 7: 'leave' } },
+            { id: 'irreg', title: 'Irregularities Report', type: 'api', flag: F.irreg },
+            { id: 'penalty', title: 'Penalty Report', type: 'api', flag: F.penalty, btn: { 4: 'authorized', 5: 'shortly' } },
+            { id: 'termination', title: 'Termination Details', type: 'api', flag: F.termination },
+            { id: 'caution', title: 'Caution Details', type: 'api', flag: F.caution, longText: true },
+            { id: 'watch', title: 'Watch List Details', type: 'api', flag: F.watch, longText: true }
+        ];
+
+        // ---------- HELPERS ----------
+        const $sections = document.getElementById('epSections');
+        const $loader = document.getElementById('epLoader');
+        const $btn = document.getElementById('btn_search');
+        let empId = '';
+
+        const { esc, blank } = window.EP;
+        const pretty = k => String(k).replace(/_/g, ' ');
+        const callApi = (flag, indata) => window.EP.callApi(GET_URL, flag, indata);
+
+        const kvValue = v => blank(v) ? '<span class="ep-v empty">—</span>' : '<span class="ep-v">' + esc(v) + '</span>';
+
+        function kvHtml(pairs) {
+            return '<div class="ep-kv">' + pairs.map(p =>
+                '<div class="ep-kv-item' + (p[2] ? ' wide' : '') + '"><span class="ep-k">' + esc(p[0]) + '</span>' + kvValue(p[1]) + '</div>'
+            ).join('') + '</div>';
         }
 
-            function loadEmployeeProfile() {
+        function btnHtml(kind, id) {
+            return '<button type="button" class="ep-vbtn" data-kind="' + kind + '" data-id="' + esc(id) + '">View</button>';
+        }
 
-                var _link = '';
+        function tableHtml(s, rows) {
+            const hide = s.hide || [];
+            const cols = Object.keys(rows[0]).filter((c, i) => !hide.includes(i));
+            let h = '<div class="ep-tw"><table class="ep-t"><thead><tr>';
+            cols.forEach(c => h += '<th>' + esc(pretty(c)) + '</th>');
+            if (s.extraView) h += '<th>View</th>';
+            h += '</tr></thead><tbody>';
+            rows.forEach((r, ri) => {
+                h += '<tr>';
+                Object.values(r).forEach((v, ci) => {
+                    if (hide.includes(ci)) return;
+                    if (s.btn && s.btn[ci]) {
+                        h += '<td>' + (blank(v) ? '<span class="empty">—</span>' : btnHtml(s.btn[ci], v)) + '</td>';
+                    } else if (s.longText && String(v ?? '').length > 100) {
+                        const id = s.id + '_' + ri + '_' + ci;
+                        h += '<td class="ep-longtd">' +
+                             '<span id="' + id + '_short">' + esc(String(v).substring(0, 60)) + '… </span>' +
+                             '<span id="' + id + '_full" class="ep-hide">' + esc(v) + ' </span>' +
+                             '<a class="ep-link" data-toggle-id="' + id + '">Read more</a></td>';
+                    } else {
+                        h += '<td' + (blank(v) ? ' class="empty">—' : '>' + esc(v)) + '</td>';
+                    }
+                });
+                if (s.extraView) h += '<td>' + btnHtml(s.extraView, '') + '</td>';
+                h += '</tr>';
+            });
+            h += '</tbody></table></div>';
 
-                if (document.location.hostname == 'localhost') {
-                    _link = "/Home/EmployeeProfile";
+            if (s.exGratia) {
+                const has = rows.some(r => String(Object.values(r)[0] ?? '').trim().replace(/[-_ ]/g, '').toLowerCase() === 'exgratia');
+                if (has) h += '<div class="ep-note">Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC.</div>';
+            }
+            return h;
+        }
+
+        function shell(s) {
+            return '<section class="ep-card' + (s.half ? ' half' : '') + (s.type === 'kv' || s.kv ? ' ep-card-kv' : '') + '" id="sec_' + s.id + '">' +
+                   '<header class="ep-card-h" data-card="' + s.id + '"><h4>' + esc(s.title) + '</h4>' +
+                   '<span class="ep-badge" id="cnt_' + s.id + '"></span><i class="ep-chev"></i></header>' +
+                   '<div class="ep-card-b" id="body_' + s.id + '"><div class="ep-muted">Loading…</div></div></section>';
+        }
+
+        function profileHtml(v) {
+            const name = String(v[1] ?? '').trim();
+            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+            const chips = [v[23], v[31]].filter(x => !blank(x)).map(x => '<span class="ep-chip">' + esc(x) + '</span>').join('');
+            const g = (l, x) => '<div><b>' + l + '</b>' + (blank(x) ? '—' : esc(x)) + '</div>';
+            return '<div class="ep-profile"><div class="ep-avatar">' + esc(initials) + '</div>' +
+                   '<div><div class="ep-pname">' + esc(name) + '</div>' +
+                   '<div class="ep-psub">' + esc(v[4] ?? '') + (blank(v[6]) ? '' : ' · ' + esc(v[6])) + '</div>' +
+                   '<div class="ep-chips"><span class="ep-chip">Emp Code ' + esc(v[0] ?? '') + '</span>' + chips + '</div></div>' +
+                   '<div class="ep-pgrid">' + g('Department', v[3]) + g('Branch', v[5]) + g('Date of Join', v[2]) + g('Post', v[6]) + '</div></div>';
+        }
+
+        // ---------- MAIN ----------
+        async function checkAccess() {
+            try {
+                const dq = await callApi(F.access, '');
+                if (dq && dq.length && String(Object.values(dq[0])[0]) === '333') {
+                    alert('You have no authorization to view this page');
+                    window.location = HOME_URL;
                 }
-                else {
-                    var root = '@ViewData["root"]';
-                    _link = "/" + root + "/Home/EmployeeProfile";
-                }
+            } catch (e) { /* the API enforces this too */ }
+        }
 
-                window.location.href = _link;
+        async function search() {
+            empId = document.getElementById('txt_empid').value.trim();
+            if (!/^[0-9]{1,6}$/.test(empId)) {
+                alert('Invalid Employee Code. Only numbers up to 6 digits allowed.');
+                return;
+            }
+            $sections.innerHTML = '';
+            $loader.style.display = 'block';
+            $btn.disabled = true;
+
+            let personal;
+            try { personal = await callApi(F.personal, empId); }
+            catch (e) { $loader.style.display = 'none'; $btn.disabled = false; alert('Unable to load employee details.'); return; }
+            $loader.style.display = 'none';
+            $btn.disabled = false;
+
+            const first = personal && personal.length ? Object.values(personal[0])[0] : null;
+            if (first === '111' || first === '222') { alert('You are not authorized to view this Employee.'); return; }
+            if (!personal || !personal.length) { alert('No employee found for this ID.'); return; }
+
+            const vals = Object.values(personal[0]);
+            if (vals.length < 32) console.warn('Flag 70 returned ' + vals.length + ' values (expected 32). Duplicate column names in the proc select get merged - alias them.');
+
+            $sections.innerHTML = profileHtml(vals) + SECTIONS.map(shell).join('');
+
+            SECTIONS.filter(s => s.type === 'kv').forEach(s => {
+                document.getElementById('body_' + s.id).innerHTML = kvHtml(s.fields.map(f => [f[0], vals[f[1]], f[2]]));
+            });
+
+            SECTIONS.filter(s => s.type === 'api').forEach(async s => {
+                const box = document.getElementById('body_' + s.id);
+                const cnt = document.getElementById('cnt_' + s.id);
+                try {
+                    const rows = await callApi(s.flag, empId);
+                    if (!rows || !rows.length) {
+                        if (s.hideIfEmpty) { document.getElementById('sec_' + s.id).remove(); return; }
+                        box.innerHTML = '<div class="ep-muted">No records found</div>';
+                        document.getElementById('sec_' + s.id).classList.add('ep-empty');   // not printed
+                        return;
+                    }
+                    if (s.kv) { box.innerHTML = kvHtml(Object.entries(rows[0]).map(e => [pretty(e[0]), e[1]])); return; }
+                    cnt.textContent = rows.length;
+                    box.innerHTML = tableHtml(s, rows);
+                } catch (e) {
+                    box.innerHTML = '<div class="ep-muted">Unable to load this section</div>';
+                }
+            });
+        }
+
+        // ---------- REPORT LINKS ----------
+        async function openReport(kind, range) {
+            const w = window.open('', '_blank');   // opened first so pop-up blockers allow it
+            try {
+                const url = LINK_URL + '?kind=' + encodeURIComponent(kind) + '&emp=' + encodeURIComponent(empId) +
+                            '&range=' + encodeURIComponent(range || '');
+                const r = await fetch(url, { credentials: 'same-origin' });
+                if (!r.ok) throw new Error('link');
+                w.location.href = await r.text();
+            } catch (e) {
+                w.close();
+                alert('Unable to open the report.');
+            }
+        }
+
+        // ---------- CLICKS ----------
+        $sections.addEventListener('click', function (ev) {
+            const t = ev.target;
+
+            const head = t.closest('[data-card]');
+            if (head && !t.closest('button, a')) {
+                document.getElementById('sec_' + head.dataset.card).classList.toggle('collapsed');
+                return;
+            }
+            if (t.dataset && t.dataset.toggleId) {
+                const sh = document.getElementById(t.dataset.toggleId + '_short');
+                const fu = document.getElementById(t.dataset.toggleId + '_full');
+                const showFull = fu.classList.contains('ep-hide');
+                fu.classList.toggle('ep-hide', !showFull);
+                sh.classList.toggle('ep-hide', showFull);
+                t.textContent = showFull ? 'Show less' : 'Read more';
+                return;
+            }
+            if (!t.dataset || !t.dataset.kind) return;
+            openReport(KINDS[t.dataset.kind], t.dataset.id);
+        });
+
+        $btn.addEventListener('click', search);
+        document.getElementById('txt_empid').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); search(); return; }
+            if (!/[0-9]/.test(e.key)) e.preventDefault();   // digits only
+        });
+
+        window.EP.initPrint('.ep', () => { document.getElementById('epPrintTime').textContent = window.EP.nowText(); });
+        checkAccess();
+    })();
+    </script>
+}using AppSuiteMVC.Models.MenuModel;
+using AppSuiteMVC.Repository;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.CSharp.RuntimeBinder;
+using Newtonsoft.Json.Linq;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+
+namespace AppSuiteMVC.Controllers
+{
+    public class EmpProfileController : Controller
+    {
+        private readonly ILogger<EmpProfileController> _logger;
+        private readonly DecryptionRepo _repo;
+        private readonly GetDataRepo _Grepo;
+        private readonly PostDataRepo _Prepo;
+        private readonly string baseurl;
+        private readonly string rootfolder;
+        private readonly int OTPacc_id;
+        private readonly IConfiguration _configuration;
+
+        public string MainHeadID = "1";
+
+        private const string SessionUserKey = "UserId";
+
+        // every call goes to proc_mod_hrms_get with p_flag = EMP_PROFILE_MVC and
+        // p_pageval = <inner flag> + Sep + <inner indata>   (e.g. "70|123~4567")
+        private const string ProcFlag = "EMP_PROFILE_MVC";
+        private const string Sep = "|";
+
+        // inner proc flags used directly by this controller
+        private const string FlagAccess = "29";
+        private const string FlagPersonal = "70";
+        private const string AccessSuffix = "µ3µ65";
+        private const char ApiSep = '^';
+        private const string TokenExpiredText = "Token has expired";
+
+        // report kinds; their flags can only be called through GetReportData (with the signed link), never through getAPIData
+        private const string KindCust = "cust";
+        private static readonly Dictionary<string, string[]> KindFlags = new()
+        {
+            ["leave"] = new[] { "151", "152" },
+            ["auth"] = new[] { "101" },
+            ["short"] = new[] { "100" },
+            [KindCust] = new[] { "98", "99" }
+        };
+        private static readonly Dictionary<string, string> KindAction = new()
+        {
+            ["leave"] = "Leave_Report",
+            ["auth"] = "Penalty_Authorized",
+            ["short"] = "Penalty_Short",
+            [KindCust] = "Cust_Complaints"
+        };
+
+        // signed link token = kind|emp|from|to|userId   (encrypted, tamper-proof and time-limited by Data Protection)
+        private const char TokenSep = '|';
+        private const int TokenKind = 0;
+        private const int TokenEmp = 1;
+        private const int TokenFrom = 2;
+        private const int TokenTo = 3;
+        private const int TokenUser = 4;
+        private const int TokenParts = 5;
+        private const int RangeParts = 2;
+        private static readonly TimeSpan LinkLifetime = TimeSpan.FromMinutes(30);
+        private readonly ITimeLimitedDataProtector _protector;
+
+        private sealed record LinkData(string Kind, string Emp, string From, string To);
+
+        private static readonly Regex EmpRx = new(@"^[0-9]{1,6}$", RegexOptions.None, TimeSpan.FromSeconds(1));
+        private static readonly Regex DateRx = new(@"^[0-9]{2}-[A-Za-z]{3}-[0-9]{4}$", RegexOptions.None, TimeSpan.FromSeconds(1));
+
+        public EmpProfileController(
+            ILogger<EmpProfileController> logger,
+            DecryptionRepo repo, GetDataRepo grepo,
+            PostDataRepo Prepo,
+            IConfiguration configuration,
+            IDataProtectionProvider dataProtection)
+        {
+            _protector = dataProtection.CreateProtector("EmpProfile.ReportLink.v1").ToTimeLimitedDataProtector();
+            _logger = logger;
+            _repo = repo;
+            _Grepo = grepo;
+            _Prepo = Prepo;
+            _configuration = configuration;
+            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl") ?? "";
+            rootfolder = _configuration.GetValue<string>("BasValues:root") ?? "";
+            OTPacc_id = _configuration.GetValue("BasValues:otp_acc_id", 0);
+        }
+
+        public IActionResult Index() => View();
+
+        // ---------------- main page ----------------
+        public IActionResult Emp_Profile_View(string datas)
+        {
+            ViewData["HeadName"] = datas;
+            return View(BuildCommon());
+        }
+
+        // ---------------- the 4 report pages (opened from the View buttons) ----------------
+        // t = signed + encrypted token made by ReportLink; the browser cannot edit the employee or dates inside it
+        public IActionResult Leave_Report(string t) => ReportPage("leave", "LEAVE REPORT", t);
+
+        public IActionResult Penalty_Authorized(string t) =>
+            ReportPage("auth", "AUTHORIZED SIGNATORY PENALTY REPORT", t);
+
+        public IActionResult Penalty_Short(string t) =>
+            ReportPage("short", "EMPLOYEE SHORTLY PENALTY REPORT", t);
+
+        public IActionResult Cust_Complaints(string t) =>
+            ReportPage(KindCust, "CUSTOMER COMPLAINTS RESOLUTION DETAILS", t);
+
+        // the main page asks for a link when a View button is clicked
+        public IActionResult ReportLink(string kind, string emp, string range)
+        {
+            var userId = CurrentUser();
+            if (userId.Length == 0)
+            {
+                return Unauthorized();
             }
 
-</script>
+            if (!TryParseLinkRequest(kind, emp, range, out var link))
+            {
+                return BadRequest();
+            }
 
-</body>
-</html>
+            if (!IsEmpAuthorized(link.Emp, userId))
+            {
+                return StatusCode(StatusCodes.Status403Forbidden);
+            }
+
+            var payload = string.Join(TokenSep, link.Kind, link.Emp, link.From, link.To, userId);
+            var token = _protector.Protect(payload, LinkLifetime);
+            return Content(Url.Action(KindAction[link.Kind], "EmpProfile", new { t = token }) ?? "");
+        }
+
+        private static bool TryParseLinkRequest(string kind, string emp, string range, out LinkData link)
+        {
+            link = new LinkData("", "", "", "");
+            if (string.IsNullOrEmpty(kind) || !KindFlags.ContainsKey(kind) || !EmpRx.IsMatch(emp ?? ""))
+            {
+                return false;
+            }
+
+            if (kind == KindCust)
+            {
+                link = new LinkData(kind, emp, "", "");
+                return true;
+            }
+
+            var parts = (range ?? "").Split('~');
+            if (parts.Length != RangeParts || !DateRx.IsMatch(parts[0]) || !DateRx.IsMatch(parts[1]))
+            {
+                return false;
+            }
+
+            link = new LinkData(kind, emp, parts[0], parts[1]);
+            return true;
+        }
+
+        private IActionResult ReportPage(string rpt, string title, string t)
+        {
+            var userId = CurrentUser();
+            if (userId.Length == 0)
+            {
+                return RedirectToAction("Dashboard", "Home");
+            }
+
+            if (!TryReadLink(t, userId, out var d) || d.Kind != rpt)
+            {
+                return BadRequest("This link is invalid or has expired. Please open the report again from the Employee Profile page.");
+            }
+
+            var model = BuildCommon();
+            ViewData["rpt"] = rpt;
+            ViewData["RptTitle"] = title;
+            ViewData["RptToken"] = t;
+            ViewData["RptFrom"] = d.From;   // shown in the heading only
+            ViewData["RptTo"] = d.To;
+            ViewData["RptAllowed"] = IsEmpAuthorized(d.Emp, userId);
+            return View("Emp_Report", model);
+        }
+
+        // ---------------- data (called by the views through JS) ----------------
+        public string getAPIData(string datas)
+        {
+            var parts = (datas ?? "").Split(ApiSep);
+            if (parts.Length < 2 || IsReportFlag(parts[0]))
+            {
+                return null;   // report data only through GetReportData
+            }
+
+            var userId = CurrentUser();
+            if (userId.Length == 0)
+            {
+                return null;
+            }
+
+            var indata = BuildApiInput(parts[0], parts[1], userId);
+            return indata == null ? null : TryCallProc(parts[0], indata);
+        }
+
+        // report data: employee and dates come from the signed token, never from the browser
+        public string GetReportData(string t, string flag)
+        {
+            var userId = CurrentUser();
+            if (userId.Length == 0 || !TryReadLink(t, userId, out var d))
+            {
+                return null;
+            }
+
+            if (!KindFlags[d.Kind].Contains(flag) || !IsEmpAuthorized(d.Emp, userId))
+            {
+                return null;
+            }
+
+            var indata = d.Kind == KindCust ? d.Emp : d.Emp + "~" + d.From + "~" + d.To;
+            return TryCallProc(flag, indata);
+        }
+
+        // ---------------- helpers ----------------
+        private string CurrentUser() => HttpContext.Session.GetString(SessionUserKey) ?? "";
+
+        private static bool IsReportFlag(string flag) => KindFlags.Values.Any(v => v.Contains(flag));
+
+        // the logged-in user always comes from the session, never from the browser
+        private static string BuildApiInput(string flag, string indata, string userId)
+        {
+            if (flag == FlagAccess)
+            {
+                return userId + AccessSuffix;
+            }
+
+            var empId = indata.Split('~')[0];
+            if (!EmpRx.IsMatch(empId))
+            {
+                return null;
+            }
+
+            return flag == FlagPersonal ? empId + "~" + userId : indata;
+        }
+
+        private bool TryReadLink(string t, string userId, out LinkData data)
+        {
+            data = new LinkData("", "", "", "");
+            try
+            {
+                var p = _protector.Unprotect(t ?? "").Split(TokenSep);
+                if (p.Length != TokenParts || !KindFlags.ContainsKey(p[TokenKind]) || p[TokenUser] != userId)
+                {
+                    return false;
+                }
+
+                data = new LinkData(p[TokenKind], p[TokenEmp], p[TokenFrom], p[TokenTo]);
+                return true;
+            }
+            catch (Exception ex) when (ex is CryptographicException or FormatException)
+            {
+                return false;   // edited, expired or not ours
+            }
+        }
+
+        private string ApiPath() => baseurl + "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
+
+        private string CallProc(string innerFlag, string innerIndata) =>
+            _Grepo.GetInternalPageData(innerFlag + Sep + innerIndata, ProcFlag, ApiPath(), Token());
+
+        // calls the proc; the failures we expect return null instead of an error page.
+        // GetInternalPageData throws a plain Exception("Token has expired...") when the API token is old,
+        // so that one is matched by its message.
+        private string TryCallProc(string innerFlag, string innerIndata)
+        {
+            try
+            {
+                return StripResp(CallProc(innerFlag, innerIndata));
+            }
+            catch (Exception ex) when (ex is WebException or IOException or InvalidOperationException
+                                          or UriFormatException or NotSupportedException or RuntimeBinderException)
+            {
+                _logger.LogError(ex, "Proc call failed (flag {Flag})", innerFlag);
+                return null;
+            }
+            catch (Exception ex) when (ex.Message.StartsWith(TokenExpiredText, StringComparison.Ordinal))
+            {
+                _logger.LogWarning("API token expired (flag {Flag})", innerFlag);
+                return null;
+            }
+        }
+
+        // the API wraps rows as {"RESP":[...]}; the pages parse what is left after the prefix
+        private static string StripResp(string r) => r.Replace(@"{""RESP"":", "");
+
+        private string Token() => HttpContext.Session.GetString("TokenValAPI") ?? "";
+
+        private MenuListModel BuildCommon()
+        {
+            ViewData["baseurl"] = baseurl;
+            ViewData["root"] = rootfolder;
+
+            var userId = HttpContext.Session.GetString(SessionUserKey);
+            ViewBag.session = HttpContext.Session.GetString("SessionVal");
+            ViewBag.token = HttpContext.Session.GetString("TokenVal");
+            ViewData["EmpCode"] = userId;
+            ViewData["EmpName"] = HttpContext.Session.GetString("EmpName");
+            ViewData["BrID"] = HttpContext.Session.GetString("BrID");
+
+            return (MenuListModel)_Grepo.GetMainMenuData(userId, baseurl, MainHeadID);
+        }
+
+        // same rule as the old page: flag 70 returns 111 / 222 when the user may not see this employee
+        private bool IsEmpAuthorized(string empId, string userId)
+        {
+            var r = TryCallProc(FlagPersonal, empId + "~" + userId);
+            if (string.IsNullOrWhiteSpace(r))
+            {
+                return false;
+            }
+
+            string first;
+            try
+            {
+                first = FirstCell(r.Trim());
+            }
+            catch (Newtonsoft.Json.JsonReaderException)
+            {
+                return false;
+            }
+
+            return !string.IsNullOrEmpty(first) && first != "111" && first != "222";
+        }
+
+        private static string FirstCell(string json)
+        {
+            JToken tok;
+            try
+            {
+                tok = JToken.Parse(json);
+            }
+            catch (Newtonsoft.Json.JsonReaderException)
+            {
+                tok = JToken.Parse(json.TrimEnd('}'));   // the stray } left after the RESP strip
+            }
+
+            var rows = tok as JArray ??
+                       (tok as JObject)?.Properties().Select(x => x.Value).OfType<JArray>().FirstOrDefault();
+            var row = rows?.FirstOrDefault() as JObject;
+            return row?.Properties().FirstOrDefault()?.Value?.ToString();
+        }
+    }
+}
