@@ -163,6 +163,60 @@
                 background: rgba(255,255,255,.3);
             }
 
+    /* Hero card (name / code / designation) */
+    .profile-hero {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: #fff;
+        border: 1px solid var(--p-border);
+        border-radius: 8px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+        box-shadow: 0 1px 3px rgba(20,40,60,.05);
+    }
+
+    .hero-avatar {
+        flex: 0 0 62px;
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--p-primary), var(--p-accent));
+        color: #fff;
+        font-size: 22px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: 1px;
+    }
+
+    .hero-name {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--p-primary);
+        margin: 0 0 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hero-info {
+        min-width: 0;
+    }
+
+    .hero-chip {
+        display: inline-block;
+        background: #eaf0f5;
+        color: var(--p-primary);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 12px;
+        margin: 0 6px 4px 0;
+        white-space: nowrap;
+    }
+
     /* Section card */
     .profile-section {
         background: #fff;
@@ -210,11 +264,63 @@
     }
 
     .profile-section-body {
-        padding: 10px 14px 12px;
+        padding: 12px 14px 14px;
         border-top: 1px solid var(--p-border);
     }
 
-    /* Tables */
+    /* Profile field grid (single-line values) */
+    .pf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px 14px;
+    }
+
+    .pf-item {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 8px 12px;
+        background: #f8fafc;
+        border: 1px solid var(--p-border);
+        border-radius: 6px;
+    }
+
+        .pf-item.wide {
+            grid-column: 1 / -1;
+        }
+
+    .pf-label {
+        font-size: 10.5px;
+        color: var(--p-muted);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+        margin-bottom: 2px;
+        white-space: nowrap;
+    }
+
+    .pf-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--p-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pf-subtitle {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--p-accent);
+        margin: 4px 0 8px;
+        padding-bottom: 4px;
+        border-bottom: 1px dashed var(--p-border);
+    }
+
+        .pf-subtitle:not(:first-child) {
+            margin-top: 16px;
+        }
+
+    /* Tables (dynamic sections) */
     .profile-table-wrapper {
         width: 100%;
         overflow-x: auto;
@@ -231,17 +337,25 @@
             color: var(--p-primary);
             font-weight: 600;
             text-align: center;
-            padding: 7px 8px;
+            padding: 7px 10px;
             border: 1px solid var(--p-border);
             white-space: nowrap;
         }
 
         .profile-table td {
-            padding: 7px 8px;
+            padding: 7px 10px;
             border: 1px solid var(--p-border);
             text-align: center;
             vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        /* long text tables (caution / watch / termination) */
+        .profile-table.wrap-text td {
+            white-space: normal;
+            text-align: left;
             overflow-wrap: anywhere;
+            min-width: 120px;
         }
 
         .profile-table tbody tr:nth-child(even) {
@@ -250,10 +364,6 @@
 
         .profile-table tbody tr:hover {
             background: #eef5f8;
-        }
-
-        .profile-table + .profile-table {
-            margin-top: 8px;
         }
 
     /* Status / messages */
@@ -284,17 +394,18 @@
         margin-bottom: 10px;
     }
 
-    .profile-view-btn {
-        padding: 2px 10px;
+    .profile-view-btn, .profile-row-view-btn {
+        padding: 2px 12px;
         border: 1px solid var(--p-accent);
         background: #fff;
         color: var(--p-accent);
         border-radius: 4px;
         cursor: pointer;
         font-size: 11px;
+        font-weight: 600;
     }
 
-        .profile-view-btn:hover {
+        .profile-view-btn:hover, .profile-row-view-btn:hover {
             background: var(--p-accent);
             color: #fff;
         }
@@ -307,6 +418,12 @@
         color: var(--p-muted);
     }
 
+    @@media (max-width: 991px) {
+        .pf-item.wide .pf-value {
+            white-space: normal;
+        }
+    }
+
     @@media (max-width: 768px) {
         .profile-page {
             padding: 8px;
@@ -315,6 +432,31 @@
 </style>
 
 @{
+    // key (data-f), label
+    var employment = new (string Key, string Label)[]
+    {
+        ("empcode", "Employee Code"), ("empname", "Employee Name"), ("doj", "Date of Join"),
+        ("dept", "Department"), ("desig", "Designation"), ("branch", "Branch"),
+        ("post", "Post Name"), ("emptype", "Employee Type"), ("exp", "Experience")
+    };
+
+    var personal = new (string Key, string Label)[]
+    {
+        ("gender", "Gender"), ("marital", "Marital Status"), ("dob", "Date of Birth"),
+        ("phone", "Contact No"), ("email", "Email-ID"), ("blood", "Blood Group")
+    };
+
+    var statutory = new (string Key, string Label)[]
+    {
+        ("aadhar", "Aadhar No"), ("pan", "PAN No"), ("uan", "UAN No"),
+        ("pfwage", "PF Wage"), ("esi", "ESI No")
+    };
+
+    var emergency = new (string Key, string Label)[]
+    {
+        ("emerg_father", "Father Name"), ("emerg_resphone", "Residency Phone Number"), ("emerg_contact", "Contact Number")
+    };
+
     // id, title, target container id, collapsed by default
     var sections = new (int Id, string Title, string Target, bool Collapsed)[]
     {
@@ -354,106 +496,94 @@
 
     <div id="profileMessage" role="status"></div>
 
-    <!-- BASIC DETAILS -->
+    <!-- HERO -->
+    <div class="profile-hero">
+        <div class="hero-avatar" id="heroInitials">--</div>
+        <div class="hero-info">
+            <h4 class="hero-name" id="heroName">---</h4>
+            <div id="heroMeta"></div>
+        </div>
+    </div>
+
+    <!-- EMPLOYMENT DETAILS -->
     <section class="profile-section" id="div1">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong1">Basic Details</strong>
+            <strong class="profile-section-title" id="strong1">Employment Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
-            <div class="profile-table-wrapper">
-                <table class="profile-table" id="tbl_basicdetails">
-                    <thead>
-                        <tr>
-                            <th>Employee Code</th>
-                            <th>Employee Name</th>
-                            <th>Date of Join</th>
-                            <th>Department Name</th>
-                            <th>Designation</th>
-                            <th>Branch Name</th>
-                            <th>Post Name</th>
-                            <th>Employee Type</th>
-                            <th>Experience</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr id="empdetails">
-                            @for (int i = 0; i < 9; i++)
-                            {
-                                <td>---</td>
-                            }
-                        </tr>
-                    </tbody>
-                </table>
-
-                <table class="profile-table" id="tbl_basicdetails1">
-                    <thead>
-                        <tr>
-                            <th>Gender</th>
-                            <th>Marital Status</th>
-                            <th>Date of Birth</th>
-                            <th>Contact No</th>
-                            <th>Email-ID</th>
-                            <th>Aadhar No</th>
-                            <th>PAN No</th>
-                            <th>UAN No</th>
-                            <th>PF Wage</th>
-                            <th>ESI No</th>
-                            <th>Blood Group</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr id="empdetails1">
-                            @for (int i = 0; i < 11; i++)
-                            {
-                                <td>---</td>
-                            }
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="pf-grid">
+                @foreach (var f in employment)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
             </div>
         </div>
     </section>
 
-    <!-- ADDRESSES (side by side) -->
-    <div class="row">
-        <div class="col-lg-6">
-            <section class="profile-section" id="div2">
-                <div class="profile-section-header">
-                    <strong class="profile-section-title" id="strong2">Permanent Address</strong>
-                    <i class="fa fa-chevron-down chev"></i>
-                </div>
-                <div class="profile-section-body">
-                    <div class="profile-table-wrapper">
-                        <table class="profile-table" id="tbl_addressdetails">
-                            <thead><tr><th>Address</th><th>Pincode</th><th>Post Office</th><th>Residence</th></tr></thead>
-                            <tbody>
-                                <tr id="addressdetails"><td>---</td><td>---</td><td>---</td><td>---</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
+    <!-- PERSONAL & STATUTORY -->
+    <section class="profile-section" id="div_personal">
+        <div class="profile-section-header">
+            <strong class="profile-section-title">Personal &amp; Statutory Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
         </div>
-        <div class="col-lg-6">
-            <section class="profile-section" id="div15">
-                <div class="profile-section-header">
-                    <strong class="profile-section-title" id="strong15">Present Address</strong>
-                    <i class="fa fa-chevron-down chev"></i>
-                </div>
-                <div class="profile-section-body">
-                    <div class="profile-table-wrapper">
-                        <table class="profile-table" id="tbl_presaddressdetails">
-                            <thead><tr><th>Address</th><th>Pincode</th><th>Post Office</th><th>Residence</th></tr></thead>
-                            <tbody>
-                                <tr id="presaddressdetails"><td>---</td><td>---</td><td>---</td><td>---</td></tr>
-                            </tbody>
-                        </table>
+        <div class="profile-section-body">
+            <div class="pf-subtitle">Personal</div>
+            <div class="pf-grid">
+                @foreach (var f in personal)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
                     </div>
-                </div>
-            </section>
+                }
+            </div>
+            <div class="pf-subtitle">Statutory / Identity</div>
+            <div class="pf-grid">
+                @foreach (var f in statutory)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
+            </div>
         </div>
-    </div>
+    </section>
+
+    <!-- ADDRESS -->
+    <section class="profile-section" id="div2">
+        <div class="profile-section-header">
+            <strong class="profile-section-title" id="strong2">Address Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-subtitle">Permanent Address</div>
+            <div class="pf-grid">
+                <div class="pf-item wide">
+                    <span class="pf-label">Address</span>
+                    <span class="pf-value" data-f="perm_addr">---</span>
+                </div>
+                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="perm_pin">---</span></div>
+                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="perm_po">---</span></div>
+                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="perm_res">---</span></div>
+            </div>
+
+            <div class="pf-subtitle">Present Address</div>
+            <div class="pf-grid" id="div15">
+                <div class="pf-item wide">
+                    <span class="pf-label">Address</span>
+                    <span class="pf-value" data-f="pres_addr">---</span>
+                </div>
+                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="pres_pin">---</span></div>
+                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="pres_po">---</span></div>
+                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="pres_res">---</span></div>
+            </div>
+        </div>
+    </section>
 
     <!-- EMERGENCY CONTACTS -->
     <section class="profile-section" id="div3">
@@ -462,13 +592,14 @@
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
-            <div class="profile-table-wrapper">
-                <table class="profile-table" id="tbl_emergcontacts">
-                    <thead><tr><th>Father Name</th><th>Residency Phone Number</th><th>Contact Number</th></tr></thead>
-                    <tbody>
-                        <tr id="emergdetails"><td>---</td><td>---</td><td>---</td></tr>
-                    </tbody>
-                </table>
+            <div class="pf-grid">
+                @foreach (var f in emergency)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
             </div>
         </div>
     </section>
@@ -515,8 +646,22 @@
     const PROFILE_FLAG = "EMP_PROFILE_MVC";
 
     // ==========================================
+    // ROW "VIEW" BUTTON LINKS
+    // ==========================================
+    // Old ASPX opened these pages. Put the MVC page/action URL here.
+    // The clicked row value + employee code are appended:  <url><empCode>~<rowValue>
+    // Example:  leave: "/Leave/Leave_report?emp="
+
+    const VIEW_URLS = {
+        leave: "",
+        disciplinary: ""
+    };
+
+    // ==========================================
     // PROFILE SECTIONS
     // ==========================================
+    // viewCols : columns (0-based index) that should show a View button
+    // wrap     : long text table, allow wrapping
 
     const profileSections = [
 
@@ -542,11 +687,11 @@
 
         { flag: "121", target: "empcs" },
 
-        { flag: "122", target: "empds" },
+        { flag: "122", target: "empds", viewCols: [{ index: 4, type: "disciplinary" }] },
 
         { flag: "301", sub: "1", target: "empcust_dtls" },
 
-        { flag: "201", target: "leave_rpt" },
+        { flag: "201", target: "leave_rpt", viewCols: [{ index: 7, type: "leave" }] },
 
         { flag: "313", sub: "4", target: "famocc_rpt" },
 
@@ -556,15 +701,34 @@
 
         { flag: "320", sub: "1", target: "penalty_prt" },
 
-        { flag: "320", sub: "5", target: "termination_prt" },
+        { flag: "320", sub: "5", target: "termination_prt", wrap: true },
 
         { flag: "355", sub: "3", target: "rdfd_dtls" },
 
-        { flag: "416", sub: "8", target: "Caution_dtl" },
+        { flag: "416", sub: "8", target: "Caution_dtl", wrap: true },
 
-        { flag: "416", sub: "13", target: "Watch_dtl" }
+        { flag: "416", sub: "13", target: "Watch_dtl", wrap: true }
 
     ];
+
+    // ==========================================
+    // BASIC DETAILS FIELD MAP  (data-f  ->  index in API row)
+    // ==========================================
+
+    const FIELD_MAP = {
+        empcode: 0, empname: 1, doj: 2, dept: 3, desig: 4, branch: 5, post: 6,
+        emptype: 23, exp: 31,
+
+        gender: 7, marital: 8, dob: 9, phone: 10, email: 11, blood: 30,
+
+        aadhar: 19, pan: 20, uan: 21, pfwage: 22, esi: 28,
+
+        perm_addr: 12, perm_pin: 13, perm_po: 14, perm_res: 29,
+
+        pres_addr: 24, pres_pin: 25, pres_po: 26, pres_res: 27,
+
+        emerg_father: 15, emerg_resphone: 16, emerg_contact: 17
+    };
 
     // ==========================================
     // DOCUMENT READY
@@ -674,7 +838,7 @@
 
     async function LoadProfileSection(section) {
 
-        // Format: EMP_PROFILE_MVC^flag~empCode[~subFlag]
+        // Format: EMP_PROFILE_MVC^flag|empCode[~subFlag]
         // subFlag is added only for the flags that need it (same as old ASPX).
 
         const indata = PROFILE_FLAG
@@ -901,16 +1065,67 @@
     }
 
     // ==========================================
-    // SET TABLE ROW VALUES
+    // PROFILE FIELD HELPERS
     // ==========================================
 
-    function SetRowValues(rowId, values) {
+    function SetField(key, value) {
 
-        $("#" + rowId + " td").each(function (index) {
+        const text = DisplayValue(value);
 
-            $(this).text(
-                DisplayValue(values[index])
-            );
+        $('[data-f="' + key + '"]')
+            .text(text)
+            .attr("title", text);
+
+    }
+
+    function GetInitials(name) {
+
+        const parts = String(name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+
+        if (!parts.length) {
+            return "--";
+        }
+
+        if (parts.length === 1) {
+            return parts[0].substring(0, 2).toUpperCase();
+        }
+
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+
+    }
+
+    function SetHero(values) {
+
+        const name = values ? values[FIELD_MAP.empname] : "";
+
+        $("#heroName").text(DisplayValue(name));
+        $("#heroInitials").text(GetInitials(name));
+
+        const meta = $("#heroMeta").empty();
+
+        if (!values) {
+            return;
+        }
+
+        [
+            values[FIELD_MAP.empcode] ? "Code: " + values[FIELD_MAP.empcode] : "",
+            values[FIELD_MAP.desig],
+            values[FIELD_MAP.dept],
+            values[FIELD_MAP.branch]
+        ].forEach(function (item) {
+
+            if (item) {
+
+                meta.append(
+                    $("<span>")
+                        .addClass("hero-chip")
+                        .text(item)
+                );
+
+            }
 
         });
 
@@ -955,71 +1170,13 @@
 
         }
 
-        // Basic Details
+        Object.keys(FIELD_MAP).forEach(function (key) {
 
-        SetRowValues("empdetails", [
+            SetField(key, values[FIELD_MAP[key]]);
 
-            values[0],
-            values[1],
-            values[2],
-            values[3],
-            values[4],
-            values[5],
-            values[6],
-            values[23],
-            values[31]
+        });
 
-        ]);
-
-        // Personal Details
-
-        SetRowValues("empdetails1", [
-
-            values[7],
-            values[8],
-            values[9],
-            values[10],
-            values[11],
-            values[19],
-            values[20],
-            values[21],
-            values[22],
-            values[28],
-            values[30]
-
-        ]);
-
-        // Permanent Address
-
-        SetRowValues("addressdetails", [
-
-            values[12],
-            values[13],
-            values[14],
-            values[29]
-
-        ]);
-
-        // Emergency Contacts
-
-        SetRowValues("emergdetails", [
-
-            values[15],
-            values[16],
-            values[17]
-
-        ]);
-
-        // Present Address
-
-        SetRowValues("presaddressdetails", [
-
-            values[24],
-            values[25],
-            values[26],
-            values[27]
-
-        ]);
+        SetHero(values);
 
     }
 
@@ -1029,11 +1186,9 @@
 
     function ClearBasicDetails() {
 
-        $("#empdetails td").text("---");
-        $("#empdetails1 td").text("---");
-        $("#addressdetails td").text("---");
-        $("#presaddressdetails td").text("---");
-        $("#emergdetails td").text("---");
+        $(".pf-value").text("---").attr("title", "");
+
+        SetHero(null);
 
     }
 
@@ -1113,6 +1268,10 @@
                 "profile-table table-striped table-bordered table-hover"
             );
 
+        if (section.wrap) {
+            table.addClass("wrap-text");
+        }
+
         const thead = $("<thead>");
         const headerRow = $("<tr>");
 
@@ -1158,7 +1317,32 @@
 
                 const td = $("<td>");
 
-                if (
+                const viewCol = (section.viewCols || []).find(function (v) {
+                    return v.index === columnIndex;
+                });
+
+                if (viewCol) {
+
+                    // View button column (Leave Report / Disciplinary etc.)
+
+                    if (String(value ?? "").trim() !== "") {
+
+                        td.append(
+                            $("<button>")
+                                .attr("type", "button")
+                                .addClass("profile-row-view-btn")
+                                .attr("data-type", viewCol.type)
+                                .attr("data-id", String(value))
+                                .text("View")
+                        );
+
+                    } else {
+
+                        td.text("---");
+
+                    }
+
+                } else if (
                     (
                         targetId === "Caution_dtl" ||
                         targetId === "Watch_dtl"
@@ -1219,6 +1403,41 @@
     }
 
     // ==========================================
+    // ROW VIEW BUTTON CLICK
+    // ==========================================
+
+    $(document).on("click", ".profile-row-view-btn", function () {
+
+        OpenRowView(
+            $(this).attr("data-type"),
+            $(this).attr("data-id")
+        );
+
+    });
+
+    function OpenRowView(type, id) {
+
+        const baseUrl = VIEW_URLS[type];
+
+        if (!baseUrl) {
+
+            showSwalAlert(
+                "View link is not configured yet for '" + type + "' (ID: " + id + "). Set it in VIEW_URLS.",
+                "info"
+            );
+
+            return;
+
+        }
+
+        window.open(
+            baseUrl + encodeURIComponent(empCode + "~" + id),
+            "_blank"
+        );
+
+    }
+
+    // ==========================================
     // EXPANDABLE TEXT
     // ==========================================
 
@@ -1273,11 +1492,7 @@
 
         if (targetId === "basic") {
 
-            $("#empdetails td").text("Loading...");
-            $("#empdetails1 td").text("Loading...");
-            $("#addressdetails td").text("Loading...");
-            $("#presaddressdetails td").text("Loading...");
-            $("#emergdetails td").text("Loading...");
+            $(".pf-value").text("Loading...");
 
             return;
         }
