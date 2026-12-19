@@ -372,7 +372,7 @@
 
     const profileSections = [
 
-        { flag: "70", target: "basic" },
+        { flag: "70", sub: "1", target: "basic" },
 
         { flag: "233", target: "emp_status_dtls" },
 
@@ -396,25 +396,25 @@
 
         { flag: "122", target: "empds" },
 
-        { flag: "301", target: "empcust_dtls" },
+        { flag: "301", sub: "1", target: "empcust_dtls" },
 
         { flag: "201", target: "leave_rpt" },
 
-        { flag: "313", target: "famocc_rpt" },
+        { flag: "313", sub: "4", target: "famocc_rpt" },
 
-        { flag: "313", target: "bldspo_rpt" },
+        { flag: "313", sub: "5", target: "bldspo_rpt" },
 
-        { flag: "320", target: "irregulat_prt" },
+        { flag: "320", sub: "2", target: "irregulat_prt" },
 
-        { flag: "320", target: "penalty_prt" },
+        { flag: "320", sub: "1", target: "penalty_prt" },
 
-        { flag: "320", target: "termination_prt" },
+        { flag: "320", sub: "5", target: "termination_prt" },
 
-        { flag: "355", target: "rdfd_dtls" },
+        { flag: "355", sub: "3", target: "rdfd_dtls" },
 
-        { flag: "416", target: "Caution_dtl" },
+        { flag: "416", sub: "8", target: "Caution_dtl" },
 
-        { flag: "416", target: "Watch_dtl" }
+        { flag: "416", sub: "13", target: "Watch_dtl" }
 
     ];
 
@@ -526,13 +526,15 @@
 
     async function LoadProfileSection(section) {
 
-        // Only employee code is passed after the subflag.
+        // Format: EMP_PROFILE_MVC^flag~empCode[~subFlag]
+        // subFlag is added only for the flags that need it (same as old ASPX).
 
         const indata = PROFILE_FLAG
             + "^"
             + section.flag
             + "~"
-            + empCode;
+            + empCode
+            + (section.sub ? "~" + section.sub : "");
 
         console.log("API INPUT:", indata);
 
