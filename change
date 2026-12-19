@@ -1,5 +1,5 @@
 [HttpGet]
-public async Task<IActionResult> ViewWarningDoc(string id)
+public IActionResult ViewWarningDoc(string id)
 {
     // employee code ONLY from the session, never from the browser
     var empCode = HttpContext.Session.GetString("EmpCode");
@@ -7,41 +7,115 @@ public async Task<IActionResult> ViewWarningDoc(string id)
     if (string.IsNullOrEmpty(empCode) || string.IsNullOrEmpty(id))
         return NotFound();
 
-    // SAME call getAPIData makes, with flag 225
-    string json = await CallYourApi("EMP_PROFILE_MVC^225|" + empCode + "~" + id);
+    // SAME call the page uses, with flag 225
+    string json = getAPIData("EMP_PROFILE_MVC^225|" + empCode + "~" + id);
 
     if (string.IsNullOrWhiteSpace(json))
         return NotFound();
 
-    using var doc = System.Text.Json.JsonDocument.Parse(json);
-    var root = doc.RootElement;
+    json = json.Trim();
 
-    if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
-        root.TryGetProperty("RESP", out var resp))
-        root = resp;
+    // getAPIData may strip {"RESP": and leave an extra closing brace
+    if (!json.StartsWith("{") && !json.StartsWith("[") && json.EndsWith("}"))
+        json = json.Substring(0, json.Length - 1);
 
+    System.Text.Json.JsonDocument doc;
+
+    try
+    {
+        doc = System.Text.Json.JsonDocument.Parse(json);
+    }
+    catch
+    {
+        // second try: remove one extra closing brace at the end
+        try
+        {
+            doc = System.Text.Json.JsonDocument.Parse(json.Substring(0, json.Length - 1));
+        }
+        catch
+        {
+            return NotFound();
+        }
+    }
+
+    using (doc)
+    {
+        var root = doc.RootElement;
+
+        if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
+            root.TryGetProperty("RESP", out var resp))
+            root = resp;
+
+        // sometimes the array comes as a JSON string inside a string
+        if (root.ValueKind == System.Text.Json.JsonValueKind.String)
+        {
+            try
+            {
+                using (var inner = System.Text.Json.JsonDocument.Parse(root.GetString()))
+                {
+                    return BuildPdf(inner.RootElement);
+                }
+            }
+            catch
+            {
+                return NotFound();
+            }
+        }
+
+        return BuildPdf(root);
+    }
+}
+
+private IActionResult BuildPdf(System.Text.Json.JsonElement root)
+{
     if (root.ValueKind != System.Text.Json.JsonValueKind.Array || root.GetArrayLength() == 0)
         return NotFound();
 
-    var row = root[0];                     // '222' (no document) has no DOC_UPLD, so this returns NotFound
+    var row = root[0];     // when there is no document the proc returns '222' (no DOC_UPLD)
 
-    string b64 = null, name = "Warning Document.pdf";
+    if (row.ValueKind != System.Text.Json.JsonValueKind.Object)
+        return NotFound();
 
-    if (row.ValueKind == System.Text.Json.JsonValueKind.Object)
+    string b64 = null;
+    string name = "Warning Document.pdf";
+
+    foreach (var p in row.EnumerateObject())
     {
-        foreach (var p in row.EnumerateObject())
+        if (p.Name.Equals("DOC_UPLD", StringComparison.OrdinalIgnoreCase) &&
+            p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
         {
-            if (p.Name.Equals("DOC_UPLD", StringComparison.OrdinalIgnoreCase))
-                b64 = p.Value.GetString();
-            else if (p.Name.Equals("DOC_NAME", StringComparison.OrdinalIgnoreCase))
-                name = System.IO.Path.GetFileName(p.Value.GetString());
+            b64 = p.Value.GetString();
+        }
+        else if (p.Name.Equals("DOC_NAME", StringComparison.OrdinalIgnoreCase) &&
+                 p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+        {
+            var n = System.IO.Path.GetFileName(p.Value.GetString());
+            if (!string.IsNullOrWhiteSpace(n))
+                name = n;
         }
     }
 
     if (string.IsNullOrEmpty(b64))
         return NotFound();
 
-    var bytes = Convert.FromBase64String(b64);
+    // remove a data-URL prefix if present
+    var comma = b64.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+    if (comma != -1)
+        b64 = b64.Substring(comma + 7);
+
+    byte[] bytes;
+
+    try
+    {
+        bytes = Convert.FromBase64String(b64);
+    }
+    catch
+    {
+        return NotFound();
+    }
+
+    if (bytes.Length == 0)
+        return NotFound();
 
     Response.Headers["X-File-Name"] = name;
     Response.Headers["Access-Control-Expose-Headers"] = "X-File-Name";
