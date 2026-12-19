@@ -1,104 +1,43 @@
 [HttpGet]
-public IActionResult ViewWarningDoc(string id)
+public IActionResult GetPhoto()
 {
-    // employee code ONLY from the session, never from the browser
+    // employee code ONLY from the session
     var empCode = HttpContext.Session.GetString("EmpCode");
 
-    if (string.IsNullOrEmpty(empCode) || string.IsNullOrEmpty(id))
+    if (string.IsNullOrEmpty(empCode))
         return NotFound();
 
-    // SAME call the page uses, with flag 225
-    string json = getAPIData("EMP_PROFILE_MVC^225|" + empCode + "~" + id);
+    // SAME call the page uses, with flag 999
+    string json = getAPIData("EMP_PROFILE_MVC^999|" + empCode);
 
-    if (string.IsNullOrWhiteSpace(json))
+    var rows = ParseRows(json);
+
+    if (rows == null ||
+        rows.Value.ValueKind != System.Text.Json.JsonValueKind.Array ||
+        rows.Value.GetArrayLength() == 0)
         return NotFound();
 
-    json = json.Trim();
-
-    // getAPIData may strip {"RESP": and leave an extra closing brace
-    if (!json.StartsWith("{") && !json.StartsWith("[") && json.EndsWith("}"))
-        json = json.Substring(0, json.Length - 1);
-
-    System.Text.Json.JsonDocument doc;
-
-    try
-    {
-        doc = System.Text.Json.JsonDocument.Parse(json);
-    }
-    catch
-    {
-        // second try: remove one extra closing brace at the end
-        try
-        {
-            doc = System.Text.Json.JsonDocument.Parse(json.Substring(0, json.Length - 1));
-        }
-        catch
-        {
-            return NotFound();
-        }
-    }
-
-    using (doc)
-    {
-        var root = doc.RootElement;
-
-        if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
-            root.TryGetProperty("RESP", out var resp))
-            root = resp;
-
-        // sometimes the array comes as a JSON string inside a string
-        if (root.ValueKind == System.Text.Json.JsonValueKind.String)
-        {
-            try
-            {
-                using (var inner = System.Text.Json.JsonDocument.Parse(root.GetString()))
-                {
-                    return BuildPdf(inner.RootElement);
-                }
-            }
-            catch
-            {
-                return NotFound();
-            }
-        }
-
-        return BuildPdf(root);
-    }
-}
-
-private IActionResult BuildPdf(System.Text.Json.JsonElement root)
-{
-    if (root.ValueKind != System.Text.Json.JsonValueKind.Array || root.GetArrayLength() == 0)
-        return NotFound();
-
-    var row = root[0];     // when there is no document the proc returns '222' (no DOC_UPLD)
+    var row = rows.Value[0];
 
     if (row.ValueKind != System.Text.Json.JsonValueKind.Object)
         return NotFound();
 
+    // the photo is the longest text value in the row
     string b64 = null;
-    string name = "Warning Document.pdf";
 
     foreach (var p in row.EnumerateObject())
     {
-        if (p.Name.Equals("DOC_UPLD", StringComparison.OrdinalIgnoreCase) &&
-            p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+        if (p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
         {
-            b64 = p.Value.GetString();
-        }
-        else if (p.Name.Equals("DOC_NAME", StringComparison.OrdinalIgnoreCase) &&
-                 p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
-        {
-            var n = System.IO.Path.GetFileName(p.Value.GetString());
-            if (!string.IsNullOrWhiteSpace(n))
-                name = n;
+            var s = p.Value.GetString();
+            if (s != null && (b64 == null || s.Length > b64.Length))
+                b64 = s;
         }
     }
 
-    if (string.IsNullOrEmpty(b64))
+    if (string.IsNullOrEmpty(b64) || b64.Length < 100)
         return NotFound();
 
-    // remove a data-URL prefix if present
     var comma = b64.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
     if (comma != -1)
         b64 = b64.Substring(comma + 7);
@@ -114,11 +53,73 @@ private IActionResult BuildPdf(System.Text.Json.JsonElement root)
         return NotFound();
     }
 
-    if (bytes.Length == 0)
+    if (bytes.Length < 4)
         return NotFound();
 
-    Response.Headers["X-File-Name"] = name;
-    Response.Headers["Access-Control-Expose-Headers"] = "X-File-Name";
+    // detect the image type from the first bytes
+    string type = "image/jpeg";
 
-    return File(bytes, "application/pdf");
+    if (bytes[0] == 0x89 && bytes[1] == 0x50)
+        type = "image/png";
+    else if (bytes[0] == 0x47 && bytes[1] == 0x49)
+        type = "image/gif";
+
+    Response.Headers["Cache-Control"] = "private, max-age=300";
+
+    return File(bytes, type);
+}
+
+private static System.Text.Json.JsonElement? ParseRows(string json)
+{
+    if (string.IsNullOrWhiteSpace(json))
+        return null;
+
+    json = json.Trim();
+
+    // getAPIData may strip {"RESP": and leave an extra closing brace
+    if (!json.StartsWith("{") && !json.StartsWith("[") && json.EndsWith("}"))
+        json = json.Substring(0, json.Length - 1);
+
+    System.Text.Json.JsonDocument doc;
+
+    try
+    {
+        doc = System.Text.Json.JsonDocument.Parse(json);
+    }
+    catch
+    {
+        try
+        {
+            doc = System.Text.Json.JsonDocument.Parse(json.Substring(0, json.Length - 1));
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    using (doc)
+    {
+        var root = doc.RootElement;
+
+        if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
+            root.TryGetProperty("RESP", out var resp))
+            root = resp;
+
+        // the array can arrive as JSON text inside a string
+        if (root.ValueKind == System.Text.Json.JsonValueKind.String)
+        {
+            try
+            {
+                using (var inner = System.Text.Json.JsonDocument.Parse(root.GetString()))
+                    return inner.RootElement.Clone();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        return root.Clone();
+    }
 }
