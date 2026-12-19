@@ -1,201 +1,556 @@
-=====================================================================
- MY PROFILE PAGE - VIEW BUTTON SETUP (Leave Report & Disciplinary)
-=====================================================================
-
-ENTHAANU NADAKKUNNATH
----------------------
-Page-ile Leave Report-um Disciplinary Details-um "View" button undu.
-Button click cheythaal page ee URL thurakkum:
-
-    <VIEW_URLS-il kodutha URL> + empCode~rowValue   (new tab)
-
-Athinaal ningal cheyyendath:
-  1) Controller-il oru action undaakkuka
-  2) Aa action-inu oru View (cshtml) undaakkuka (Leave-inu)
-  3) VIEW_URLS-il aa action-inte URL kodukkuka
-  4) Test cheyyuka
-
-
-=====================================================================
- STEP 1 : employee_profileController.cs-il ACTIONS ADD CHEYYUKA
-=====================================================================
-
-File: Controllers/employee_profileController.cs
-Class-inte ullil, Emp_profile_view action-inte thaazhe ithu paste cheyyuka.
-
---- 1A. LEAVE VIEW ---------------------------------------------------
-
-public IActionResult LeaveView(string emp)
-{
-    // emp = "<empCode>~<rowValue>"
-    var parts = (emp ?? "").Split('~');
-    if (parts.Length < 2) return BadRequest();
-
-    // SECURITY: URL-ile empCode viswasikkaruthu. Session-ile edukkuka.
-    var empCode = HttpContext.Session.GetString("ecode");
-    var rowId   = parts[1];
-
-    ViewData["baseurl"] = baseurl;
-    ViewData["root"]    = rootfolder;
-    ViewData["EmpCode"] = empCode;
-    ViewData["RowId"]   = rowId;
-
-    return View("LeaveView");
-}
-
---- 1B. DISCIPLINARY DOCUMENT ----------------------------------------
-
-public IActionResult DisciplinaryDoc(string emp)
-{
-    var parts = (emp ?? "").Split('~');
-    if (parts.Length < 2) return BadRequest();
-
-    var empCode = HttpContext.Session.GetString("ecode");
-    var noteId  = parts[1];
-
-    // TODO: Pazhaya ASPX-il ithaayirunnu:
-    //   obj.proc_hrm_common_select("54", "225", empCode + "~" + noteId)
-    //   Row[0][0] = file bytes, Row[0][1] = file name
-    // Athinte MVC API/proc vilikkuka. Ningalude API ethaanu ennu
-    // ariyunnillenkil DB/API developer-ode chodikkuka.
-
-    byte[] bytes = null;
-    string fileName = "";
-
-    if (bytes == null || string.IsNullOrEmpty(fileName)) return NotFound();
-
-    return File(bytes, "application/octet-stream", fileName);
-}
-
-
-=====================================================================
- STEP 2 : LeaveView.cshtml UNDAAKKUKA
-=====================================================================
-
-File: Views/employee_profile/LeaveView.cshtml   (new file)
-
-Ningalude Leave report page-inte design/data ivide varanam.
-Minimum sample:
-
 @{
-    ViewData["Title"] = "Leave Report";
+    ViewData["Title"] = "";
     Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
 }
-<div class="container-fluid" style="padding:15px;">
-    <h4>Leave Report</h4>
-    <p>Employee: @ViewData["EmpCode"] &nbsp; | &nbsp; Leave ID: @ViewData["RowId"]</p>
-    <!-- ivide leave detail data load cheyyanam
-         (pazhaya Leave/Leave_report.aspx-il enthanu kaanichathu ennu nokki
-         athinte API call ivide ezhuthuka) -->
+
+<link rel="stylesheet" href="@Url.Content("~/css/empprofile-print.css")" media="print" />
+
+<style>
+    @@page { size: A4 landscape; margin: 8mm; }
+    .ep { --ep-accent:#12908e; --ep-accent-dark:#0c6e6c; --ep-ink:#1f2937; --ep-muted:#6b7280; --ep-line:#e5e7eb; --ep-bg:#f6f8fa;
+          color: var(--ep-ink); padding: 18px 2px 40px; }
+    .ep * { box-sizing: border-box; }
+
+    .ep-crumbs { font-size: 12px; color: var(--ep-muted); margin: 4px 0 10px; }
+    .ep-crumbs a { color: var(--ep-accent-dark); text-decoration: none; }
+    .ep-crumbs span { margin: 0 6px; }
+    .ep-h1 { font-size: 22px; font-weight: 600; margin: 0 0 14px; color: #091221; }
+
+    /* search */
+    .ep-search { background: #fff; border: 1px solid var(--ep-line); border-radius: 12px; padding: 16px 18px; margin-bottom: 18px;
+                 display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+    .ep-search label { display: block; font-size: 12px; color: var(--ep-muted); margin-bottom: 4px; }
+    .ep-search input { height: 40px; width: 260px; max-width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; font-size: 14px; background: #fff; }
+    .ep-search input:focus { outline: none; border-color: var(--ep-accent); box-shadow: 0 0 0 3px rgba(18,144,142,.15); }
+    .ep-btn { height: 40px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--ep-accent); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: .4px; cursor: pointer; }
+    .ep-btn:hover { background: var(--ep-accent-dark); }
+    .ep-btn[disabled] { opacity: .6; cursor: default; }
+
+    /* profile header */
+    .ep-profile { background: linear-gradient(135deg, #12908e 0%, #0c6e6c 100%); color: #fff; border-radius: 14px; padding: 20px 22px;
+                  display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-bottom: 18px; grid-column: 1 / -1; }
+    .ep-avatar { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.2); border: 2px solid rgba(255,255,255,.6);
+                 display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; flex: 0 0 auto; }
+    .ep-pname { font-size: 20px; font-weight: 600; margin: 0 0 2px; }
+    .ep-psub { font-size: 13px; opacity: .9; }
+    .ep-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .ep-chip { background: rgba(255,255,255,.18); border-radius: 999px; padding: 3px 12px; font-size: 12px; }
+    .ep-pgrid { margin-left: auto; display: grid; grid-template-columns: repeat(2, minmax(130px, auto)); gap: 8px 28px; font-size: 12px; }
+    .ep-pgrid b { display: block; font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: .5px; opacity: .75; }
+
+    /* cards */
+    #epSections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .ep-card { background: #fff; border: 1px solid var(--ep-line); border-radius: 12px; grid-column: 1 / -1; box-shadow: 0 1px 2px rgba(0,0,0,.04); overflow: hidden; }
+    .ep-card.half { grid-column: auto; }
+    .ep-card-h { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--ep-line); cursor: pointer; user-select: none; }
+    .ep-card-h h4 { margin: 0; font-size: 14px; font-weight: 600; color: #091221; }
+    .ep-card-h h4::before { content: ""; display: inline-block; width: 4px; height: 14px; background: var(--ep-accent); border-radius: 2px; margin-right: 10px; vertical-align: -2px; }
+    .ep-badge { background: #e6f4f4; color: var(--ep-accent-dark); border-radius: 999px; font-size: 11px; font-weight: 600; padding: 1px 9px; }
+    .ep-badge:empty { display: none; }
+    .ep-chev { margin-left: auto; width: 8px; height: 8px; border-right: 2px solid #9ca3af; border-bottom: 2px solid #9ca3af; transform: rotate(45deg); transition: transform .15s; }
+    .ep-card.collapsed .ep-chev { transform: rotate(-45deg); }
+    .ep-card.collapsed .ep-card-b { display: none; }
+    .ep-card.collapsed .ep-card-h { border-bottom: 0; }
+    .ep-card-b { padding: 16px 18px; }
+    .ep-muted { color: var(--ep-muted); font-size: 13px; }
+
+    /* key / value grid */
+    .ep-kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 22px; }
+    .ep-kv-item.wide { grid-column: 1 / -1; }
+    .ep-k { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--ep-muted); margin-bottom: 2px; }
+    .ep-v { display: block; font-size: 14px; font-weight: 500; word-break: break-word; }
+    .ep-v.empty { color: #c0c4cc; font-weight: 400; }
+
+    /* tables */
+    .ep-tw { overflow-x: auto; margin: -4px -6px; padding: 4px 6px; }
+    .ep-t { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ep-t th { background: #f3f4f6; color: #374151; text-align: left; font-weight: 600; font-size: 12px; padding: 9px 12px; white-space: nowrap; border-bottom: 1px solid var(--ep-line); }
+    .ep-t td { padding: 9px 12px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+    .ep-t tbody tr:nth-child(even) { background: #fafbfc; }
+    .ep-t tbody tr:hover { background: #f0f9f9; }
+    .ep-t td.empty { color: #c0c4cc; }
+    .ep-link { color: var(--ep-accent-dark); cursor: pointer; font-size: 12px; text-decoration: underline; }
+    .ep-vbtn { border: 1px solid var(--ep-accent); background: #fff; color: var(--ep-accent-dark); border-radius: 6px; font-size: 12px; font-weight: 600; padding: 3px 12px; cursor: pointer; }
+    .ep-vbtn:hover { background: var(--ep-accent); color: #fff; }
+    .ep-printhead { display: none; }
+    .ep-hide { display: none; }
+    .ep-longtd { max-width: 420px; word-wrap: break-word; }
+    .ep-note { margin-top: 12px; padding: 8px 12px; background: #fff8e6; border-left: 3px solid #f5b400; font-size: 12px; border-radius: 4px; }
+
+    #epLoader { display: none; text-align: center; padding: 30px; color: var(--ep-muted); }
+    #epLoader i { display: inline-block; width: 22px; height: 22px; border: 3px solid #d7eeee; border-top-color: var(--ep-accent); border-radius: 50%; animation: epspin .8s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @@keyframes epspin { to { transform: rotate(360deg); } }
+
+    @@media (max-width: 900px) {
+        #epSections { grid-template-columns: 1fr; }
+        .ep-card.half { grid-column: 1 / -1; }
+        .ep-pgrid { margin-left: 0; width: 100%; }
+    }
+</style>
+
+<div class="ep col-md-12">
+    <div class="ep-printhead">
+        <img src="@Url.Content("~/images/AssetLiabilityLogo.png")" alt="Manappuram Finance Limited" />
+        <div class="ep-printtitle">
+            <div class="ep-printapp">MANAPPURAM APPSUITE</div>
+            <div class="ep-printname">Employee Profile View</div>
+        </div>
+        <div class="ep-printtime"><b>Date &amp; Time :</b> <span id="epPrintTime"></span></div>
+    </div>
+    <div class="ep-crumbs"><a href="@Url.Action("Dashboard", "Home")">Dashboard</a><span>/</span>Employee Profile View</div>
+    <h1 class="ep-h1">Employee Profile View</h1>
+
+    <div class="ep-search">
+        <div>
+            <label for="txt_empid">Employee Code</label>
+            <input type="text" maxlength="6" id="txt_empid" autocomplete="off" placeholder="Enter Employee Code" inputmode="numeric" />
+        </div>
+        <button type="button" class="ep-btn" id="btn_search">SEARCH</button>
+    </div>
+
+    <div id="epLoader"><i></i>Loading employee details...</div>
+    <div id="epSections"></div>
 </div>
 
-NOTE: Pazhaya Leave_report.aspx-il data engane varunnu ennu
-ariyanam. Aa page-inte code kittiyaal athu MVC aakkaam.
+@section Scripts {
+    <script src="@Url.Content("~/js/empprofile-common.js")"></script>
+    <script>
+    (function () {
+        // ---------- CONFIG ----------
+        const GET_URL  = '@Url.Action("getAPIData", "EmpProfile")';
+        const HOME_URL = '@Url.Action("Dashboard", "Home")';
 
+        // flags from PROC_HRMS_EMP_PROFILE_MVC (sent as flag^empid, the controller adds the session user)
+        const F = {
+            access: '29', personal: '70',
+            salary: '69', bank: '68', org: '71', edu: '72', tfr: '118', prom: '119', train: '120',
+            course: '121', disc: '122', ref: '211', status: '233', staff: '236', leave: '201',
+            famocc: '4', bldspo: '5', penalty: '1', irreg: '2', rdfd: '3', termination: '6',
+            cust: '7', caution: '8', watch: '13'
+        };
 
-=====================================================================
- STEP 3 : VIEW_URLS SET CHEYYUKA
-=====================================================================
+        // the View buttons ask the server for a signed link (employee + dates are locked inside it)
+        const LINK_URL = '@Url.Action("ReportLink", "EmpProfile")';
+        const KINDS = { leave: 'leave', authorized: 'auth', shortly: 'short', cust: 'cust' };
 
-File: Views/employee_profile/Emp_profile_view.cshtml
-Script-inte mukalil ithu kaanum:
+        // ---------- SECTIONS ----------
+        // kv  = label/value cards built from the single flag-70 row by column position
+        // api = a table (or kv when kv:true) straight from an API flag
+        const SECTIONS = [
+            { id: 'status', title: 'Employment Status', type: 'api', flag: F.status, kv: true, hideIfEmpty: true },
+            { id: 'personal', title: 'Personal Details', type: 'kv', fields: [
+                ['Gender', 7], ['Marital Status', 8], ['Date of Birth', 9], ['Contact No', 10], ['Email ID', 11],
+                ['Aadhar No', 19], ['PAN No', 20], ['UAN No', 21], ['PF Wage', 22], ['ESI No', 28], ['Blood Group', 30] ] },
+            { id: 'emerg', title: 'Emergency Contacts', type: 'kv', fields: [
+                ['Father Name', 15], ['Residency Phone Number', 16], ['Contact Number', 17] ] },
+            { id: 'perm', title: 'Permanent Address', type: 'kv', half: true, fields: [
+                ['Address', 12, true], ['Pincode', 13], ['Post Office', 14], ['Residence', 29] ] },
+            { id: 'pres', title: 'Present Address', type: 'kv', half: true, fields: [
+                ['Address', 24, true], ['Pincode', 25], ['Post Office', 26], ['Residence', 27] ] },
+            { id: 'famocc', title: 'Family Members Occupation', type: 'api', flag: F.famocc },
+            { id: 'bldspo', title: 'Blood Relative & Spouse', type: 'api', flag: F.bldspo },
+            { id: 'salary', title: 'Salary Details', type: 'api', flag: F.salary, exGratia: true },
+            { id: 'bank', title: 'Bank Details', type: 'api', flag: F.bank },
+            { id: 'staff', title: 'Staff Account Balance', type: 'api', flag: F.staff },
+            { id: 'rdfd', title: 'RD / FD Details', type: 'api', flag: F.rdfd },
+            { id: 'org', title: 'Previous Employment', type: 'api', flag: F.org },
+            { id: 'edu', title: 'Education Details', type: 'api', flag: F.edu },
+            { id: 'tfr', title: 'Transfer Details', type: 'api', flag: F.tfr },
+            { id: 'prom', title: 'Promotion Details', type: 'api', flag: F.prom },
+            { id: 'train', title: 'Training Details', type: 'api', flag: F.train },
+            { id: 'course', title: 'Course Details', type: 'api', flag: F.course },
+            { id: 'disc', title: 'Disciplinary Details', type: 'api', flag: F.disc },
+            { id: 'ref', title: 'Reference Details', type: 'api', flag: F.ref },
+            { id: 'cust', title: 'Customer Complaints Resolution', type: 'api', flag: F.cust, extraView: 'cust' },
+            { id: 'leave', title: 'Leave Report', type: 'api', flag: F.leave, btn: { 7: 'leave' } },
+            { id: 'irreg', title: 'Irregularities Report', type: 'api', flag: F.irreg },
+            { id: 'penalty', title: 'Penalty Report', type: 'api', flag: F.penalty, btn: { 4: 'authorized', 5: 'shortly' } },
+            { id: 'termination', title: 'Termination Details', type: 'api', flag: F.termination },
+            { id: 'caution', title: 'Caution Details', type: 'api', flag: F.caution, longText: true },
+            { id: 'watch', title: 'Watch List Details', type: 'api', flag: F.watch, longText: true }
+        ];
 
-    const VIEW_URLS = {
-        leave: "",
-        disciplinary: ""
+        // ---------- HELPERS ----------
+        const $sections = document.getElementById('epSections');
+        const $loader = document.getElementById('epLoader');
+        const $btn = document.getElementById('btn_search');
+        let empId = '';
+
+        const { esc, blank } = window.EP;
+        const pretty = k => String(k).replace(/_/g, ' ');
+        const callApi = (flag, indata) => window.EP.callApi(GET_URL, flag, indata);
+
+        const kvValue = v => blank(v) ? '<span class="ep-v empty">—</span>' : '<span class="ep-v">' + esc(v) + '</span>';
+
+        function kvHtml(pairs) {
+            return '<div class="ep-kv">' + pairs.map(p =>
+                '<div class="ep-kv-item' + (p[2] ? ' wide' : '') + '"><span class="ep-k">' + esc(p[0]) + '</span>' + kvValue(p[1]) + '</div>'
+            ).join('') + '</div>';
+        }
+
+        function btnHtml(kind, id) {
+            return '<button type="button" class="ep-vbtn" data-kind="' + kind + '" data-id="' + esc(id) + '">View</button>';
+        }
+
+        function tableHtml(s, rows) {
+            const hide = s.hide || [];
+            const cols = Object.keys(rows[0]).filter((c, i) => !hide.includes(i));
+            let h = '<div class="ep-tw"><table class="ep-t"><thead><tr>';
+            cols.forEach(c => h += '<th>' + esc(pretty(c)) + '</th>');
+            if (s.extraView) h += '<th>View</th>';
+            h += '</tr></thead><tbody>';
+            rows.forEach((r, ri) => {
+                h += '<tr>';
+                Object.values(r).forEach((v, ci) => {
+                    if (hide.includes(ci)) return;
+                    if (s.btn && s.btn[ci]) {
+                        h += '<td>' + (blank(v) ? '<span class="empty">—</span>' : btnHtml(s.btn[ci], v)) + '</td>';
+                    } else if (s.longText && String(v ?? '').length > 100) {
+                        const id = s.id + '_' + ri + '_' + ci;
+                        h += '<td class="ep-longtd">' +
+                             '<span id="' + id + '_short">' + esc(String(v).substring(0, 60)) + '… </span>' +
+                             '<span id="' + id + '_full" class="ep-hide">' + esc(v) + ' </span>' +
+                             '<a class="ep-link" data-toggle-id="' + id + '">Read more</a></td>';
+                    } else {
+                        h += '<td' + (blank(v) ? ' class="empty">—' : '>' + esc(v)) + '</td>';
+                    }
+                });
+                if (s.extraView) h += '<td>' + btnHtml(s.extraView, '') + '</td>';
+                h += '</tr>';
+            });
+            h += '</tbody></table></div>';
+
+            if (s.exGratia) {
+                const has = rows.some(r => String(Object.values(r)[0] ?? '').trim().replace(/[-_ ]/g, '').toLowerCase() === 'exgratia');
+                if (has) h += '<div class="ep-note">Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC.</div>';
+            }
+            return h;
+        }
+
+        function shell(s) {
+            return '<section class="ep-card' + (s.half ? ' half' : '') + (s.type === 'kv' || s.kv ? ' ep-card-kv' : '') + '" id="sec_' + s.id + '">' +
+                   '<header class="ep-card-h" data-card="' + s.id + '"><h4>' + esc(s.title) + '</h4>' +
+                   '<span class="ep-badge" id="cnt_' + s.id + '"></span><i class="ep-chev"></i></header>' +
+                   '<div class="ep-card-b" id="body_' + s.id + '"><div class="ep-muted">Loading…</div></div></section>';
+        }
+
+        function profileHtml(v) {
+            const name = String(v[1] ?? '').trim();
+            const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || '?';
+            const chips = [v[23], v[31]].filter(x => !blank(x)).map(x => '<span class="ep-chip">' + esc(x) + '</span>').join('');
+            const g = (l, x) => '<div><b>' + l + '</b>' + (blank(x) ? '—' : esc(x)) + '</div>';
+            return '<div class="ep-profile"><div class="ep-avatar">' + esc(initials) + '</div>' +
+                   '<div><div class="ep-pname">' + esc(name) + '</div>' +
+                   '<div class="ep-psub">' + esc(v[4] ?? '') + (blank(v[6]) ? '' : ' · ' + esc(v[6])) + '</div>' +
+                   '<div class="ep-chips"><span class="ep-chip">Emp Code ' + esc(v[0] ?? '') + '</span>' + chips + '</div></div>' +
+                   '<div class="ep-pgrid">' + g('Department', v[3]) + g('Branch', v[5]) + g('Date of Join', v[2]) + g('Post', v[6]) + '</div></div>';
+        }
+
+        // ---------- MAIN ----------
+        async function checkAccess() {
+            try {
+                const dq = await callApi(F.access, '');
+                if (dq && dq.length && String(Object.values(dq[0])[0]) === '333') {
+                    alert('You have no authorization to view this page');
+                    window.location = HOME_URL;
+                }
+            } catch (e) { /* the API enforces this too */ }
+        }
+
+        async function search() {
+            empId = document.getElementById('txt_empid').value.trim();
+            if (!/^[0-9]{1,6}$/.test(empId)) {
+                alert('Invalid Employee Code. Only numbers up to 6 digits allowed.');
+                return;
+            }
+            $sections.innerHTML = '';
+            $loader.style.display = 'block';
+            $btn.disabled = true;
+
+            let personal;
+            try { personal = await callApi(F.personal, empId); }
+            catch (e) { $loader.style.display = 'none'; $btn.disabled = false; alert('Unable to load employee details.'); return; }
+            $loader.style.display = 'none';
+            $btn.disabled = false;
+
+            const first = personal && personal.length ? Object.values(personal[0])[0] : null;
+            if (first === '111' || first === '222') { alert('You are not authorized to view this Employee.'); return; }
+            if (!personal || !personal.length) { alert('No employee found for this ID.'); return; }
+
+            const vals = Object.values(personal[0]);
+            if (vals.length < 32) console.warn('Flag 70 returned ' + vals.length + ' values (expected 32). Duplicate column names in the proc select get merged - alias them.');
+
+            $sections.innerHTML = profileHtml(vals) + SECTIONS.map(shell).join('');
+
+            SECTIONS.filter(s => s.type === 'kv').forEach(s => {
+                document.getElementById('body_' + s.id).innerHTML = kvHtml(s.fields.map(f => [f[0], vals[f[1]], f[2]]));
+            });
+
+            SECTIONS.filter(s => s.type === 'api').forEach(async s => {
+                const box = document.getElementById('body_' + s.id);
+                const cnt = document.getElementById('cnt_' + s.id);
+                try {
+                    const rows = await callApi(s.flag, empId);
+                    if (!rows || !rows.length) {
+                        if (s.hideIfEmpty) { document.getElementById('sec_' + s.id).remove(); return; }
+                        box.innerHTML = '<div class="ep-muted">No records found</div>';
+                        document.getElementById('sec_' + s.id).classList.add('ep-empty');   // not printed
+                        return;
+                    }
+                    if (s.kv) { box.innerHTML = kvHtml(Object.entries(rows[0]).map(e => [pretty(e[0]), e[1]])); return; }
+                    cnt.textContent = rows.length;
+                    box.innerHTML = tableHtml(s, rows);
+                } catch (e) {
+                    box.innerHTML = '<div class="ep-muted">Unable to load this section</div>';
+                }
+            });
+        }
+
+        // ---------- REPORT LINKS ----------
+        async function openReport(kind, range) {
+            const w = window.open('', '_blank');   // opened first so pop-up blockers allow it
+            try {
+                const url = LINK_URL + '?kind=' + encodeURIComponent(kind) + '&emp=' + encodeURIComponent(empId) +
+                            '&range=' + encodeURIComponent(range || '');
+                const r = await fetch(url, { credentials: 'same-origin' });
+                if (!r.ok) throw new Error('link');
+                w.location.href = await r.text();
+            } catch (e) {
+                w.close();
+                alert('Unable to open the report.');
+            }
+        }
+
+        // ---------- CLICKS ----------
+        $sections.addEventListener('click', function (ev) {
+            const t = ev.target;
+
+            const head = t.closest('[data-card]');
+            if (head && !t.closest('button, a')) {
+                document.getElementById('sec_' + head.dataset.card).classList.toggle('collapsed');
+                return;
+            }
+            if (t.dataset && t.dataset.toggleId) {
+                const sh = document.getElementById(t.dataset.toggleId + '_short');
+                const fu = document.getElementById(t.dataset.toggleId + '_full');
+                const showFull = fu.classList.contains('ep-hide');
+                fu.classList.toggle('ep-hide', !showFull);
+                sh.classList.toggle('ep-hide', showFull);
+                t.textContent = showFull ? 'Show less' : 'Read more';
+                return;
+            }
+            if (!t.dataset || !t.dataset.kind) return;
+            openReport(KINDS[t.dataset.kind], t.dataset.id);
+        });
+
+        $btn.addEventListener('click', search);
+        document.getElementById('txt_empid').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); search(); return; }
+            if (!/[0-9]/.test(e.key)) e.preventDefault();   // digits only
+        });
+
+        window.EP.initPrint('.ep', () => { document.getElementById('epPrintTime').textContent = window.EP.nowText(); });
+        checkAccess();
+    })();
+    </script>
+}@{
+    ViewData["Title"] = ViewData["RptTitle"];
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+    var rpt = (string)(ViewData["rpt"] ?? "");
+    var allowed = (bool)(ViewData["RptAllowed"] ?? false);
+    var isPenalty = rpt == "auth" || rpt == "short";
+}
+
+<link rel="stylesheet" href="@Url.Content("~/css/empprofile-print.css")" media="print" />
+
+<style>
+    @@page { size: @(rpt == "cust" ? "15.5in 8in" : "A4 landscape"); margin: 8mm; }
+
+    /* RDLC look: plain white page, bold centred headers, light grey borders */
+    .rp-sheet { background: #fff; padding: 10px 15px; }
+    .rp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .rp-head img { height: 60px; }
+    .rp-dt { font-size: 12px; text-align: right; min-width: 200px; }
+    .rp-title { font-family: 'Times New Roman', serif; font-weight: bold; text-align: center; margin: 4px 0; }
+    .rp-sub { font-weight: bold; text-align: center; margin: 4px 0 10px; }
+    .rp-table { border-collapse: collapse; width: 100%; margin: 6px 0 14px; }
+    .rp-table th { border: 1px solid lightgrey; padding: 2px 4px; font-size: 12px; font-weight: bold; text-align: center; }
+    .rp-table td { border: 1px solid lightgrey; padding: 2px 4px; font-size: 12px; }
+    .rp-page { padding-top: 20px; }
+    .rp-h3 { color: #091221; }
+    .rp-actions { margin: 15px 0 10px; }
+    .rp-title-lv { font-size: 20pt; }
+    .rp-title-cm { font-size: 18pt; }
+    .rp-sub-cm { font-size: 12pt; }
+    .rp-penalty { width: 1200px; }
+    .rp-penalty-head { background-color: #def; color: black; }
+    .rp-left { text-align: left; }
+    .rp-note { margin: 10px 0; font-weight: bold; font-style: italic; }
+    .rp-total td { font-weight: bold; }
+    .fx .rp-table { table-layout: fixed; }
+    .fx .rp-table td { word-wrap: break-word; }
+    .rp-wrap { overflow-x: auto; }
+    .rp-btn { height: 38px; padding: 0 20px; border: 0; border-radius: 8px; background: #12908e; color: #fff; font-weight: 600; font-size: 12px; letter-spacing: .4px; cursor: pointer; margin: 0 8px 0 0; }
+    .rp-btn:hover { background: #0c6e6c; }
+    .rp-sheet { border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+
+</style>
+
+<div class="col-md-12 rp-page">
+@if (!allowed)
+{
+    <div class="row"><div class="ma-header col-md-12"><h3 class="rp-h3"><i class="icon-reorder"></i>@ViewData["RptTitle"]</h3></div></div>
+    <div class="rp-note">You are not authorized to view this Employee.</div>
+}
+else if (isPenalty)
+{
+    @* old penalty pages: header, Export + EXIT, "Penalty Report" bar, one table *@
+    <div class="row">
+        <div class="ma-header col-md-12">
+            <h3 class="rp-h3"><i class="icon-reorder"></i>@ViewData["RptTitle"]</h3><br />
+        </div>
+    </div>
+    <div class="form-group align-center no-print rp-actions">
+        <input type="button" id="btnExport" value="Export" class="rp-btn" />
+        <input type="button" id="btnExit" value="EXIT" class="rp-btn" />
+        <br /><br />
+    </div>
+    <div class="widget-header clonedInput align-left no-print">
+        <h4><i class="glyphicon glyphicon-th-list"></i> Penalty Report<span class="required"> *</span></h4>
+    </div>
+    <div id="rptPrint">
+        <div class="widget-content"><div class="form-group"><div class="ibox-content"><div class="ibox-table">
+            <div class="table-responsive" id="rptArea"><div class="rp-note">Loading...</div></div>
+        </div></div></div></div>
+    </div>
+}
+else
+{
+    @* leave / customer complaints: same look as the old RDLC report *@
+    <div class="form-group align-center no-print rp-actions">
+        <input type="button" id="btnExport" value="EXPORT EXCEL" class="rp-btn" />
+        <input type="button" id="btnPrint" value="PRINT / PDF" class="rp-btn" />
+        <input type="button" id="btnExit" value="EXIT" class="rp-btn" />
+    </div>
+    <div id="rptPrint" class="rp-sheet">
+        <div class="rp-head">
+            <img src="@Url.Content("~/images/AssetLiabilityLogo.png")" alt="Manappuram Finance Limited" />
+            <div class="rp-dt"><b>Date &amp; Time :</b> <span id="rptNow"></span></div>
+        </div>
+        @if (rpt == "leave")
+        {
+            <h2 class="rp-title rp-title-lv">LEAVE REPORT</h2>
+            <div class="rp-sub">LEAVE DETAILS FROM @ViewData["RptFrom"] TO @ViewData["RptTo"]</div>
+        }
+        else
+        {
+            <h2 class="rp-title rp-title-cm">REPORT</h2>
+            <div class="rp-sub rp-sub-cm">Customer Complaints Resolution Details</div>
+        }
+        <div id="rptArea" class="rp-wrap @(rpt == "leave" ? "fx" : "")"><div class="rp-note">Loading...</div></div>
+    </div>
+}
+</div>
+
+@section Scripts {
+<script src="@Url.Content("~/js/empprofile-common.js")"></script>
+<script>
+(function () {
+    const ALLOWED = @(allowed ? "true" : "false");
+    if (!ALLOWED) return;
+    const REPORT_URL = '@Url.Action("GetReportData", "EmpProfile")';
+    const HOME_URL = '@Url.Action("Dashboard", "Home")';
+    const RPT   = '@rpt';
+    const TOKEN = '@ViewData["RptToken"]';   // signed + encrypted by the server, the employee and dates are inside it
+    const TITLE = '@ViewData["RptTitle"]';
+
+    // flags + labels (labels copied from the old RDLC / old penalty js)
+    const CONFIG = {
+        leave: [
+            { flag: '151', cols: 6,
+              headers: ['Emp Code', 'Emp Name', 'Designation', 'Department', 'Branch Name', 'Joining Date'] },
+            { flag: '152', cols: 6,
+              headers: ['Sl.no', 'From Date', 'To Date', 'Leave Days', 'Leave Type', 'Leave Reason'] }
+        ],
+        cust: [
+            { flag: '98', cols: 8,
+              headers: ['Employee Name', 'Employee Code', 'Branch Name', 'Branch ID', 'Post Name', 'Designation', 'Join Date', 'Resign Date'] },
+            { flag: '99', cols: 14,
+              headers: ['SL No', 'Branch ID', 'Branch Name', 'Docket No', 'Customer ID', 'Customer Name', 'Disposition Name',
+                        'Sub Disposition Name', 'Registration Date', 'Closing Date', 'Resolve TAT', 'Employee Post',
+                        'Work Period From', 'Work Period To'] }
+        ],
+        auth:  [{ flag: '101', cols: 3, penalty: true,
+                  headers: ['PENALTY ENTER DATE', 'TRANSFER ID', 'PENALTY AMOUNT'] }],
+        short: [{ flag: '100', cols: 3, penalty: true,
+                  headers: ['PENALTY ENTER DATE', 'TRANSFER ID', 'PENALTY AMOUNT'] }]
     };
 
-Ithu ingane maattuka:
+    const $area = document.getElementById('rptArea');
+    const { esc } = window.EP;
+    const cell = v => (v === null || v === undefined || String(v).trim() === '') ? '' : esc(v);
 
-    const VIEW_URLS = {
-        leave: GetLink().replace("getAPIData", "LeaveView") + "?emp=",
-        disciplinary: GetLink().replace("getAPIData", "DisciplinaryDoc") + "?emp="
+    const callApi = flag => window.EP.callReport(REPORT_URL, TOKEN, flag);
+
+    function renderTable(sec, rows) {
+        if (!rows || !rows.length) return '<div class="rp-note">No records found</div>';
+        let h;
+        if (sec.penalty) {   // old penalty page: light-blue header row, 1200px table
+            h = '<table class="responsive-table table-striped table-bordered table-hover align-center rp-penalty"><tbody>' +
+                '<tr class="rp-penalty-head">' +
+                sec.headers.map(x => '<th class="text-center">' + esc(x) + '</th>').join('') + '</tr>';
+        } else {
+            h = '<table class="rp-table"><thead><tr>' + sec.headers.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead><tbody>';
+        }
+        rows.forEach(r => {
+            const vals = Object.values(r).slice(0, sec.cols);
+            const total = vals.some(v => String(v).toUpperCase() === 'TOTAL');
+            h += '<tr' + (total ? ' class="rp-total"' : '') + '>' +
+                 vals.map(v => '<td class="rp-left">' + cell(v) + '</td>').join('') + '</tr>';
+        });
+        return h + '</tbody></table>';
+    }
+
+    async function load() {
+        const secs = CONFIG[RPT] || [];
+        // one container per table, in order, so the layout never jumps
+        $area.innerHTML = secs.map((s, i) => '<div id="blk' + i + '"><div class="rp-note">Loading...</div></div>').join('');
+        await Promise.all(secs.map(async (sec, i) => {
+            const box = document.getElementById('blk' + i);
+            try { box.innerHTML = renderTable(sec, await callApi(sec.flag)); }
+            catch (e) { box.innerHTML = '<div class="rp-note">Unable to load this report</div>'; }
+        }));
+    }
+
+    const setNow = () => {
+        const el = document.getElementById('rptNow');
+        if (el) el.textContent = window.EP.nowText();
     };
+    setNow();
 
-Karanam: GetLink() localhost-ilum server-ilum (/root/...) correct path
-tharum. Athinaal root prefix separate aayi ezhuthenda.
+    // Excel = HTML table saved as .xls (same as old penalty page)
+    function exportExcel() {
+        const tables = $area.querySelectorAll('table');
+        if (!tables.length) { alert('No data to export'); return; }
+        // tag names are built with tg() on purpose: writing the page tags directly inside this Razor script breaks it
+        const tg = x => String.fromCharCode(60) + x + String.fromCharCode(62);
+        let html = tg('html') + tg('head') + tg('meta charset="utf-8"') + tg('/head') + tg('body');
+        tables.forEach(t => html += t.outerHTML + tg('br'));
+        html += tg('/body') + tg('/html');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel' }));
+        a.download = TITLE.toLowerCase() + ' ' + new Date().toISOString().slice(0, 10) + '.xls';
+        document.body.appendChild(a); a.click(); a.remove();
+    }
 
-NOTE: VIEW_URLS-inte const GetLink() function-inu mumbu define aakumbol
-problem undakilla, karanam function declaration hoisting. Pakshe
-GetLink() call cheyyunnathu button click cheyyumbolalla, ippozhaanu.
-Athinaal const-ine "profileSections"-inte thaazhe maattukayo,
-ithu thanne vechu nokkukayo cheyyam. Error vannal ingane
-lazy aakkuka:
+    // opened in a new tab: close it; if the browser blocks that, go to the dashboard
+    function exitPage() { window.close(); setTimeout(() => { window.location = HOME_URL; }, 300); }
 
-    const VIEW_URLS = {
-        leave: function () { return GetLink().replace("getAPIData", "LeaveView") + "?emp="; },
-        disciplinary: function () { return GetLink().replace("getAPIData", "DisciplinaryDoc") + "?emp="; }
-    };
-
-    ... ennittu OpenRowView-il:
-
-    const baseUrl = typeof VIEW_URLS[type] === "function" ? VIEW_URLS[type]() : VIEW_URLS[type];
-
-
-=====================================================================
- STEP 4 : BUILD & TEST
-=====================================================================
-
-1. Visual Studio-il project rebuild cheyyuka (Ctrl+Shift+B).
-2. Page run cheythu My Profile thurakkuka.
-3. "Disciplinary Details" / "Leave Report" expand cheyyuka.
-4. DOWNLOAD / View column-il "View" button kaanunnundo nokkuka.
-5. Click cheythu, browser-inte address bar-il URL ingane aano ennu nokkuka:
-
-     .../employee_profile/LeaveView?emp=E123%7E<rowValue>
-
-6. Problem undenkil F12 -> Console nokkuka.
-
-
-=====================================================================
- ENTHENKILUM THET VANNAAL
-=====================================================================
-
-* Button kaanunnilla
-    -> Aa column-inte index maariyirikkaam. profileSections-il
-       viewCols index check cheyyuka:
-         Disciplinary (flag 122) -> index 4  (DOWNLOAD column)
-         Leave (flag 201)        -> index 7
-       Column order maaruvaan sadhyathayundu. Table-il column
-       ethu number aanu ennu 0 muthal ennuka.
-
-* "View link is not configured" alert varunnu
-    -> VIEW_URLS set cheythittilla (STEP 3).
-
-* 404 Not Found
-    -> Controller-il action peru / URL correct aano nokkuka.
-       Action peru: LeaveView, DisciplinaryDoc.
-
-* Disciplinary document varunnilla (NotFound)
-    -> STEP 1B-yile TODO complete cheythittilla. API-yil ninnu
-       file bytes edukkunna code add cheyyanam.
-
-
-=====================================================================
- ADHIKAM BUTTONS VENAM ENKIL (OPTIONAL)
-=====================================================================
-
-profileSections-il aa section-inte line-il viewCols add cheyyuka:
-
-  Penalty report (flag 320, sub 1): col 4 -> authorized, col 5 -> short
-    { flag: "320", sub: "1", target: "penalty_prt",
-      viewCols: [ { index: 4, type: "penaltyAuth" }, { index: 5, type: "penaltyShort" } ] },
-
-  Family occupation (313, sub 4) and Blood relative (313, sub 5): col 8
-    { flag: "313", sub: "4", target: "famocc_rpt",
-      viewCols: [ { index: 8, type: "leave" } ] },
-
-Pinne VIEW_URLS-il aa type-inum URL kodukkanam.
-
-
-=====================================================================
- ENIKKU ARIYENDATHU (SHARE CHEYYAAN PATTUMENKIL)
-=====================================================================
-
-1. Pazhaya Leave/Leave_report.aspx-inte code (data engane edukkunnu)
-2. Disciplinary document edukkunna API/proc (flag 54 / 225)
-3. MVC-il aa pages undo, undenkil controller/action peru
-
-Ithu thannaal njan LeaveView.cshtml-um DisciplinaryDoc action-um
-poorthiyaakki tharaam.
-=====================================================================
+    document.getElementById('btnExport').addEventListener('click', exportExcel);
+    const pb = document.getElementById('btnPrint'); if (pb) pb.addEventListener('click', () => window.print());
+    document.getElementById('btnExit').addEventListener('click', exitPage);
+    window.EP.initPrint('#rptPrint', setNow);
+    load();
+})();
+</script>
+}
