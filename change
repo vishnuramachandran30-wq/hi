@@ -1609,13 +1609,10 @@
 
     async function OpenRowView(type, id) {
 
-        // Disciplinary: file download from the controller
+        // Disciplinary: flag 225 returns the document (file data + file name)
         if (type === "disciplinary") {
 
-            window.location.href =
-                GetLink().replace("getAPIData", "DownloadDocument")
-                + "?id=" + encodeURIComponent(id);
-
+            await OpenDisciplinaryDoc(id);
             return;
 
         }
@@ -1676,6 +1673,94 @@
         });
 
         await Promise.allSettled(jobs);
+
+    }
+
+    // ==========================================
+    // DISCIPLINARY DOCUMENT (flag 225)
+    // ==========================================
+    // Request : EMP_PROFILE_MVC^225|empCode~docId
+    // Response: first row -> column 0 = file data (base64), column 1 = file name
+
+    async function OpenDisciplinaryDoc(id) {
+
+        try {
+
+            const response = await $.ajax({
+
+                type: "GET",
+                url: GetLink(),
+                data: { datas: PROFILE_FLAG + "^225|" + empCode + "~" + id },
+                dataType: "text"
+
+            });
+
+            const rows = NormalizeRows(ParseApiResponse(response));
+
+            if (!rows.length) {
+
+                showSwalAlert("No Data Found", "info");
+                return;
+
+            }
+
+            const row = rows[0];
+            const vals = Array.isArray(row) ? row : Object.values(row);
+
+            const base64 = vals[0];
+            const fileName = String(vals[1] || "document");
+
+            if (!base64) {
+
+                showSwalAlert("No Data Found", "info");
+                return;
+
+            }
+
+            const bin = atob(base64);
+            const bytes = new Uint8Array(bin.length);
+
+            for (let i = 0; i < bin.length; i++) {
+                bytes[i] = bin.charCodeAt(i);
+            }
+
+            const ext = fileName.split(".").pop().toLowerCase();
+
+            const types = {
+                pdf: "application/pdf",
+                png: "image/png",
+                jpg: "image/jpeg",
+                jpeg: "image/jpeg",
+                doc: "application/msword",
+                docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            };
+
+            const blob = new Blob([bytes], { type: types[ext] || "application/octet-stream" });
+            const url = URL.createObjectURL(blob);
+
+            if (ext === "pdf" || ext === "png" || ext === "jpg" || ext === "jpeg") {
+
+                window.open(url, "_blank");
+
+            } else {
+
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+            }
+
+            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+
+        } catch (error) {
+
+            console.error("ERROR LOADING DOCUMENT:", error);
+            showSwalAlert("Unable to open the document.", "error");
+
+        }
 
     }
 
