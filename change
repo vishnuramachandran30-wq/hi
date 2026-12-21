@@ -1,49 +1,8 @@
-async function OpenDisciplinaryDoc(id) {
-
-    // Convert ID
-    const convertedId = id
-        .replace(/\//g, '*')
-        .replace(/-/g, '!');
-
-    const url = GetLink().replace("getAPIData", "ViewWarningDoc")
-        + "?id=" + encodeURIComponent(convertedId);
-
-    try {
-        const response = await fetch(url, { credentials: "same-origin" });
-
-        if (!response.ok) {
-            showSwalAlert("No Data Found", "info");
-            return;
-        }
-
-        const blob = await response.blob();
-
-        if (!blob.size) {
-            showSwalAlert("No Data Found", "info");
-            return;
-        }
-
-        const pdfBlob = new Blob([blob], { type: "application/pdf" });
-        const blobUrl = URL.createObjectURL(pdfBlob);
-        const fileName = response.headers.get("X-File-Name") || "Warning Document.pdf";
-
-        $("#pvTitle").text(fileName);
-        const body = $("#pvBody").empty();
-
-        body.append($("<div>").css({ textAlign: "right", marginBottom: "8px" })
-            .append($("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
-                .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"))
-            .append($("<a>").attr({ href: blobUrl, download: fileName }).addClass("profile-view-btn")
-                .css({ textDecoration: "none" }).text("Download")));
-
-        body.append($("<iframe>").attr({ src: blobUrl, title: fileName })
-            .css({ width: "100%", height: "70vh", border: "1px solid var(--p-border)" }));
-
-        $("#viewModal").css("display", "flex");
-        $("#viewModal").data("blobUrl", blobUrl);
-
-    } catch (error) {
-        console.error("ERROR LOADING DOCUMENT:", error);
-        showSwalAlert("Unable to open the document.", "error");
-    }
-}
+OPEN p_as_outresult FOR
+    SELECT a.doc_upld
+    FROM DMS.TBL_WARNING_DOC a
+    WHERE a.emp_code = v_splitter_a(1)
+      AND a.note_id = REPLACE(
+                          REPLACE(v_splitter_a(2), '*', '/'),
+                          '!', '-'
+                      );
