@@ -1,337 +1,349 @@
-using AppSuiteMVC.Models.MenuModel;
-using AppSuiteMVC.Repository;
-using Microsoft.AspNetCore.Mvc;
-
-namespace AppSuiteMVC.Controllers
-{
-    public class employee_profileController : Controller
-    {
-        private readonly ILogger<employee_profileController> _logger;
-        private readonly GetDataRepo _Grepo;
-        private readonly string baseurl;
-        private readonly string rootfolder;
-        private const string MainHeadID = "1";
-
-        // allowed "flag:sub" combinations used by the profile page
-        private static readonly HashSet<string> AllowedRequests = new()
-        {
-            "70:1", "233:", "69:", "68:", "236:", "71:", "72:", "118:", "119:", "120:", "121:", "122:",
-            "301:1", "301:2", "301:3", "201:", "151:", "152:", "313:4", "313:5",
-            "320:1", "320:2", "320:3", "320:4", "320:5", "355:3", "416:8", "416:13"
-        };
-
-        public employee_profileController(ILogger<employee_profileController> logger, GetDataRepo grepo, IConfiguration configuration)
-        {
-            _logger = logger;
-            _Grepo = grepo;
-            baseurl = configuration.GetValue<string>("BasValues:BaseUrl");
-            rootfolder = configuration.GetValue<string>("BasValues:root");
-        }
-
-        public IActionResult Index()
-        {
-            return View();
-        }
-
-        public IActionResult Emp_profile_view(string datas)
-        {
-            var empcode = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var userId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-            ViewData["user"] = empcode;
-            ViewData["EmpCode"] = empcode;
-            ViewData["EmpName"] = empname;
-            ViewData["BrID"] = brID;
-            ViewData["BrId"] = brID;
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-            var model = (MenuListModel)_Grepo.GetMainMenuData(userId, baseurl, MainHeadID);
-
-            return View(model);
-        }
-
-        // ---------- data for the profile sections ----------
-        [HttpGet]
-        public IActionResult GetProfileData(string flag, string sub, string id)
-        {
-            var emp = HttpContext.Session.GetString("ecode");
-
-            if (string.IsNullOrEmpty(emp))
-                return Unauthorized();
-
-            if (!AllowedRequests.Contains($"{flag}:{sub}"))
-                return BadRequest();
-
-            if (!string.IsNullOrEmpty(id) && !IsValidId(id))
-                return BadRequest();
-
-            var parts = new[] { emp, sub, id }.Where(p => !string.IsNullOrEmpty(p));
-            var result = GetApiData($"EMP_PROFILE_MVC^{flag}|{string.Join("~", parts)}");
-
-            return result == null ? StatusCode(502) : Content(result);
-        }
-
-        // ---------- profile photo ----------
-        [HttpGet]
-        public IActionResult GetPhoto()
-        {
-            var empcode = HttpContext.Session.GetString("ecode");
-
-            if (string.IsNullOrEmpty(empcode))
-                return NotFound();
-
-            var rows = ParseRows(GetApiData("EMP_PROFILE_MVC^999|" + empcode));
-
-            if (rows == null ||
-                rows.Value.ValueKind != System.Text.Json.JsonValueKind.Array ||
-                rows.Value.GetArrayLength() == 0)
-                return NotFound();
-
-            var row = rows.Value[0];
-
-            if (row.ValueKind != System.Text.Json.JsonValueKind.Object)
-                return NotFound();
-
-            // the photo is the longest text value in the row
-            string b64 = null;
-
-            foreach (var p in row.EnumerateObject())
-            {
-                if (p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
-                {
-                    var s = p.Value.GetString();
-                    if (s != null && (b64 == null || s.Length > b64.Length))
-                        b64 = s;
-                }
-            }
-
-            if (string.IsNullOrEmpty(b64) || b64.Length < 100)
-                return NotFound();
-
-            var bytes = DecodeBase64(b64);
-
-            if (bytes == null || bytes.Length < 4)
-                return NotFound();
-
-            string type = "image/jpeg";
-
-            if (bytes[0] == 0x89 && bytes[1] == 0x50)
-                type = "image/png";
-            else if (bytes[0] == 0x47 && bytes[1] == 0x49)
-                type = "image/gif";
-
-            Response.Headers["Cache-Control"] = "private, max-age=300";
-
-            return File(bytes, type);
-        }
-
-        // ---------- disciplinary document ----------
-        [HttpGet]
-        public IActionResult ViewWarningDoc(string id)
-        {
-            var empcode = HttpContext.Session.GetString("ecode");
-
-            if (string.IsNullOrWhiteSpace(empcode))
-                return Unauthorized();
-
-            id = (id ?? "").Trim().Trim('\'', '"');
-
-            if (string.IsNullOrWhiteSpace(id) || !IsValidId(id))
-                return BadRequest("Invalid document id.");
-
-            try
-            {
-                var rows = ParseRows(GetApiData("EMP_PROFILE_MVC^225|" + empcode + "~" + id));
-
-                if (rows == null)
-                    return NotFound("Document not found.");
-
-                return BuildPdf(rows.Value);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error loading disciplinary document.");
-                return StatusCode(500, "Unable to load document.");
-            }
-        }
-
-        // ---------- helpers ----------
-        private static bool IsValidId(string id)
-        {
-            return id.Length <= 200 &&
-                   id.IndexOfAny(new[] { '^', '|', '~' }) < 0 &&
-                   !id.Any(char.IsControl);
-        }
-
-        private string GetApiData(string datas)
-        {
-            var apiPath = baseurl + "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
-            var token = HttpContext.Session.GetString("TokenValAPI");
-            var data = datas.Split('^');
-
-            try
-            {
-                var resData = _Grepo.GetInternalPageData(data[1], data[0], apiPath, token);
-                return resData.Replace(@"{""RESP"":", @"");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Profile API call failed.");
-                return null;
-            }
-        }
-
-        private static byte[] DecodeBase64(string b64)
-        {
-            var comma = b64.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
-
-            if (comma >= 0)
-                b64 = b64.Substring(comma + 7);
-
-            try
-            {
-                return Convert.FromBase64String(b64);
-            }
-            catch (FormatException)
-            {
-                return null;
-            }
-        }
-
-        private static System.Text.Json.JsonElement? ParseRows(string json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-                return null;
-
-            json = json.Trim();
-
-            // stripping {"RESP": leaves an extra closing brace
-            if (!json.StartsWith("{") && !json.StartsWith("[") && json.EndsWith("}"))
-                json = json.Substring(0, json.Length - 1);
-
-            System.Text.Json.JsonDocument doc;
-
-            try
-            {
-                doc = System.Text.Json.JsonDocument.Parse(json);
-            }
-            catch
-            {
-                try
-                {
-                    doc = System.Text.Json.JsonDocument.Parse(json.Substring(0, json.Length - 1));
-                }
-                catch
-                {
-                    return null;
-                }
-            }
-
-            using (doc)
-            {
-                var root = doc.RootElement;
-
-                if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
-                    root.TryGetProperty("RESP", out var resp))
-                    root = resp;
-
-                // the array can arrive as JSON text inside a string
-                if (root.ValueKind == System.Text.Json.JsonValueKind.String)
-                {
-                    try
-                    {
-                        using (var inner = System.Text.Json.JsonDocument.Parse(root.GetString()))
-                            return inner.RootElement.Clone();
-                    }
-                    catch
-                    {
-                        return null;
-                    }
-                }
-
-                return root.Clone();
-            }
-        }
-
-        private IActionResult BuildPdf(System.Text.Json.JsonElement root)
-        {
-            if (root.ValueKind != System.Text.Json.JsonValueKind.Array || root.GetArrayLength() == 0)
-                return NotFound();
-
-            var row = root[0];
-
-            if (row.ValueKind != System.Text.Json.JsonValueKind.Object)
-                return NotFound();
-
-            string b64 = null;
-            string name = "Document";
-
-            foreach (var p in row.EnumerateObject())
-            {
-                if (p.Value.ValueKind != System.Text.Json.JsonValueKind.String)
-                    continue;
-
-                if (p.Name.Equals("DOC_UPLD", StringComparison.OrdinalIgnoreCase) ||
-                    p.Name.Equals("DOC", StringComparison.OrdinalIgnoreCase))
-                {
-                    b64 = p.Value.GetString();
-                }
-                else if (p.Name.Equals("DOC_NAME", StringComparison.OrdinalIgnoreCase))
-                {
-                    // header values must be plain ASCII
-                    var n = new string(System.IO.Path.GetFileName(p.Value.GetString() ?? "")
-                        .Where(c => c >= 32 && c < 127).ToArray());
-
-                    if (!string.IsNullOrWhiteSpace(n))
-                        name = n;
-                }
-            }
-
-            if (string.IsNullOrEmpty(b64))
-                return NotFound();
-
-            var bytes = DecodeBase64(b64);
-
-            if (bytes == null || bytes.Length == 0)
-                return NotFound();
-
-            if (string.IsNullOrEmpty(System.IO.Path.GetExtension(name)) &&
-                bytes.Length > 4 && bytes[0] == 0x25 && bytes[1] == 0x50 && bytes[2] == 0x44 && bytes[3] == 0x46)
-            {
-                name += ".pdf";
-            }
-
-            Response.Headers["X-File-Name"] = name;
-            Response.Headers["Cache-Control"] = "no-store";
-            Response.Headers["X-Content-Type-Options"] = "nosniff";
-
-            return File(bytes, GetContentType(name));
-        }
-
-        private static string GetContentType(string fileName)
-        {
-            switch (System.IO.Path.GetExtension(fileName).ToLowerInvariant())
-            {
-                case ".pdf": return "application/pdf";
-                case ".png": return "image/png";
-                case ".jpg":
-                case ".jpeg": return "image/jpeg";
-                case ".gif": return "image/gif";
-                case ".bmp": return "image/bmp";
-                case ".doc": return "application/msword";
-                case ".docx": return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-                case ".xls": return "application/vnd.ms-excel";
-                case ".xlsx": return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-                case ".txt": return "text/plain";
-                default: return "application/octet-stream";
-            }
-        }
+<style>
+    :root {
+        --p-primary: #14304a;
+        --p-accent: #1f5f8b;
+        --p-gold: #b8944f;
+        --p-bg: #f3f5f8;
+        --p-soft: #f8f9fb;
+        --p-border: #e1e6ec;
+        --p-text: #1b2733;
+        --p-muted: #5f6e7d;
     }
-}
+
+    body {
+        background: var(--p-bg);
+        font-size: 13px;
+    }
+
+    .profile-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px 20px 32px;
+        color: var(--p-text);
+        font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+    }
+
+    /* Banner */
+    .profile-banner {
+        position: relative;
+        margin: 40px 0 16px;
+        padding: 24px 28px;
+        background: var(--p-primary);
+        border-bottom: 3px solid var(--p-gold);
+        border-radius: 8px;
+        color: #fff;
+    }
+
+    .banner-body {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding-right: 80px;
+    }
+
+    .hero-photo {
+        flex: 0 0 96px;
+        width: 96px;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 50%;
+        border: 3px solid rgba(255,255,255,.85);
+        background: #2a4a68;
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+        .hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .hero-info { min-width: 0; }
+
+    .hero-title { font-size: 12px; opacity: .8; }
+
+    .hero-name {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 23px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hero-chip {
+        display: inline-block;
+        margin: 0 8px 4px 0;
+        padding: 3px 10px;
+        border: 1px solid rgba(255,255,255,.28);
+        border-radius: 4px;
+        background: rgba(255,255,255,.08);
+        font-size: 12px;
+    }
+
+    .banner-tools {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        display: flex;
+        gap: 6px;
+    }
+
+        .banner-tools button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 6px;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            .banner-tools button:hover {
+                background: #fff;
+                color: var(--p-primary);
+            }
+
+    /* Sections */
+    .profile-section {
+        margin-bottom: 10px;
+        background: #fff;
+        border: 1px solid var(--p-border);
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(20,48,74,.06);
+        overflow: hidden;
+    }
+
+    .profile-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .profile-section-header:hover { background: var(--p-soft); }
+
+    .profile-section-title {
+        margin: 0;
+        color: var(--p-primary);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .profile-section-header .chev {
+        color: var(--p-muted);
+        font-size: 11px;
+        transition: transform .2s;
+    }
+
+    .profile-section.collapsed .chev { transform: rotate(-90deg); }
+
+    .profile-section.collapsed .profile-section-body { display: none; }
+
+    .profile-section-body {
+        padding: 14px 18px 18px;
+        border-top: 1px solid var(--p-border);
+    }
+
+    /* Fields */
+    .pf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        column-gap: 28px;
+    }
+
+    .pf-item {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 8px 0 9px;
+        border-bottom: 1px solid var(--p-border);
+    }
+
+        .pf-item.wide { grid-column: 1 / -1; }
+
+    .pf-label {
+        margin-bottom: 3px;
+        color: var(--p-muted);
+        font-size: 11.5px;
+    }
+
+    .pf-value {
+        color: var(--p-text);
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pf-item.wide .pf-value { white-space: normal; }
+
+    .pf-subtitle {
+        margin: 0 0 4px;
+        padding-left: 9px;
+        border-left: 3px solid var(--p-gold);
+        color: var(--p-primary);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .pf-subtitle:not(:first-child) { margin-top: 20px; }
+
+    /* Tables */
+    .profile-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .profile-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+    }
+
+        .profile-table th,
+        .profile-table td {
+            padding: 9px 12px;
+            border: 0;
+            border-bottom: 1px solid var(--p-border);
+            text-align: left;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .profile-table th {
+            background: #edf1f5;
+            border-bottom: 2px solid #cbd5df;
+            color: var(--p-primary);
+            font-weight: 600;
+        }
+
+        .profile-table tbody tr:nth-child(even) { background: var(--p-soft); }
+
+        .profile-table tbody tr:hover { background: #eaf2f8; }
+
+        .profile-table.wrap-text td {
+            min-width: 120px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+    /* Messages */
+    #profileMessage:empty { display: none; }
+
+    .profile-loading,
+    .profile-error,
+    .profile-empty {
+        padding: 8px 0;
+        color: var(--p-muted);
+        font-size: 12.5px;
+    }
+
+    .profile-error { color: #b42318; }
+
+    #profileMessage { margin-bottom: 10px; }
+
+    /* Buttons */
+    .profile-view-btn,
+    .profile-row-view-btn {
+        padding: 3px 14px;
+        border: 1px solid var(--p-accent);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--p-accent);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .profile-view-btn:hover,
+        .profile-row-view-btn:hover {
+            background: var(--p-accent);
+            color: #fff;
+        }
+
+    .profile-page button:focus-visible {
+        outline: 2px solid var(--p-gold);
+        outline-offset: 2px;
+    }
+
+    .profile-note {
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-left: 3px solid var(--p-gold);
+        background: #fbf8f1;
+        color: var(--p-muted);
+        font-size: 11.5px;
+    }
+
+    /* Popup */
+    .pv-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(12,28,44,.6);
+    }
+
+    .pv-modal-box {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1000px;
+        max-height: 85vh;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+
+    .pv-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: var(--p-primary);
+        border-bottom: 3px solid var(--p-gold);
+        color: #fff;
+    }
+
+        .pv-modal-head button {
+            border: 0;
+            background: none;
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+    .pv-modal-body {
+        padding: 16px 18px;
+        overflow: auto;
+    }
+
+    @@media (max-width: 576px) {
+        .profile-page { padding: 8px; }
+
+        .banner-body {
+            flex-direction: column;
+            padding: 30px 0 0;
+            text-align: center;
+        }
+
+        .hero-name {
+            white-space: normal;
+            font-size: 20px;
+        }
+
+        .pf-value { white-space: normal; }
+    }
+</style>
