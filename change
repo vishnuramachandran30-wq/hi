@@ -1,10 +1,27 @@
 async function OpenDisciplinaryDoc(id) {
-    const url = GetLink().replace("getAPIData", "ViewWarningDoc") + "?id=" + encodeURIComponent(id);
+
+    // Convert ID
+    const convertedId = id
+        .replace(/\//g, '*')
+        .replace(/-/g, '!');
+
+    const url = GetLink().replace("getAPIData", "ViewWarningDoc")
+        + "?id=" + encodeURIComponent(convertedId);
+
     try {
         const response = await fetch(url, { credentials: "same-origin" });
-        if (!response.ok) { showSwalAlert("No Data Found", "info"); return; }
+
+        if (!response.ok) {
+            showSwalAlert("No Data Found", "info");
+            return;
+        }
+
         const blob = await response.blob();
-        if (!blob.size) { showSwalAlert("No Data Found", "info"); return; }
+
+        if (!blob.size) {
+            showSwalAlert("No Data Found", "info");
+            return;
+        }
 
         const pdfBlob = new Blob([blob], { type: "application/pdf" });
         const blobUrl = URL.createObjectURL(pdfBlob);
@@ -24,6 +41,7 @@ async function OpenDisciplinaryDoc(id) {
 
         $("#viewModal").css("display", "flex");
         $("#viewModal").data("blobUrl", blobUrl);
+
     } catch (error) {
         console.error("ERROR LOADING DOCUMENT:", error);
         showSwalAlert("Unable to open the document.", "error");
