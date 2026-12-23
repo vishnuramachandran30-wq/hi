@@ -16,391 +16,85 @@
     <link rel="stylesheet" href="~/css/index.css">
     <script src="~/js/site.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 </head>
 
 <style>
-    :root {
-        --p-primary: #14304a;
-        --p-accent: #1f5f8b;
-        --p-gold: #b8944f;
-        --p-bg: #f3f5f8;
-        --p-soft: #f8f9fb;
-        --p-border: #e1e6ec;
-        --p-text: #1b2733;
-        --p-muted: #5f6e7d;
-    }
-
-    body {
-        background: var(--p-bg);
-        font-size: 13px;
-    }
-
-    .profile-page {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 16px 20px 32px;
-        color: var(--p-text);
-        font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
-    }
+    :root { --p-primary: #14304a; --p-accent: #1f5f8b; --p-gold: #b8944f; --p-bg: #f3f5f8; --p-soft: #f8f9fb; --p-border: #e1e6ec; --p-text: #1b2733; --p-muted: #5f6e7d; }
+    body { background: var(--p-bg); font-size: 13px; }
+    .profile-page { max-width: 1280px; margin: 0 auto; padding: 16px 20px 32px; color: var(--p-text); font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif; }
 
     /* Banner */
-    .profile-banner {
-        position: relative;
-        margin: 40px 0 16px;
-        padding: 24px 28px;
-        background: var(--p-primary);
-        border-bottom: 3px solid var(--p-gold);
-        border-radius: 8px;
-        color: #fff;
-    }
-
-    .banner-body {
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        padding-right: 80px;
-    }
-
-    .hero-photo {
-        flex: 0 0 96px;
-        width: 96px;
-        height: 96px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        border-radius: 50%;
-        border: 3px solid rgba(255,255,255,.85);
-        background: #2a4a68;
-        font-size: 28px;
-        font-weight: 600;
-    }
-
-        .hero-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-    .hero-info {
-        min-width: 0;
-    }
-
-    .hero-title {
-        font-size: 12px;
-        opacity: .8;
-    }
-
-    .hero-name {
-        margin: 0 0 10px;
-        color: #fff;
-        font-size: 23px;
-        font-weight: 600;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .hero-chip {
-        display: inline-block;
-        margin: 0 8px 4px 0;
-        padding: 3px 10px;
-        border: 1px solid rgba(255,255,255,.28);
-        border-radius: 4px;
-        background: rgba(255,255,255,.08);
-        font-size: 12px;
-    }
-
-    .banner-tools {
-        position: absolute;
-        top: 14px;
-        right: 16px;
-        display: flex;
-        gap: 6px;
-    }
-
-        .banner-tools button {
-            width: 32px;
-            height: 32px;
-            border: 1px solid rgba(255,255,255,.35);
-            border-radius: 6px;
-            background: transparent;
-            color: #fff;
-            cursor: pointer;
-        }
-
-            .banner-tools button:hover {
-                background: #fff;
-                color: var(--p-primary);
-            }
+    .profile-banner { position: relative; margin: 40px 0 16px; padding: 24px 28px; background: var(--p-primary); border-bottom: 3px solid var(--p-gold); border-radius: 8px; color: #fff; }
+    .banner-body { display: flex; align-items: center; gap: 22px; padding-right: 80px; }
+    .hero-photo { flex: 0 0 96px; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; border: 3px solid rgba(255,255,255,.85); background: #2a4a68; font-size: 28px; font-weight: 600; }
+    .hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-info { min-width: 0; }
+    .hero-title { font-size: 12px; opacity: .8; }
+    .hero-name { margin: 0 0 10px; color: #fff; font-size: 23px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hero-chip { display: inline-block; margin: 0 8px 4px 0; padding: 3px 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 4px; background: rgba(255,255,255,.08); font-size: 12px; }
+    .banner-tools { position: absolute; top: 14px; right: 16px; display: flex; gap: 6px; }
+    .banner-tools button { width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.35); border-radius: 6px; background: transparent; color: #fff; cursor: pointer; }
+    .banner-tools button:hover { background: #fff; color: var(--p-primary); }
 
     /* Sections */
-    .profile-section {
-        margin-bottom: 10px;
-        background: #fff;
-        border: 1px solid var(--p-border);
-        border-radius: 8px;
-        box-shadow: 0 1px 2px rgba(20,48,74,.06);
-        overflow: hidden;
-    }
-
-    .profile-section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 18px;
-        cursor: pointer;
-        user-select: none;
-    }
-
-        .profile-section-header:hover {
-            background: var(--p-soft);
-        }
-
-    .profile-section-title {
-        margin: 0;
-        color: var(--p-primary);
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .profile-section-header .chev {
-        color: var(--p-muted);
-        font-size: 11px;
-        transition: transform .2s;
-    }
-
-    .profile-section.collapsed .chev {
-        transform: rotate(-90deg);
-    }
-
-    .profile-section.collapsed .profile-section-body {
-        display: none;
-    }
-
-    .profile-section-body {
-        padding: 14px 18px 18px;
-        border-top: 1px solid var(--p-border);
-    }
+    .profile-section { margin-bottom: 10px; background: #fff; border: 1px solid var(--p-border); border-radius: 8px; box-shadow: 0 1px 2px rgba(20,48,74,.06); overflow: hidden; }
+    .profile-section-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; cursor: pointer; user-select: none; }
+    .profile-section-header:hover { background: var(--p-soft); }
+    .profile-section-title { margin: 0; color: var(--p-primary); font-size: 14px; font-weight: 600; }
+    .profile-section-header .chev { color: var(--p-muted); font-size: 11px; transition: transform .2s; }
+    .profile-section.collapsed .chev { transform: rotate(-90deg); }
+    .profile-section.collapsed .profile-section-body { display: none; }
+    .profile-section-body { padding: 14px 18px 18px; border-top: 1px solid var(--p-border); }
 
     /* Fields */
-    .pf-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        column-gap: 28px;
-    }
-
-    .pf-item {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        padding: 8px 0 9px;
-        border-bottom: 1px solid var(--p-border);
-    }
-
-        .pf-item.wide {
-            grid-column: 1 / -1;
-        }
-
-    .pf-label {
-        margin-bottom: 3px;
-        color: var(--p-muted);
-        font-size: 11.5px;
-    }
-
-    .pf-value {
-        color: var(--p-text);
-        font-size: 13.5px;
-        font-weight: 600;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .pf-item.wide .pf-value {
-        white-space: normal;
-    }
-
-    .pf-subtitle {
-        margin: 0 0 4px;
-        padding-left: 9px;
-        border-left: 3px solid var(--p-gold);
-        color: var(--p-primary);
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-        .pf-subtitle:not(:first-child) {
-            margin-top: 20px;
-        }
+    .pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: 28px; }
+    .pf-item { display: flex; flex-direction: column; min-width: 0; padding: 8px 0 9px; border-bottom: 1px solid var(--p-border); }
+    .pf-item.wide { grid-column: 1 / -1; }
+    .pf-label { margin-bottom: 3px; color: var(--p-muted); font-size: 11.5px; }
+    .pf-value { color: var(--p-text); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pf-item.wide .pf-value { white-space: normal; }
+    .pf-subtitle { margin: 0 0 4px; padding-left: 9px; border-left: 3px solid var(--p-gold); color: var(--p-primary); font-size: 13px; font-weight: 600; }
+    .pf-subtitle:not(:first-child) { margin-top: 20px; }
 
     /* Tables */
-    .profile-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
-
-    .profile-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12.5px;
-    }
-
-        .profile-table th,
-        .profile-table td {
-            padding: 9px 12px;
-            border: 0;
-            border-bottom: 1px solid var(--p-border);
-            text-align: left;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
-        .profile-table th {
-            background: #edf1f5;
-            border-bottom: 2px solid #cbd5df;
-            color: var(--p-primary);
-            font-weight: 600;
-        }
-
-        .profile-table tbody tr:nth-child(even) {
-            background: var(--p-soft);
-        }
-
-        .profile-table tbody tr:hover {
-            background: #eaf2f8;
-        }
-
-        .profile-table.wrap-text td {
-            min-width: 120px;
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
+    .profile-table-wrapper { width: 100%; overflow-x: auto; }
+    .profile-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .profile-table th, .profile-table td { padding: 9px 12px; border: 0; border-bottom: 1px solid var(--p-border); text-align: left; vertical-align: middle; white-space: nowrap; }
+    .profile-table th { background: #edf1f5; border-bottom: 2px solid #cbd5df; color: var(--p-primary); font-weight: 600; }
+    .profile-table tbody tr:nth-child(even) { background: var(--p-soft); }
+    .profile-table tbody tr:hover { background: #eaf2f8; }
+    .profile-table.wrap-text td { min-width: 120px; white-space: normal; overflow-wrap: anywhere; }
 
     /* Messages */
-    #profileMessage:empty {
-        display: none;
-    }
-
-    .profile-loading,
-    .profile-error,
-    .profile-empty {
-        padding: 8px 0;
-        color: var(--p-muted);
-        font-size: 12.5px;
-    }
-
-    .profile-error {
-        color: #b42318;
-    }
-
-    #profileMessage {
-        margin-bottom: 10px;
-    }
+    #profileMessage { margin-bottom: 10px; }
+    #profileMessage:empty { display: none; }
+    .profile-loading, .profile-error, .profile-empty { padding: 8px 0; color: var(--p-muted); font-size: 12.5px; }
+    .profile-error { color: #b42318; }
 
     /* Buttons */
-    .profile-view-btn,
-    .profile-row-view-btn {
-        padding: 3px 14px;
-        border: 1px solid var(--p-accent);
-        border-radius: 4px;
-        background: #fff;
-        color: var(--p-accent);
-        font-size: 11.5px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-        .profile-view-btn:hover,
-        .profile-row-view-btn:hover {
-            background: var(--p-accent);
-            color: #fff;
-        }
-
-    .profile-page button:focus-visible {
-        outline: 2px solid var(--p-gold);
-        outline-offset: 2px;
-    }
-
-    .profile-note {
-        margin-top: 10px;
-        padding: 8px 12px;
-        border-left: 3px solid var(--p-gold);
-        background: #fbf8f1;
-        color: var(--p-muted);
-        font-size: 11.5px;
-    }
+    .profile-view-btn, .profile-row-view-btn { padding: 3px 14px; border: 1px solid var(--p-accent); border-radius: 4px; background: #fff; color: var(--p-accent); font-size: 11.5px; font-weight: 600; cursor: pointer; }
+    .profile-view-btn:hover, .profile-row-view-btn:hover { background: var(--p-accent); color: #fff; }
+    .profile-page button:focus-visible { outline: 2px solid var(--p-gold); outline-offset: 2px; }
+    .profile-note { margin-top: 10px; padding: 8px 12px; border-left: 3px solid var(--p-gold); background: #fbf8f1; color: var(--p-muted); font-size: 11.5px; }
 
     /* Popup */
-    .pv-modal {
-        position: fixed;
-        inset: 0;
-        z-index: 2000;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background: rgba(12,28,44,.6);
-    }
-
-    .pv-modal-box {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 1000px;
-        max-height: 85vh;
-        overflow: hidden;
-        background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 20px 50px rgba(0,0,0,.3);
-    }
-
-    .pv-modal-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 18px;
-        background: var(--p-primary);
-        border-bottom: 3px solid var(--p-gold);
-        color: #fff;
-    }
-
-        .pv-modal-head button {
-            border: 0;
-            background: none;
-            color: #fff;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-    .pv-modal-body {
-        padding: 16px 18px;
-        overflow: auto;
-    }
+    .pv-modal { position: fixed; inset: 0; z-index: 2000; align-items: center; justify-content: center; padding: 16px; background: rgba(12,28,44,.6); }
+    .pv-modal-box { display: flex; flex-direction: column; width: 100%; max-width: 1000px; max-height: 85vh; overflow: hidden; background: #fff; border-radius: 8px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .pv-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; background: var(--p-primary); border-bottom: 3px solid var(--p-gold); color: #fff; }
+    .pv-modal-head button { border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; }
+    .pv-modal-body { padding: 16px 18px; overflow: auto; }
 
     @@media (max-width: 576px) {
-        .profile-page {
-            padding: 8px;
-        }
-
-        .banner-body {
-            flex-direction: column;
-            padding: 30px 0 0;
-            text-align: center;
-        }
-
-        .hero-name {
-            white-space: normal;
-            font-size: 20px;
-        }
-
-        .pf-value {
-            white-space: normal;
-        }
+        .profile-page { padding: 8px; }
+        .banner-body { flex-direction: column; padding: 30px 0 0; text-align: center; }
+        .hero-name { white-space: normal; font-size: 20px; }
+        .pf-value { white-space: normal; }
     }
 </style>
 
 @{
-    // key (data-f), label
     var employment = new (string Key, string Label)[]
     {
         ("empcode", "Employee Code"), ("empname", "Employee Name"), ("doj", "Date of Join"),
@@ -422,7 +116,6 @@
         ("emerg_father", "Father Name"), ("emerg_resphone", "Residency Phone Number"), ("emerg_contact", "Contact Number")
     };
 
-    // id, title, target container id, collapsed by default
     var sections = new (int Id, string Title, string Target, bool Collapsed)[]
     {
         (22, "Employee Status", "emp_status_dtls", false),
@@ -456,12 +149,8 @@
     <!-- PROFILE BANNER -->
     <div class="profile-banner">
         <div class="banner-tools">
-            <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all">
-                <i class="fa-solid fa-angles-down"></i>
-            </button>
-            <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all">
-                <i class="fa-solid fa-angles-up"></i>
-            </button>
+            <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all"><i class="fa-solid fa-angles-down"></i></button>
+            <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all"><i class="fa-solid fa-angles-up"></i></button>
         </div>
         <div class="banner-body">
             <div class="hero-photo">
@@ -485,10 +174,7 @@
             <div class="pf-grid">
                 @foreach (var f in employment)
                 {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
                 }
             </div>
         </div>
@@ -505,20 +191,14 @@
             <div class="pf-grid">
                 @foreach (var f in personal)
                 {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
                 }
             </div>
             <div class="pf-subtitle">Statutory / Identity</div>
             <div class="pf-grid">
                 @foreach (var f in statutory)
                 {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
                 }
             </div>
         </div>
@@ -558,10 +238,7 @@
             <div class="pf-grid">
                 @foreach (var f in emergency)
                 {
-                    <div class="pf-item">
-                        <span class="pf-label">@f.Label</span>
-                        <span class="pf-value" data-f="@f.Key">---</span>
-                    </div>
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
                 }
             </div>
         </div>
@@ -591,7 +268,6 @@
             <div class="pv-modal-body" id="pvBody"></div>
         </div>
     </div>
-
 </div>
 
 <script>
@@ -609,28 +285,18 @@
     var baselink = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["baseurl"]?.ToString() ?? ""));
 
     const PROFILE_FLAG = "EMP_PROFILE_MVC";
+    const COMPANY_NAME = "Manappuram Finance Limited";
 
     // NOTE: the server must take the employee code from the session, not from the request value.
     const VIEW_CONFIG = {
-        custcomp: {
-            title: "Customer Complaints Resolution",
-            requests: [
-                { flag: "301", sub: "2", title: "Employee Details" },
-                { flag: "301", sub: "3", title: "Complaint Details", wrap: true }
-            ]
-        },
-        leave: {
-            title: "Leave Report",
-            requests: [{ flag: "151", title: "Employee Details" }, { flag: "152", title: "Leave Details" }]
-        },
-        authpenalty: {
-            title: "Authorized Signatory Penalty Report",
-            requests: [{ flag: "320", sub: "3", title: "Penalty Details" }]
-        },
-        shortpenalty: {
-            title: "Employee Shortly Penalty Report",
-            requests: [{ flag: "320", sub: "4", title: "Penalty Details" }]
-        }
+        custcomp: { title: "Customer Complaints Resolution", requests: [
+            { flag: "301", sub: "2", title: "Employee Details" },
+            { flag: "301", sub: "3", title: "Complaint Details", wrap: true }] },
+        leave: { title: "Leave Report", requests: [
+            { flag: "151", title: "Employee Details" },
+            { flag: "152", title: "Leave Details" }] },
+        authpenalty: { title: "Authorized Signatory Penalty Report", requests: [{ flag: "320", sub: "3", title: "Penalty Details" }] },
+        shortpenalty: { title: "Employee Shortly Penalty Report", requests: [{ flag: "320", sub: "4", title: "Penalty Details" }] }
     };
 
     function GetPhotoLink(code) {
@@ -832,7 +498,7 @@
     }
 
     function ClearBasicDetails() {
-        $(".pf-value").text("---").attr("title", "");
+        $(".profile-section .pf-value").text("---").attr("title", "");
         SetHero(null);
     }
 
@@ -948,34 +614,101 @@
                 .catch(function () { ShowSectionError(holderId); });
         });
 
+        const actions = type === "leave" ? AddLeaveHeader(body) : null;
+
         await Promise.allSettled(jobs);
+
+        // skip if the popup was closed or reopened, or a table failed to load
+        if (actions && $.contains(document, actions[0]) && !body.find(".profile-error").length) {
+            AddLeaveExport(actions);
+        }
+    }
+
+    // ---------- Leave report: heading, info box, PDF ----------
+    function FieldText(key) {
+        return $('[data-f="' + key + '"]').first().text();
+    }
+
+    function TodayText() {
+        const d = new Date();
+        const two = n => String(n).padStart(2, "0");
+        return two(d.getDate()) + "-" + two(d.getMonth() + 1) + "-" + d.getFullYear();
+    }
+
+    function LeaveInfo() {
+        return [
+            ["Employee Code", FieldText("empcode")],
+            ["Employee Name", FieldText("empname")],
+            ["Date of Join", FieldText("doj")],
+            ["Department", FieldText("dept")]
+        ];
+    }
+
+    function AddLeaveHeader(body) {
+        const head = $("<div>").css({ textAlign: "center", marginBottom: "12px" })
+            .append($("<h5>").css({ margin: 0, fontWeight: 700, color: "var(--p-primary)" }).text(COMPANY_NAME))
+            .append($("<div>").css("font-weight", 600).text("Leave Report"))
+            .append($("<div>").addClass("pf-label").text("Date: " + TodayText()));
+
+        const box = $("<div>").addClass("pf-grid").css({
+            border: "1px solid var(--p-border)", borderRadius: "6px",
+            padding: "0 14px", marginBottom: "14px", background: "var(--p-soft)"
+        });
+        LeaveInfo().forEach(function (f) {
+            box.append($("<div>").addClass("pf-item")
+                .append($("<span>").addClass("pf-label").text(f[0]))
+                .append($("<span>").addClass("pf-value").text(f[1])));
+        });
+
+        const actions = $("<div>").css({ textAlign: "right", marginBottom: "10px" });
+        body.prepend(head, actions, box);
+        return actions;
+    }
+
+    function BuildLeavePdf() {
+        const doc = new window.jspdf.jsPDF({ orientation: "landscape" });
+        const center = doc.internal.pageSize.getWidth() / 2;
+
+        doc.setFontSize(15).text(COMPANY_NAME, center, 14, { align: "center" });
+        doc.setFontSize(12).text("Leave Report", center, 21, { align: "center" });
+        doc.setFontSize(9).text("Date: " + TodayText(), center, 27, { align: "center" });
+
+        doc.autoTable({ startY: 32, body: LeaveInfo(), theme: "grid", styles: { fontSize: 9 } });
+
+        $("#pvBody table").each(function () {
+            const title = $(this).parent().prev(".pf-subtitle").text();
+            let y = doc.lastAutoTable.finalY + 9;
+            if (y > doc.internal.pageSize.getHeight() - 30) { doc.addPage(); y = 15; }
+            doc.setFontSize(11).text(title, 14, y);
+            doc.autoTable({
+                html: this, startY: y + 3, theme: "grid",
+                styles: { fontSize: 8 }, headStyles: { fillColor: [20, 48, 74] }
+            });
+        });
+        return doc;
+    }
+
+    function AddLeaveExport(actions) {
+        const blobUrl = URL.createObjectURL(BuildLeavePdf().output("blob"));
+        $("#viewModal").data("blobUrl", blobUrl);   // released by CloseViewModal
+
+        actions.append($("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
+            .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"));
+        actions.append($("<a>").attr({ href: blobUrl, download: "Leave_Report_" + empCode + ".pdf" })
+            .addClass("profile-view-btn").css("text-decoration", "none").text("Download"));
     }
 
     // Disciplinary document: PDF bytes from ViewWarningDoc; server takes employee code from session
     async function OpenDisciplinaryDoc(id) {
-
-        // Convert ID
-        const convertedId = id
-            .replace(/\//g, '*')
-            .replace(/-/g, '!');
-
-        const url = GetLink().replace("getAPIData", "ViewWarningDoc")
-            + "?id=" + encodeURIComponent(convertedId);
+        const convertedId = id.replace(/\//g, '*').replace(/-/g, '!');
+        const url = GetLink().replace("getAPIData", "ViewWarningDoc") + "?id=" + encodeURIComponent(convertedId);
 
         try {
             const response = await fetch(url, { credentials: "same-origin" });
-
-            if (!response.ok) {
-                showSwalAlert("No Data Found", "info");
-                return;
-            }
+            if (!response.ok) { showSwalAlert("No Data Found", "info"); return; }
 
             const blob = await response.blob();
-
-            if (!blob.size) {
-                showSwalAlert("No Data Found", "info");
-                return;
-            }
+            if (!blob.size) { showSwalAlert("No Data Found", "info"); return; }
 
             const pdfBlob = new Blob([blob], { type: "application/pdf" });
             const blobUrl = URL.createObjectURL(pdfBlob);
@@ -995,7 +728,6 @@
 
             $("#viewModal").css("display", "flex");
             $("#viewModal").data("blobUrl", blobUrl);
-
         } catch (error) {
             console.error("ERROR LOADING DOCUMENT:", error);
             showSwalAlert("Unable to open the document.", "error");
@@ -1027,14 +759,11 @@
             if (expanded) { fullText.hide(); shortText.show(); button.text("View"); }
             else { shortText.hide(); fullText.show(); button.text("Hide"); }
         });
-        cell.append(shortText);
-        cell.append(fullText);
-        cell.append(" ");
-        cell.append(button);
+        cell.append(shortText, fullText, " ", button);
     }
 
     function ShowSectionLoading(targetId) {
-        if (targetId === "basic") { $(".pf-value").text("Loading..."); return; }
+        if (targetId === "basic") { $(".profile-section .pf-value").text("Loading..."); return; }
         $("#" + targetId).empty().append($("<div>").addClass("profile-loading").text("Loading..."));
     }
 
