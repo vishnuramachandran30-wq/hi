@@ -67,89 +67,6 @@
             .submenu_a:hover {
                 color: black;
             }
-        /* Employee name dropdown */
-        .navbar_content .employee-dropdown {
-            position: relative;
-            width: auto;
-            height: auto;
-            float: none;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .employee-dropdown-toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 8px;
-            color: #000 !important;
-            font-family: 'Inter', sans-serif;
-            font-size: 12px;
-            font-weight: 600;
-            text-decoration: none !important;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-
-            .employee-dropdown-toggle:hover {
-                background: #f3f4f6;
-                border-radius: 5px;
-            }
-
-        .dropdown-arrow {
-            font-size: 10px;
-            transition: transform 0.2s ease;
-        }
-
-        .employee-dropdown-toggle[aria-expanded="true"] .dropdown-arrow {
-            transform: rotate(180deg);
-        }
-
-        .employee-dropdown-menu {
-            min-width: 220px;
-            height: auto;
-            padding: 6px 0;
-            background: #fff;
-            border: 1px solid #e5e7eb;
-            border-radius: 7px;
-            box-shadow: 0 5px 18px rgba(0,0,0,0.12);
-            z-index: 9999;
-        }
-
-        .employee-dropdown .employee-dropdown-menu.show {
-            display: block !important;
-            position: absolute;
-            top: 100%;
-            right: 0;
-            left: auto;
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .employee-dropdown-menu .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 15px;
-            color: #222;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-
-            .employee-dropdown-menu .dropdown-item i {
-                font-size: 17px;
-                color: #555;
-            }
-
-            .employee-dropdown-menu .dropdown-item:hover {
-                background-color: #f3f4f6;
-                color: #000;
-            }
-
-        .employee-dropdown-menu .dropdown-divider {
-            margin: 4px 0;
-        }
     </style>
     <script type="text/javascript">
 
@@ -182,31 +99,10 @@
                 <i class='bx bx-bell'></i>
                 <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyu6SQca-TBrVXH71O_rfpKsGe1vxUiqLwPQ&usqp=CAU" alt="" class="profile" onclick="loadDashBoard()" />
 
-                <div class="dropdown employee-dropdown">
-                    <a href="#" class="employee-dropdown-toggle" id="employeeDropdown" role="button" aria-expanded="false">
-                        <span>@httpContextAccessor.HttpContext.Session.GetString("EmpName")</span>
-                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end employee-dropdown-menu" aria-labelledby="employeeDropdown">
-                        <li>
-                            <a class="dropdown-item" href="#" onclick="loadEmployeeProfile(); return false;">
-                                <i class="bx bx-user-circle"></i> View Employee Profile
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item" href="#" onclick="loadChangePW(); return false;">
-                                <i class="bx bx-lock-open"></i> Change Password
-                            </a>
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <a class="dropdown-item" href="#" onclick="logout(); return false;">
-                                <i class="bx bx-log-out"></i> Logout
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+                <a onclick="loadDashBoard()"
+                   style="color:#000;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;text-decoration:none;">
+                    @httpContextAccessor.HttpContext.Session.GetString("EmpName")
+                </a>
             </div>
         </nav>
     </header>
@@ -296,7 +192,7 @@
             //renderData2(id);
         }
         function cleardata() {
-            $("div.dropdown").not(".employee-dropdown").remove();
+            $("div.dropdown").remove();
         }
 
         //-----------------------------------------------------------------------------------------
@@ -428,30 +324,5 @@
 
         }
     </script>
-    <script>
-        // Employee name dropdown
-        (function () {
-            const btn = document.getElementById("employeeDropdown");
-            const menu = btn.nextElementSibling;
-
-            function setOpen(open) {
-                menu.classList.toggle("show", open);
-                btn.setAttribute("aria-expanded", open);
-            }
-
-            btn.addEventListener("click", function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                setOpen(!menu.classList.contains("show"));
-            });
-
-            // close on outside click or Esc
-            document.addEventListener("click", function () { setOpen(false); });
-            document.addEventListener("keydown", function (e) {
-                if (e.key === "Escape") setOpen(false);
-            });
-        })();
-    </script>
-
 </body>
 </html>
