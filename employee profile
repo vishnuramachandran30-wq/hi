@@ -86,6 +86,11 @@
     .pv-modal-head button { border: 0; background: none; color: #fff; font-size: 22px; cursor: pointer; }
     .pv-modal-body { padding: 16px 18px; overflow: auto; }
 
+    /* Photo zoom */
+    #heroPhoto { cursor: zoom-in; }
+    .photo-zoom { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.85); cursor: zoom-out; }
+    .photo-zoom img { width: min(80vw, 80vh); height: min(80vw, 80vh); object-fit: contain; border-radius: 8px; }
+
     @@media (max-width: 576px) {
         .profile-page { padding: 8px; }
         .banner-body { flex-direction: column; padding: 30px 0 0; text-align: center; }
@@ -165,7 +170,7 @@
     </div>
 
     <!-- EMPLOYMENT DETAILS -->
-    <section class="profile-section" id="div1">
+    <section class="profile-section collapsed" id="div1">
         <div class="profile-section-header">
             <strong class="profile-section-title" id="strong1">Employment Details</strong>
             <i class="fa fa-chevron-down chev"></i>
@@ -181,7 +186,7 @@
     </section>
 
     <!-- PERSONAL & STATUTORY -->
-    <section class="profile-section" id="div_personal">
+    <section class="profile-section collapsed" id="div_personal">
         <div class="profile-section-header">
             <strong class="profile-section-title">Personal &amp; Statutory Details</strong>
             <i class="fa fa-chevron-down chev"></i>
@@ -205,7 +210,7 @@
     </section>
 
     <!-- ADDRESS -->
-    <section class="profile-section" id="div2">
+    <section class="profile-section collapsed" id="div2">
         <div class="profile-section-header">
             <strong class="profile-section-title" id="strong2">Address Details</strong>
             <i class="fa fa-chevron-down chev"></i>
@@ -229,7 +234,7 @@
     </section>
 
     <!-- EMERGENCY CONTACTS -->
-    <section class="profile-section" id="div3">
+    <section class="profile-section collapsed" id="div3">
         <div class="profile-section-header">
             <strong class="profile-section-title" id="strong3">Emergency Contacts</strong>
             <i class="fa fa-chevron-down chev"></i>
@@ -247,7 +252,7 @@
     <!-- DYNAMIC SECTIONS -->
     @foreach (var s in sections)
     {
-        <section class="profile-section @(s.Collapsed ? "collapsed" : "")" id="div@(s.Id)">
+        <section class="profile-section collapsed" id="div@(s.Id)">
             <div class="profile-section-header">
                 <strong class="profile-section-title" id="strong@(s.Id)">@s.Title</strong>
                 <i class="fa fa-chevron-down chev"></i>
@@ -257,6 +262,9 @@
             </div>
         </section>
     }
+
+    <!-- PHOTO ZOOM -->
+    <div id="photoZoom" class="photo-zoom"><img id="photoZoomImg" alt="Profile photo enlarged"></div>
 
     <!-- VIEW POPUP -->
     <div id="viewModal" class="pv-modal" style="display:none;">
@@ -271,6 +279,14 @@
 </div>
 
 <script>
+    // Photo: click to enlarge, click anywhere or press Esc to close
+    $("#heroPhoto").on("click", function () {
+        $("#photoZoomImg").attr("src", this.src);
+        $("#photoZoom").css("display", "flex");
+    });
+    $("#photoZoom").on("click", function () { $(this).hide(); });
+    $(document).on("keydown", function (e) { if (e.key === "Escape") $("#photoZoom").hide(); });
+
     // Collapse / expand
     $(document).on("click", ".profile-section-header", function () {
         $(this).closest(".profile-section").toggleClass("collapsed");
@@ -478,7 +494,7 @@
         [
             values[FIELD_MAP.empcode] ? "Code: " + values[FIELD_MAP.empcode] : "",
             values[FIELD_MAP.desig],
-            values[FIELD_MAP.dept],
+            values[FIELD_MAP.dept] ? "Department: " + values[FIELD_MAP.dept] : "",
             values[FIELD_MAP.branch]
         ].forEach(function (item) {
             if (item) meta.append($("<span>").addClass("hero-chip").text(item));
