@@ -48,7 +48,7 @@
     /* Banner */
     .profile-banner {
         position: relative;
-        margin: 40px 0 16px;
+        margin: 0 0 16px;
         padding: 24px 28px;
         background: #32808d;
         border-bottom: 3px solid var(--p-gold);
@@ -164,6 +164,20 @@
         color: var(--p-primary);
         font-size: 14px;
         font-weight: 600;
+    }
+
+    .sec-icon {
+        display: inline-block;
+        width: 28px;
+        height: 28px;
+        margin-right: 10px;
+        border-radius: 6px;
+        background: #e6f1f3;
+        color: #32808d;
+        font-size: 13px;
+        line-height: 28px;
+        text-align: center;
+        vertical-align: middle;
     }
 
     .profile-section-header .chev {
@@ -418,10 +432,18 @@
         }
     }
 
-    /* Print */
+    /* Page heading (screen and print) */
     .print-heading {
-        display: none;
+        margin: 0 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid var(--p-primary);
+        color: var(--p-primary);
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
     }
+
+    /* Print */
 
     @@media print {
         @@page {
@@ -585,6 +607,31 @@
         (30, "Caution Details", "Caution_dtl", true),
         (31, "Watch List Details", "Watch_dtl", true)
     };
+    // section id -> heading icon
+    var sectionIcons = new Dictionary<int, string>
+    {
+        { 22, "fa-user-check" },
+        { 16, "fa-users" },
+        { 17, "fa-user-group" },
+        { 4, "fa-money-bill-wave" },
+        { 5, "fa-building-columns" },
+        { 24, "fa-wallet" },
+        { 21, "fa-piggy-bank" },
+        { 6, "fa-clock-rotate-left" },
+        { 7, "fa-graduation-cap" },
+        { 8, "fa-right-left" },
+        { 9, "fa-arrow-up-right-dots" },
+        { 10, "fa-chalkboard-user" },
+        { 11, "fa-book-open" },
+        { 12, "fa-gavel" },
+        { 13, "fa-headset" },
+        { 14, "fa-calendar-days" },
+        { 18, "fa-triangle-exclamation" },
+        { 19, "fa-scale-balanced" },
+        { 20, "fa-user-xmark" },
+        { 30, "fa-shield-halved" },
+        { 31, "fa-eye" }
+    };
 }
 
 <div class="container-fluid profile-page">
@@ -614,7 +661,7 @@
     <!-- EMPLOYMENT DETAILS -->
     <section class="profile-section collapsed" id="div1">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong1">Employment Details</strong>
+            <strong class="profile-section-title" id="strong1"><i class="fa-solid fa-briefcase sec-icon" aria-hidden="true"></i>Employment Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -630,7 +677,7 @@
     <!-- PERSONAL & STATUTORY -->
     <section class="profile-section collapsed" id="div_personal">
         <div class="profile-section-header">
-            <strong class="profile-section-title">Personal &amp; Statutory Details</strong>
+            <strong class="profile-section-title"><i class="fa-solid fa-id-card sec-icon" aria-hidden="true"></i>Personal &amp; Statutory Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -654,7 +701,7 @@
     <!-- ADDRESS -->
     <section class="profile-section collapsed" id="div2">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong2">Address Details</strong>
+            <strong class="profile-section-title" id="strong2"><i class="fa-solid fa-location-dot sec-icon" aria-hidden="true"></i>Address Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -678,7 +725,7 @@
     <!-- EMERGENCY CONTACTS -->
     <section class="profile-section collapsed" id="div3">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong3">Emergency Contacts</strong>
+            <strong class="profile-section-title" id="strong3"><i class="fa-solid fa-phone-volume sec-icon" aria-hidden="true"></i>Emergency Contacts</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -696,7 +743,7 @@
     {
         <section class="profile-section collapsed" id="div@(s.Id)">
             <div class="profile-section-header">
-                <strong class="profile-section-title" id="strong@(s.Id)">@s.Title</strong>
+                <strong class="profile-section-title" id="strong@(s.Id)"><i class="fa-solid @sectionIcons[s.Id] sec-icon" aria-hidden="true"></i>@s.Title</strong>
                 <i class="fa fa-chevron-down chev"></i>
             </div>
             <div class="profile-section-body">
