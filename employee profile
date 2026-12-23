@@ -1,1 +1,1049 @@
-[{"DOC_UPLD":"JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBlL1hPYmplY3QvU3VidHlwZS9JbWFnZS9XaWR0aCAzMjAvSGVpZ2h0IDk4L0ZpbHRlci9EQ1REZWNvZGUvQ29sb3JTcGFjZS9EZXZpY2VSR0IvQml0c1BlckNvbXBvbmVudCA4L0xlbmd0aCAxMTQwOT4+c3RyZWFtCv/Y/+AAEEpGSUYAAQEBAGAAYAAA/+EQ9EV4aWYAAE1NACoAAAAIAAUBEgADAAAAAQABAAABOwACAAAACgAACFaHaQAEAAAAAQAACGCcnQABAAAAFAAAENjqHAAHAAAIDAAAAEoAAAAAHOoAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABKRU1TSSBQIEoAAAWQAwACAAAAFAAAEK6QBAACAAAAFAAAEMKSkQACAAAAAzU2AACSkgACAAAAAzU2AADqHAAHAAAIDAAACKIAAAAAHOoAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAyMDIzOjA4OjAyIDE2OjU1OjIwADIwMjM6MDg6MDIgMTY6NTU6MjAAAABKAEUATQBTAEkAIABQACAASgAAAP/hCxxodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvADw/eHBhY2tldCBiZWdpbj0n77u/JyBpZD0nVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkJz8+DQo8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIj48cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPjxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSJ1dWlkOmZhZjViZGQ1LWJhM2QtMTFkYS1hZDMxLWQzM2Q3NTE4MmYxYiIgeG1sbnM6ZGM9Imh0dHA6Ly9wdXJsLm9yZy9kYy9lbGVtZW50cy8xLjEvIi8+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEzZC0xMWRhLWFkMzEtZDMzZDc1MTgyZjFiIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iPjx4bXA6Q3JlYXRlRGF0ZT4yMDIzLTA4LTAyVDE2OjU1OjIwLjU2MDwveG1wOkNyZWF0ZURhdGU+PC9yZGY6RGVzY3JpcHRpb24+PHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9InV1aWQ6ZmFmNWJkZDUtYmEzZC0xMWRhLWFkMzEtZDMzZDc1MTgyZjFiIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iPjxkYzpjcmVhdG9yPjxyZGY6U2VxIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyI+PHJkZjpsaT5KRU1TSSBQIEo8L3JkZjpsaT48L3JkZjpTZXE+DQoJCQk8L2RjOmNyZWF0b3I+PC9yZGY6RGVzY3JpcHRpb24+PC9yZGY6UkRGPjwveDp4bXBtZXRhPg0KICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgCiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8P3hwYWNrZXQgZW5kPSd3Jz8+/9sAQwACAQECAQECAgICAgICAgMFAwMDAwMGBAQDBQcGBwcHBgcHCAkLCQgICggHBwoNCgoLDAwMDAcJDg8NDA4LDAwM/9sAQwECAgIDAwMGAwMGDAgHCAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM/8AAEQgAYgFAAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/aAAwDAQACEQMRAD8A/fyiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAj833qSm7KdQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQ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bmRvYmoKOCAwIG9iago8PC9Qcm9kdWNlcihpVGV4dFNoYXJwIDUuMC41IFwoY1wpIDFUM1hUIEJWQkEpL0NyZWF0aW9uRGF0ZShEOjIwMjUwNzIyMTE1MjUwKzA1JzMwJykvTW9kRGF0ZShEOjIwMjUwNzIyMTE1MjUwKzA1JzMwJyk+PgplbmRvYmoKeHJlZgowIDkKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDEyMzE3IDAwMDAwIG4gCjAwMDAwMTI0MDUgMDAwMDAgbiAKMDAwMDAwMDAxNSAwMDAwMCBuIAowMDAwMDExNTc4IDAwMDAwIG4gCjAwMDAwMTI0OTggMDAwMDAgbiAKMDAwMDAxMjEyOCAwMDAwMCBuIAowMDAwMDEyNTYxIDAwMDAwIG4gCjAwMDAwMTI2MDYgMDAwMDAgbiAKdHJhaWxlcgo8PC9TaXplIDkvUm9vdCA3IDAgUi9JbmZvIDggMCBSL0lEIFs8NmQyMzhjYzMzNzA1MTQ0YzA5ZDIzYjZhYTI0NTY5YTM+PDM5M2VhZDNmNjA5Y2FmMDAyZDA2ZDVmOWY1MzFkZGY5Pl0+PgpzdGFydHhyZWYKMTI3NDEKJSVFT0YKAA=="}]
+@{
+    ViewData["Title"] = "Employee Profile";
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Profile</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="~/css/index.css">
+    <script src="~/js/site.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+</head>
+
+<style>
+    :root {
+        --p-primary: #14304a;
+        --p-accent: #1f5f8b;
+        --p-gold: #b8944f;
+        --p-bg: #f3f5f8;
+        --p-soft: #f8f9fb;
+        --p-border: #e1e6ec;
+        --p-text: #1b2733;
+        --p-muted: #5f6e7d;
+    }
+
+    body {
+        background: var(--p-bg);
+        font-size: 13px;
+    }
+
+    .profile-page {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px 20px 32px;
+        color: var(--p-text);
+        font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
+    }
+
+    /* Banner */
+    .profile-banner {
+        position: relative;
+        margin: 40px 0 16px;
+        padding: 24px 28px;
+        background: var(--p-primary);
+        border-bottom: 3px solid var(--p-gold);
+        border-radius: 8px;
+        color: #fff;
+    }
+
+    .banner-body {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding-right: 80px;
+    }
+
+    .hero-photo {
+        flex: 0 0 96px;
+        width: 96px;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        border-radius: 50%;
+        border: 3px solid rgba(255,255,255,.85);
+        background: #2a4a68;
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+        .hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .hero-info {
+        min-width: 0;
+    }
+
+    .hero-title {
+        font-size: 12px;
+        opacity: .8;
+    }
+
+    .hero-name {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: 23px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hero-chip {
+        display: inline-block;
+        margin: 0 8px 4px 0;
+        padding: 3px 10px;
+        border: 1px solid rgba(255,255,255,.28);
+        border-radius: 4px;
+        background: rgba(255,255,255,.08);
+        font-size: 12px;
+    }
+
+    .banner-tools {
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        display: flex;
+        gap: 6px;
+    }
+
+        .banner-tools button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid rgba(255,255,255,.35);
+            border-radius: 6px;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+        }
+
+            .banner-tools button:hover {
+                background: #fff;
+                color: var(--p-primary);
+            }
+
+    /* Sections */
+    .profile-section {
+        margin-bottom: 10px;
+        background: #fff;
+        border: 1px solid var(--p-border);
+        border-radius: 8px;
+        box-shadow: 0 1px 2px rgba(20,48,74,.06);
+        overflow: hidden;
+    }
+
+    .profile-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        cursor: pointer;
+        user-select: none;
+    }
+
+        .profile-section-header:hover {
+            background: var(--p-soft);
+        }
+
+    .profile-section-title {
+        margin: 0;
+        color: var(--p-primary);
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .profile-section-header .chev {
+        color: var(--p-muted);
+        font-size: 11px;
+        transition: transform .2s;
+    }
+
+    .profile-section.collapsed .chev {
+        transform: rotate(-90deg);
+    }
+
+    .profile-section.collapsed .profile-section-body {
+        display: none;
+    }
+
+    .profile-section-body {
+        padding: 14px 18px 18px;
+        border-top: 1px solid var(--p-border);
+    }
+
+    /* Fields */
+    .pf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        column-gap: 28px;
+    }
+
+    .pf-item {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: 8px 0 9px;
+        border-bottom: 1px solid var(--p-border);
+    }
+
+        .pf-item.wide {
+            grid-column: 1 / -1;
+        }
+
+    .pf-label {
+        margin-bottom: 3px;
+        color: var(--p-muted);
+        font-size: 11.5px;
+    }
+
+    .pf-value {
+        color: var(--p-text);
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .pf-item.wide .pf-value {
+        white-space: normal;
+    }
+
+    .pf-subtitle {
+        margin: 0 0 4px;
+        padding-left: 9px;
+        border-left: 3px solid var(--p-gold);
+        color: var(--p-primary);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+        .pf-subtitle:not(:first-child) {
+            margin-top: 20px;
+        }
+
+    /* Tables */
+    .profile-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .profile-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+    }
+
+        .profile-table th,
+        .profile-table td {
+            padding: 9px 12px;
+            border: 0;
+            border-bottom: 1px solid var(--p-border);
+            text-align: left;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .profile-table th {
+            background: #edf1f5;
+            border-bottom: 2px solid #cbd5df;
+            color: var(--p-primary);
+            font-weight: 600;
+        }
+
+        .profile-table tbody tr:nth-child(even) {
+            background: var(--p-soft);
+        }
+
+        .profile-table tbody tr:hover {
+            background: #eaf2f8;
+        }
+
+        .profile-table.wrap-text td {
+            min-width: 120px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+    /* Messages */
+    #profileMessage:empty {
+        display: none;
+    }
+
+    .profile-loading,
+    .profile-error,
+    .profile-empty {
+        padding: 8px 0;
+        color: var(--p-muted);
+        font-size: 12.5px;
+    }
+
+    .profile-error {
+        color: #b42318;
+    }
+
+    #profileMessage {
+        margin-bottom: 10px;
+    }
+
+    /* Buttons */
+    .profile-view-btn,
+    .profile-row-view-btn {
+        padding: 3px 14px;
+        border: 1px solid var(--p-accent);
+        border-radius: 4px;
+        background: #fff;
+        color: var(--p-accent);
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .profile-view-btn:hover,
+        .profile-row-view-btn:hover {
+            background: var(--p-accent);
+            color: #fff;
+        }
+
+    .profile-page button:focus-visible {
+        outline: 2px solid var(--p-gold);
+        outline-offset: 2px;
+    }
+
+    .profile-note {
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-left: 3px solid var(--p-gold);
+        background: #fbf8f1;
+        color: var(--p-muted);
+        font-size: 11.5px;
+    }
+
+    /* Popup */
+    .pv-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(12,28,44,.6);
+    }
+
+    .pv-modal-box {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 1000px;
+        max-height: 85vh;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+
+    .pv-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        background: var(--p-primary);
+        border-bottom: 3px solid var(--p-gold);
+        color: #fff;
+    }
+
+        .pv-modal-head button {
+            border: 0;
+            background: none;
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+    .pv-modal-body {
+        padding: 16px 18px;
+        overflow: auto;
+    }
+
+    @@media (max-width: 576px) {
+        .profile-page {
+            padding: 8px;
+        }
+
+        .banner-body {
+            flex-direction: column;
+            padding: 30px 0 0;
+            text-align: center;
+        }
+
+        .hero-name {
+            white-space: normal;
+            font-size: 20px;
+        }
+
+        .pf-value {
+            white-space: normal;
+        }
+    }
+</style>
+
+@{
+    // key (data-f), label
+    var employment = new (string Key, string Label)[]
+    {
+        ("empcode", "Employee Code"), ("empname", "Employee Name"), ("doj", "Date of Join"),
+        ("dept", "Department"), ("desig", "Designation"), ("branch", "Branch"),
+        ("post", "Post Name"), ("emptype", "Employee Type"), ("exp", "Experience")
+    };
+    var personal = new (string Key, string Label)[]
+    {
+        ("gender", "Gender"), ("marital", "Marital Status"), ("dob", "Date of Birth"),
+        ("phone", "Contact No"), ("email", "Email-ID"), ("blood", "Blood Group")
+    };
+    var statutory = new (string Key, string Label)[]
+    {
+        ("aadhar", "Aadhar No"), ("pan", "PAN No"), ("uan", "UAN No"),
+        ("pfwage", "PF Wage"), ("esi", "ESI No")
+    };
+    var emergency = new (string Key, string Label)[]
+    {
+        ("emerg_father", "Father Name"), ("emerg_resphone", "Residency Phone Number"), ("emerg_contact", "Contact Number")
+    };
+
+    // id, title, target container id, collapsed by default
+    var sections = new (int Id, string Title, string Target, bool Collapsed)[]
+    {
+        (22, "Employee Status", "emp_status_dtls", false),
+        (16, "Family Members Occupation", "famocc_rpt", true),
+        (17, "Blood Relative & Spouse", "bldspo_rpt", true),
+        (4, "Salary Details", "empSalary", false),
+        (5, "Bank Details", "empBankDetails", true),
+        (24, "Staff Account", "staffaccnt", true),
+        (21, "RD/FD Details", "rdfd_dtls", true),
+        (6, "Previous Employment Details", "empOrgDetails", true),
+        (7, "Education Details", "empEduDetails", true),
+        (8, "Transfer Details", "emptfr", true),
+        (9, "Promotion Details", "empprom", true),
+        (10, "Training Details", "emptrain", true),
+        (11, "Course Details", "empcs", true),
+        (12, "Disciplinary Details", "empds", true),
+        (13, "Customer Complaints Resolution", "empcust_dtls", true),
+        (14, "Leave Report", "leave_rpt", true),
+        (18, "Irregularities Report", "irregulat_prt", true),
+        (19, "Penalty Report", "penalty_prt", true),
+        (20, "Termination Details", "termination_prt", true),
+        (30, "Caution Details", "Caution_dtl", true),
+        (31, "Watch List Details", "Watch_dtl", true)
+    };
+}
+
+<div class="container-fluid profile-page">
+
+    <div id="profileMessage" role="status"></div>
+
+    <!-- PROFILE BANNER -->
+    <div class="profile-banner">
+        <div class="banner-tools">
+            <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all">
+                <i class="fa-solid fa-angles-down"></i>
+            </button>
+            <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all">
+                <i class="fa-solid fa-angles-up"></i>
+            </button>
+        </div>
+        <div class="banner-body">
+            <div class="hero-photo">
+                <img id="heroPhoto" alt="Profile photo" style="display:none;">
+                <span id="heroInitials">--</span>
+            </div>
+            <div class="hero-info">
+                <h4 class="hero-name" id="heroName">---</h4>
+                <div id="heroMeta"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMPLOYMENT DETAILS -->
+    <section class="profile-section" id="div1">
+        <div class="profile-section-header">
+            <strong class="profile-section-title" id="strong1">Employment Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-grid">
+                @foreach (var f in employment)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- PERSONAL & STATUTORY -->
+    <section class="profile-section" id="div_personal">
+        <div class="profile-section-header">
+            <strong class="profile-section-title">Personal &amp; Statutory Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-subtitle">Personal</div>
+            <div class="pf-grid">
+                @foreach (var f in personal)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
+            </div>
+            <div class="pf-subtitle">Statutory / Identity</div>
+            <div class="pf-grid">
+                @foreach (var f in statutory)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- ADDRESS -->
+    <section class="profile-section" id="div2">
+        <div class="profile-section-header">
+            <strong class="profile-section-title" id="strong2">Address Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-subtitle">Permanent Address</div>
+            <div class="pf-grid">
+                <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="perm_addr">---</span></div>
+                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="perm_pin">---</span></div>
+                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="perm_po">---</span></div>
+                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="perm_res">---</span></div>
+            </div>
+            <div class="pf-subtitle">Present Address</div>
+            <div class="pf-grid" id="div15">
+                <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="pres_addr">---</span></div>
+                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="pres_pin">---</span></div>
+                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="pres_po">---</span></div>
+                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="pres_res">---</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EMERGENCY CONTACTS -->
+    <section class="profile-section" id="div3">
+        <div class="profile-section-header">
+            <strong class="profile-section-title" id="strong3">Emergency Contacts</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-grid">
+                @foreach (var f in emergency)
+                {
+                    <div class="pf-item">
+                        <span class="pf-label">@f.Label</span>
+                        <span class="pf-value" data-f="@f.Key">---</span>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- DYNAMIC SECTIONS -->
+    @foreach (var s in sections)
+    {
+        <section class="profile-section @(s.Collapsed ? "collapsed" : "")" id="div@(s.Id)">
+            <div class="profile-section-header">
+                <strong class="profile-section-title" id="strong@(s.Id)">@s.Title</strong>
+                <i class="fa fa-chevron-down chev"></i>
+            </div>
+            <div class="profile-section-body">
+                <div class="profile-table-wrapper" id="@s.Target"></div>
+            </div>
+        </section>
+    }
+
+    <!-- VIEW POPUP -->
+    <div id="viewModal" class="pv-modal" style="display:none;">
+        <div class="pv-modal-box">
+            <div class="pv-modal-head">
+                <strong id="pvTitle"></strong>
+                <button type="button" id="pvClose" aria-label="Close">&times;</button>
+            </div>
+            <div class="pv-modal-body" id="pvBody"></div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Collapse / expand
+    $(document).on("click", ".profile-section-header", function () {
+        $(this).closest(".profile-section").toggleClass("collapsed");
+    });
+    $("#btnExpandAll").on("click", function () { $(".profile-section").removeClass("collapsed"); });
+    $("#btnCollapseAll").on("click", function () { $(".profile-section").addClass("collapsed"); });
+</script>
+
+<script>
+    var root = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["root"]?.ToString() ?? ""));
+    var empCode = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["EmpCode"]?.ToString() ?? ""));
+    var baselink = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["baseurl"]?.ToString() ?? ""));
+
+    const PROFILE_FLAG = "EMP_PROFILE_MVC";
+
+    // NOTE: the server must take the employee code from the session, not from the request value.
+    const VIEW_CONFIG = {
+        custcomp: {
+            title: "Customer Complaints Resolution",
+            requests: [
+                { flag: "301", sub: "2", title: "Employee Details" },
+                { flag: "301", sub: "3", title: "Complaint Details", wrap: true }
+            ]
+        },
+        leave: {
+            title: "Leave Report",
+            requests: [{ flag: "151", title: "Employee Details" }, { flag: "152", title: "Leave Details" }]
+        },
+        authpenalty: {
+            title: "Authorized Signatory Penalty Report",
+            requests: [{ flag: "320", sub: "3", title: "Penalty Details" }]
+        },
+        shortpenalty: {
+            title: "Employee Shortly Penalty Report",
+            requests: [{ flag: "320", sub: "4", title: "Penalty Details" }]
+        }
+    };
+
+    function GetPhotoLink(code) {
+        return document.location.hostname === 'localhost'
+            ? "/employee_profile/GetPhoto"
+            : `/${root}/employee_profile/GetPhoto`;
+    }
+
+    function SetPhoto(code) {
+        if (!code) return;
+        const img = $("#heroPhoto");
+        img.off("load error")
+            .on("load", function () { img.show(); $("#heroInitials").hide(); })
+            .on("error", function () { img.hide(); $("#heroInitials").show(); })
+            .attr("src", GetPhotoLink(code));
+    }
+
+    // viewCols: columns with a View button, extraView: extra VIEW column,
+    // wrap: allow wrapping, excludeLast: hide last N columns
+    const profileSections = [
+        { flag: "70", sub: "1", target: "basic" },
+        { flag: "233", target: "emp_status_dtls" },
+        { flag: "69", target: "empSalary" },
+        { flag: "68", target: "empBankDetails" },
+        { flag: "236", target: "staffaccnt" },
+        { flag: "71", target: "empOrgDetails" },
+        { flag: "72", target: "empEduDetails" },
+        { flag: "118", target: "emptfr", excludeLast: 2 },
+        { flag: "119", target: "empprom", excludeLast: 1 },
+        { flag: "120", target: "emptrain" },
+        { flag: "121", target: "empcs" },
+        { flag: "122", target: "empds", viewCols: [{ index: 4, type: "disciplinary" }] },
+        { flag: "301", sub: "1", target: "empcust_dtls", extraView: { type: "custcomp" } },
+        { flag: "201", target: "leave_rpt", viewCols: [{ index: 7, type: "leave" }] },
+        { flag: "313", sub: "4", target: "famocc_rpt" },
+        { flag: "313", sub: "5", target: "bldspo_rpt" },
+        { flag: "320", sub: "2", target: "irregulat_prt" },
+        { flag: "320", sub: "1", target: "penalty_prt", viewCols: [{ index: 4, type: "authpenalty" }, { index: 5, type: "shortpenalty" }] },
+        { flag: "320", sub: "5", target: "termination_prt", wrap: true },
+        { flag: "355", sub: "3", target: "rdfd_dtls" },
+        { flag: "416", sub: "8", target: "Caution_dtl", wrap: true },
+        { flag: "416", sub: "13", target: "Watch_dtl", wrap: true }
+    ];
+
+    // data-f -> index in API row
+    const FIELD_MAP = {
+        empcode: 0, empname: 1, doj: 2, dept: 3, desig: 4, branch: 5, post: 6, emptype: 23, exp: 31,
+        gender: 7, marital: 8, dob: 9, phone: 10, email: 11, blood: 30,
+        aadhar: 19, pan: 20, uan: 21, pfwage: 22, esi: 28,
+        perm_addr: 12, perm_pin: 13, perm_po: 14, perm_res: 29,
+        pres_addr: 24, pres_pin: 25, pres_po: 26, pres_res: 27,
+        emerg_father: 15, emerg_resphone: 16, emerg_contact: 17
+    };
+
+    $(document).ready(function () {
+        SetPhoto(empCode);
+        LoadEmployeeProfile();
+    });
+
+    function GetLink() {
+        return document.location.hostname === 'localhost'
+            ? "/employee_profile/getAPIData"
+            : `/${root}/employee_profile/getAPIData`;
+    }
+
+    function showSwalAlert(txt, icon) {
+        if (typeof Swal !== "undefined") Swal.fire({ text: txt, icon: icon });
+        else alert(txt);
+    }
+
+    async function LoadEmployeeProfile() {
+        if (!empCode) {
+            $("#profileMessage").addClass("profile-error").text("Employee code is not available.");
+            return;
+        }
+        $("#profileMessage").removeClass("profile-error").addClass("profile-loading").text("Loading employee profile...");
+
+        const requests = profileSections.map(function (section) {
+            ShowSectionLoading(section.target);
+            return LoadProfileSection(section);
+        });
+        const results = await Promise.allSettled(requests);
+        const failed = results.filter(function (result) { return result.status === "rejected"; });
+
+        $("#profileMessage").removeClass("profile-loading");
+        if (failed.length > 0) {
+            $("#profileMessage").addClass("profile-error").text("Some profile sections could not be loaded.");
+        } else {
+            $("#profileMessage").empty();
+        }
+    }
+
+    async function LoadProfileSection(section) {
+        // Format: EMP_PROFILE_MVC^flag|empCode[~subFlag]
+        const indata = PROFILE_FLAG + "^" + section.flag + "|" + empCode + (section.sub ? "~" + section.sub : "");
+        try {
+            const response = await $.ajax({ type: "GET", url: GetLink(), data: { datas: indata }, dataType: "text" });
+            const data = ParseApiResponse(response);
+            if (section.target === "basic") BindBasicDetails(data);
+            else BindDynamicTable(section.target, data, section);
+            return data;
+        } catch (error) {
+            console.error("ERROR LOADING:", section.target, error);
+            ShowSectionError(section.target);
+            throw error;
+        }
+    }
+
+    function ParseApiResponse(response) {
+        if (response === null || response === undefined) return [];
+        let data = response;
+        for (let i = 0; i < 6; i++) {
+            if (typeof data === "string") {
+                let text = data.trim();
+                if (text === "" || text.toLowerCase() === "no record" || text.toLowerCase() === "null") return [];
+                try {
+                    data = JSON.parse(text);
+                    continue;
+                } catch (error) {
+                    // Controller may remove {"RESP": leaving an extra closing brace
+                    if (text.endsWith("}")) {
+                        try {
+                            data = JSON.parse(text.slice(0, -1));
+                            continue;
+                        } catch (secondError) {
+                            console.error("JSON Parse Error:", secondError);
+                        }
+                    }
+                    console.error("Unable to parse API response.");
+                    return text;
+                }
+            }
+            if (data && typeof data === "object" && !Array.isArray(data)) {
+                if (Object.prototype.hasOwnProperty.call(data, "RESP")) { data = data.RESP; continue; }
+                if (Object.prototype.hasOwnProperty.call(data, "data")) { data = data.data; continue; }
+                if (Object.prototype.hasOwnProperty.call(data, "Data")) { data = data.Data; continue; }
+            }
+            break;
+        }
+        return data;
+    }
+
+    function NormalizeRows(data) {
+        if (data === null || data === undefined) return [];
+        if (Array.isArray(data)) return data;
+        if (typeof data === "object") {
+            if (Array.isArray(data.Table)) return data.Table;
+            if (Array.isArray(data.table)) return data.table;
+            if (Array.isArray(data.rows)) return data.rows;
+            if (Array.isArray(data.Rows)) return data.Rows;
+            return [data];
+        }
+        return [];
+    }
+
+    function DisplayValue(value) {
+        if (value === null || value === undefined || value === "") return "---";
+        return String(value);
+    }
+
+    function SetField(key, value) {
+        const text = DisplayValue(value);
+        $('[data-f="' + key + '"]').text(text).attr("title", text);
+    }
+
+    function GetInitials(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "--";
+        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function SetHero(values) {
+        const name = values ? values[FIELD_MAP.empname] : "";
+        $("#heroName").text(DisplayValue(name));
+        $("#heroInitials").text(GetInitials(name));
+        const meta = $("#heroMeta").empty();
+        if (!values) return;
+        [
+            values[FIELD_MAP.empcode] ? "Code: " + values[FIELD_MAP.empcode] : "",
+            values[FIELD_MAP.desig],
+            values[FIELD_MAP.dept],
+            values[FIELD_MAP.branch]
+        ].forEach(function (item) {
+            if (item) meta.append($("<span>").addClass("hero-chip").text(item));
+        });
+    }
+
+    function BindBasicDetails(data) {
+        const rows = NormalizeRows(data);
+        if (!rows.length) { ClearBasicDetails(); return; }
+        const firstRow = rows[0];
+        let values = [];
+        if (Array.isArray(firstRow)) values = firstRow;
+        else if (typeof firstRow === "object" && firstRow !== null) values = Object.values(firstRow);
+        if (!values.length) { ClearBasicDetails(); return; }
+        Object.keys(FIELD_MAP).forEach(function (key) { SetField(key, values[FIELD_MAP[key]]); });
+        SetHero(values);
+    }
+
+    function ClearBasicDetails() {
+        $(".pf-value").text("---").attr("title", "");
+        SetHero(null);
+    }
+
+    function BindDynamicTable(targetId, data, section) {
+        section = section || {};
+        const container = $("#" + targetId);
+        if (!container.length) return;
+        container.empty();
+
+        const rows = NormalizeRows(data);
+        if (!rows.length) {
+            container.append($("<div>").addClass("profile-empty").text("No record"));
+            return;
+        }
+
+        const firstRow = rows[0];
+        let columns = [];
+        if (Array.isArray(firstRow)) columns = firstRow.map(function (_, index) { return "Column " + (index + 1); });
+        else if (typeof firstRow === "object" && firstRow !== null) columns = Object.keys(firstRow);
+        else columns = ["Value"];
+
+        if (section.excludeLast) columns = columns.slice(0, Math.max(0, columns.length - section.excludeLast));
+        if (!columns.length) { container.text("No columns available."); return; }
+
+        const table = $("<table>").addClass("profile-table table-striped table-bordered table-hover");
+        if (section.wrap) table.addClass("wrap-text");
+
+        const headerRow = $("<tr>");
+        columns.forEach(function (column) { headerRow.append($("<th>").text(column.replace(/_/g, " "))); });
+        if (section.extraView) headerRow.append($("<th>").text("VIEW"));
+        table.append($("<thead>").append(headerRow));
+
+        const tbody = $("<tbody>");
+        rows.forEach(function (row) {
+            const tr = $("<tr>");
+            columns.forEach(function (column, columnIndex) {
+                let value;
+                if (Array.isArray(row)) value = row[columnIndex];
+                else if (typeof row === "object" && row !== null) value = row[column];
+                else value = row;
+
+                const td = $("<td>");
+                const viewCol = (section.viewCols || []).find(function (v) { return v.index === columnIndex; });
+
+                if (viewCol) {
+                    if (String(value ?? "").trim() !== "") {
+                        td.append($("<button>").attr("type", "button").addClass("profile-row-view-btn")
+                            .attr("data-type", viewCol.type).attr("data-id", String(value)).text("View"));
+                    } else {
+                        td.text("---");
+                    }
+                } else if ((targetId === "Caution_dtl" || targetId === "Watch_dtl") && String(value ?? "").length > 100) {
+                    AppendExpandableText(td, value);
+                } else {
+                    td.text(DisplayValue(value));
+                }
+                tr.append(td);
+            });
+
+            if (section.extraView) {
+                tr.append($("<td>").append($("<button>").attr("type", "button").addClass("profile-row-view-btn")
+                    .attr("data-type", section.extraView.type).attr("data-id", "").text("View")));
+            }
+            tbody.append(tr);
+        });
+
+        table.append(tbody);
+        container.append(table);
+
+        if (targetId === "empSalary") {
+            const hasExGratia = rows.some(function (row) {
+                const value = Array.isArray(row) ? row[0] : row[columns[0]];
+                return String(value ?? "").replace(/[-_\s]/g, "").toLowerCase() === "exgratia";
+            });
+            if (hasExGratia) {
+                container.append($("<div>").addClass("profile-note").text(
+                    "Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC."));
+            }
+        }
+    }
+
+    $(document).on("click", ".profile-row-view-btn", function () {
+        OpenRowView($(this).attr("data-type"), $(this).attr("data-id"));
+    });
+
+    function BuildViewRequest(req, id) {
+        const parts = [empCode];
+        if (req.sub) parts.push(req.sub);
+        if (id) parts.push(id);
+        return PROFILE_FLAG + "^" + req.flag + "|" + parts.join("~");
+    }
+
+    async function OpenRowView(type, id) {
+        if (type === "disciplinary") { await OpenDisciplinaryDoc(id); return; }
+
+        const cfg = VIEW_CONFIG[type];
+        if (!cfg) { showSwalAlert("No view is configured for '" + type + "'.", "info"); return; }
+
+        $("#pvTitle").text(cfg.title);
+        const body = $("#pvBody").empty();
+        $("#viewModal").css("display", "flex");
+
+        const jobs = cfg.requests.map(function (req, i) {
+            const holderId = "pvTbl" + i;
+            body.append($("<div>").addClass("pf-subtitle").text(req.title));
+            body.append($("<div>").addClass("profile-table-wrapper").attr("id", holderId)
+                .append($("<div>").addClass("profile-loading").text("Loading...")));
+
+            return $.ajax({ type: "GET", url: GetLink(), data: { datas: BuildViewRequest(req, id) }, dataType: "text" })
+                .then(function (response) {
+                    BindDynamicTable(holderId, ParseApiResponse(response), { wrap: !!req.wrap });
+                })
+                .catch(function () { ShowSectionError(holderId); });
+        });
+
+        await Promise.allSettled(jobs);
+    }
+
+    // Disciplinary document: PDF bytes from ViewWarningDoc; server takes employee code from session
+    async function OpenDisciplinaryDoc(id) {
+
+        // Convert ID
+        const convertedId = id
+            .replace(/\//g, '*')
+            .replace(/-/g, '!');
+
+        const url = GetLink().replace("getAPIData", "ViewWarningDoc")
+            + "?id=" + encodeURIComponent(convertedId);
+
+        try {
+            const response = await fetch(url, { credentials: "same-origin" });
+
+            if (!response.ok) {
+                showSwalAlert("No Data Found", "info");
+                return;
+            }
+
+            const blob = await response.blob();
+
+            if (!blob.size) {
+                showSwalAlert("No Data Found", "info");
+                return;
+            }
+
+            const pdfBlob = new Blob([blob], { type: "application/pdf" });
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            const fileName = response.headers.get("X-File-Name") || "Warning Document.pdf";
+
+            $("#pvTitle").text(fileName);
+            const body = $("#pvBody").empty();
+
+            body.append($("<div>").css({ textAlign: "right", marginBottom: "8px" })
+                .append($("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
+                    .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"))
+                .append($("<a>").attr({ href: blobUrl, download: fileName }).addClass("profile-view-btn")
+                    .css({ textDecoration: "none" }).text("Download")));
+
+            body.append($("<iframe>").attr({ src: blobUrl, title: fileName })
+                .css({ width: "100%", height: "70vh", border: "1px solid var(--p-border)" }));
+
+            $("#viewModal").css("display", "flex");
+            $("#viewModal").data("blobUrl", blobUrl);
+
+        } catch (error) {
+            console.error("ERROR LOADING DOCUMENT:", error);
+            showSwalAlert("Unable to open the document.", "error");
+        }
+    }
+
+    function CloseViewModal() {
+        const modal = $("#viewModal");
+        const blobUrl = modal.data("blobUrl");
+        if (blobUrl) {
+            URL.revokeObjectURL(blobUrl);
+            modal.removeData("blobUrl");
+        }
+        $("#pvBody").empty();
+        modal.hide();
+    }
+
+    $(document).on("click", "#pvClose", CloseViewModal);
+    $(document).on("click", "#viewModal", function (e) { if (e.target === this) CloseViewModal(); });
+    $(document).on("keydown", function (e) { if (e.key === "Escape") CloseViewModal(); });
+
+    function AppendExpandableText(cell, value) {
+        const text = String(value ?? "");
+        const shortText = $("<span>").text(text.substring(0, 20) + "...");
+        const fullText = $("<span>").text(text).hide();
+        const button = $("<button>").attr("type", "button").addClass("profile-view-btn").text("View");
+        button.on("click", function () {
+            const expanded = fullText.is(":visible");
+            if (expanded) { fullText.hide(); shortText.show(); button.text("View"); }
+            else { shortText.hide(); fullText.show(); button.text("Hide"); }
+        });
+        cell.append(shortText);
+        cell.append(fullText);
+        cell.append(" ");
+        cell.append(button);
+    }
+
+    function ShowSectionLoading(targetId) {
+        if (targetId === "basic") { $(".pf-value").text("Loading..."); return; }
+        $("#" + targetId).empty().append($("<div>").addClass("profile-loading").text("Loading..."));
+    }
+
+    function ShowSectionError(targetId) {
+        if (targetId === "basic") {
+            ClearBasicDetails();
+            $("#profileMessage").addClass("profile-error").text("Unable to load basic employee details.");
+            return;
+        }
+        $("#" + targetId).empty().append($("<div>").addClass("profile-error").text("Unable to load this section."));
+    }
+</script>
