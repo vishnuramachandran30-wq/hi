@@ -22,6 +22,8 @@
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+
+
     <style>
         .navbar{
             position:fixed;
@@ -67,6 +69,91 @@
             .submenu_a:hover {
                 color: black;
             }
+        /* Employee Name Dropdown */
+
+        .navbar_content .employee-dropdown {
+            position: relative;
+            width: auto;
+            height: auto;
+            float: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .employee-dropdown-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 8px;
+            color: #000 !important;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none !important;
+            white-space: nowrap;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+
+        .employee-name {
+            color: #000 !important;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.1px;
+        }
+
+        .dropdown-arrow {
+            font-size: 10px;
+            color: #000 !important;
+            transition: transform 0.2s ease;
+        }
+
+        .employee-dropdown-toggle[aria-expanded="true"] .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .employee-dropdown-toggle:hover {
+            background: #f3f4f6;
+            border-radius: 5px;
+        }
+
+        .employee-dropdown-menu {
+            min-width: 220px;
+            width: max-content;
+            height: auto;
+            padding: 6px 0;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 7px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+            z-index: 9999;
+        }
+
+            .employee-dropdown-menu .dropdown-item {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 15px;
+                color: #222;
+                font-size: 12px;
+                font-weight: 500;
+                cursor: pointer;
+            }
+
+                .employee-dropdown-menu .dropdown-item i {
+                    font-size: 17px;
+                    color: #555;
+                }
+
+                .employee-dropdown-menu .dropdown-item:hover {
+                    background-color: #f3f4f6;
+                    color: #000;
+                }
+
+            .employee-dropdown-menu .dropdown-divider {
+                margin: 4px 0;
+            }
     </style>
     <script type="text/javascript">
 
@@ -82,6 +169,7 @@
         window.onunload = function () {
             null
         };
+         
 
     </script>
 </head>
@@ -97,19 +185,72 @@
                 <div onclick="loadDashBoard()"> <a><i class='bx bx-home'></i></a></div>
                 <i class='bx bx-sun' id="darkLight"></i>
                 <i class='bx bx-bell'></i>
-                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyu6SQca-TBrVXH71O_rfpKsGe1vxUiqLwPQ&usqp=CAU" alt="" class="profile" onclick="loadDashBoard()" />
+                <!-- Employee Profile Image -->
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyu6SQca-TBrVXH71O_rfpKsGe1vxUiqLwPQ&usqp=CAU"
+                     alt="Employee Profile"
+                     class="profile"
+                     onclick="loadDashBoard()"
+                     style="cursor:pointer;" />
 
-                <div class="dropdown">
-                    <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"
-                       style="color:black; font-size:12px; text-decoration:none;">
-                        @httpContextAccessor.HttpContext.Session.GetString("EmpName")
+                <!-- Employee Name Dropdown -->
+                <div class="dropdown employee-dropdown">
+
+                    <a href="#"
+                       class="employee-dropdown-toggle"
+                       id="employeeDropdown"
+                       role="button"
+                       data-bs-toggle="dropdown"
+                       aria-expanded="false">
+
+                        <span class="employee-name">
+                            @httpContextAccessor.HttpContext.Session.GetString("EmpName")
+                        </span>
+
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
                     </a>
-                    <div class="dropdown-menu dropdown-menu-end">
-                        <a onclick="loadEmployeeProfile()" class="dropdown-item" style="cursor:pointer;"> View Employee Profile <i class='bx bx-user'></i></a>
-                        <a onclick="loadChangePW()" class="dropdown-item" style="cursor:pointer;"> Change Password <i class='bx bxs-lock-open'></i></a>
-                        <div class="dropdown-divider"></div>
-                        <a onclick="logout()" class="dropdown-item" style="cursor:pointer;">Logout <i class='bx bx-log-out'></i></a>
-                    </div>
+
+                    <ul class="dropdown-menu dropdown-menu-end employee-dropdown-menu"
+                        aria-labelledby="employeeDropdown">
+
+                        <!-- View Employee Profile -->
+                        <li>
+                            <a class="dropdown-item"
+                               href="#"
+                               onclick="loadEmployeeProfile(); return false;">
+
+                                <i class="bx bx-user-circle"></i>
+                                View Employee Profile
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Change Password -->
+                        <li>
+                            <a class="dropdown-item"
+                               href="#"
+                               onclick="loadChangePW(); return false;">
+
+                                <i class="bx bx-lock-open"></i>
+                                Change Password
+                            </a>
+                        </li>
+
+                        <li><hr class="dropdown-divider"></li>
+
+                        <!-- Logout -->
+                        <li>
+                            <a class="dropdown-item"
+                               href="#"
+                               onclick="logout(); return false;">
+
+                                <i class="bx bx-log-out"></i>
+                                Logout
+                            </a>
+                        </li>
+
+                    </ul>
+
                 </div>
             </div>
         </nav>
@@ -159,15 +300,7 @@
             document.location.href = baselink + "MaaPortal/changePassword";
         }
 
-        function loadEmployeeProfile() {
-            if (document.location.hostname == 'localhost') {
-                window.location.href = "/Home/EmployeeProfile";
-            }
-            else {
-                var root = '@ViewData["root"]';
-                window.location.href = "/" + root + "/Home/EmployeeProfile";
-            }
-        }
+
     </script>
     <script>
 
@@ -200,7 +333,7 @@
             //renderData2(id);
         }
         function cleardata() {
-            $("div.dropdown").not(".navbar_content .dropdown").remove();
+            $("div.dropdown").not(".employee-dropdown").remove();
         }
 
         //-----------------------------------------------------------------------------------------
@@ -211,19 +344,25 @@
         const submenuItems = document.querySelectorAll(".submenu_item");
         const sidebarOpen = document.querySelector("#sidebarOpen");
         const sidebarClose = document.querySelector(".collapse_sidebar");
-        sidebarExpand = document.querySelector(".expand_sidebar");
-        sidebarOpen.addEventListener("click", () => sidebar.classList.toggle("close"));
-        sidebarClose?.addEventListener("click", () => {
-            sidebar.classList.add("close", "hoverable");
-        });
-        sidebarExpand?.addEventListener("click", () => {
-            sidebar.classList.remove("close", "hoverable");
-        });
-        sidebar.addEventListener("mouseenter", () => {
-            if (sidebar.classList.contains("hoverable")) {
-                sidebar.classList.remove("close");
-            }
-        });
+        const sidebarExpand = document.querySelector(".expand_sidebar");
+
+        if (sidebarOpen) {
+            sidebarOpen.addEventListener("click", () => {
+                sidebar.classList.toggle("close");
+            });
+        }
+
+        if (sidebarClose) {
+            sidebarClose.addEventListener("click", () => {
+                sidebar.classList.add("close", "hoverable");
+            });
+        }
+
+        if (sidebarExpand) {
+            sidebarExpand.addEventListener("click", () => {
+                sidebar.classList.remove("close", "hoverable");
+            });
+        }
         sidebar.addEventListener("mouseleave", () => {
             if (sidebar.classList.contains("hoverable")) {
                 sidebar.classList.add("close");
@@ -232,9 +371,9 @@
         darkLight.addEventListener("click", () => {
             body.classList.toggle("dark");
             if (body.classList.contains("dark")) {
+                document.setI
                 darkLight.classList.replace("bx-sun", "bx-moon");
             } else {
-
                 darkLight.classList.replace("bx-moon", "bx-sun");
             }
         });
@@ -297,7 +436,31 @@
     </script>
     <script src="~/js/projectscript.js"></script>
     <script>
-        // Sidebar menu open / close
+
+        // var coll = document.getElementsByClassName("nav_link");
+        // var menuArrow = document.getElementsByClassName("bx bx-chevron-right arrow-left");
+
+        // var i;
+
+        // for (i = 0; i < coll.length; i++) {
+        //     coll[i].addEventListener("click", function () {
+
+        //         var content = this.nextElementSibling;
+        //         if (content.style.maxHeight) {
+        //             content.style.maxHeight = null;
+        //         } else {
+        //             content.style.maxHeight = content.scrollHeight + "px";
+        //         }
+
+        //         menuArrow.classList.toggle("bx bx-chevron-down arrow-left");
+
+
+        //     });
+        // }
+
+
+
+        // Replace your toggle code here:
         const menuLinks = document.querySelectorAll('.nav_link');
 
         menuLinks.forEach(link => {
@@ -315,7 +478,11 @@
                 }
             });
         });
+
+        // rest of your scripts...
     </script>
+
+
 
     <script>
         function loadDashBoard() {
@@ -331,7 +498,27 @@
             window.location.href = _link;
 
         }
-    </script>
+        function loadEmployeeProfile() {
 
+            var _link = '';
+
+            if (document.location.hostname == 'localhost') {
+
+                _link = "/employee_profile/Emp_profile_view?datas";
+
+            }
+            else {
+
+                var root = '@ViewData["root"]';
+
+                _link = "/" + root + "/employee_profile/Emp_profile_view?datas";
+
+            }
+
+            window.location.href = _link;
+        }
+
+    </script>
+  
 </body>
 </html>
