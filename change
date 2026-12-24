@@ -111,6 +111,37 @@
         .hero-chips { justify-content:center; }
         .pf-value { white-space:normal; }
     }
+    /* Resume layout */
+    .profile-page { max-width:1000px; }
+    .profile-banner { background:#047f76; border:0; border-radius:8px 8px 0 0; margin-bottom:0; }
+    .hero-cover { display:none; }
+    .banner-body { align-items:center; gap:0 26px; padding:0; }
+    .hero-photo { flex:0 0 128px; width:128px; height:128px; margin:24px 0 24px 28px; }
+    .hero-info { padding:0 90px 0 0; }
+    .hero-name { color:#fff; font-size:28px; text-transform:uppercase; letter-spacing:.5px; }
+    .hero-role { color:#fff; font-size:15px; margin-bottom:12px; }
+    .hero-chip { border-color:rgba(255,255,255,.6); color:#fff; }
+    .hero-details { flex:0 0 100%; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 20px; padding:14px 28px; background:#f1f7f6; }
+    .profile-section { margin:0; border:0; border-bottom:1px solid var(--p-border); border-radius:0; box-shadow:none; }
+    .profile-section-header { padding:14px 28px; }
+    .profile-section-title { color:#047f76; text-transform:uppercase; letter-spacing:.6px; font-size:13px; }
+    .profile-section-body { padding:8px 28px 18px; border-top:2px solid #047f76; }
+    .pf-grid { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; }
+    .pf-item { flex-direction:row; align-items:baseline; gap:12px; }
+    .pf-label { flex:0 0 150px; margin:0; }
+    .pf-value { flex:1; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+    @@media screen and (max-width:768px) {
+        .hero-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .pf-grid { grid-template-columns:minmax(0,1fr); }
+    }
+    @@media screen and (max-width:576px) {
+        .banner-body { flex-direction:column; }
+        .hero-photo { flex:0 0 auto; margin:60px 0 12px; }
+        .hero-info { width:100%; padding:0 16px 18px; }
+        .hero-details { flex:none; width:100%; }
+        .pf-label { flex-basis:115px; }
+    }
+
     @@media print {
         @@page { size:A4 portrait; margin:10mm; }
         * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
