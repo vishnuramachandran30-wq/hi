@@ -6,7 +6,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Profile</title>
-
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -21,627 +20,138 @@
 </head>
 
 <style>
-    :root {
-        --p-primary: #14304a;
-        --p-accent: #1f5f8b;
-        --p-gold: #b8944f;
-        --p-bg: #f3f5f8;
-        --p-soft: #f8f9fb;
-        --p-border: #e1e6ec;
-        --p-text: #1b2733;
-        --p-muted: #5f6e7d;
-    }
-
-    body {
-        background: var(--p-bg);
-        font-size: 13px;
-    }
-
-    .profile-page {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 16px 20px 32px;
-        color: var(--p-text);
-        font-family: "Segoe UI", -apple-system, Roboto, Arial, sans-serif;
-    }
+    :root { --p-primary:#14304a; --p-accent:#1f5f8b; --p-gold:#b8944f; --p-bg:#f3f5f8; --p-soft:#f8f9fb; --p-border:#e1e6ec; --p-text:#1b2733; --p-muted:#5f6e7d; }
+    body { background: var(--p-bg); font-size: 13px; }
+    .profile-page { max-width:1280px; margin:0 auto; padding:16px 20px 32px; color:var(--p-text); font-family:"Segoe UI",Roboto,Arial,sans-serif; }
 
     /* Banner */
-    .profile-banner {
-        position: relative;
-        margin: 0 0 16px;
-        padding: 24px 28px;
-        background: #32808d;
-        border-bottom: 3px solid var(--p-gold);
-        border-radius: 8px;
-        color: #fff;
-        margin-top: 50px;
-    }
-
-    .banner-body {
-        display: flex;
-        align-items: center;
-        gap: 22px;
-        padding-right: 80px;
-    }
-
-    .hero-photo {
-        flex: 0 0 96px;
-        width: 96px;
-        height: 96px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        border-radius: 50%;
-        border: 3px solid rgba(255,255,255,.85);
-        background: #2a4a68;
-        font-size: 28px;
-        font-weight: 600;
-    }
-
-        .hero-photo img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-    .hero-info {
-        min-width: 0;
-    }
-
-    .hero-title {
-        font-size: 12px;
-        opacity: .8;
-    }
-
-    .hero-name {
-        margin: 0 0 10px;
-        color: #fff;
-        font-size: 23px;
-        font-weight: 600;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .hero-chip {
-        display: inline-block;
-        margin: 0 8px 4px 0;
-        padding: 3px 10px;
-        border: 1px solid rgba(255,255,255,.28);
-        border-radius: 4px;
-        background: rgba(255,255,255,.08);
-        font-size: 12px;
-    }
-
-    .banner-tools {
-        position: absolute;
-        top: 14px;
-        right: 16px;
-        display: flex;
-        gap: 6px;
-    }
-
-        .banner-tools button {
-            width: 32px;
-            height: 32px;
-            border: 1px solid rgba(255,255,255,.35);
-            border-radius: 6px;
-            background: transparent;
-            color: #fff;
-            cursor: pointer;
-        }
-
-            .banner-tools button:hover {
-                background: #fff;
-                color: var(--p-primary);
-            }
+    .profile-banner { margin:50px 0 16px; padding:24px 28px; background:#047f76; border-radius:12px; color:#fff; }
+    .banner-body { display:flex; align-items:center; gap:24px; }
+    .hero-photo { flex:0 0 104px; width:104px; height:104px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.25); font-size:28px; font-weight:600; }
+    .hero-photo img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 15%; }
+    .hero-info { flex:1; min-width:0; }
+    .hero-name { margin:0 0 4px; color:#fff; font-size:22px; font-weight:700; overflow-wrap:anywhere; }
+    .hero-role { margin-bottom:10px; font-size:13px; }
+    .hero-chips { display:flex; flex-wrap:wrap; gap:10px; }
+    .hero-chip { padding:4px 14px; border-radius:20px; background:rgba(255,255,255,.14); font-size:12px; font-weight:600; }
+    .hero-details { display:grid; grid-template-columns:repeat(2,minmax(130px,auto)); gap:14px 40px; }
+    .hd-label { display:block; font-size:10.5px; text-transform:uppercase; opacity:.8; }
+    .hd-value { display:block; font-size:13px; font-weight:600; }
+    .banner-tools { display:flex; flex-direction:column; gap:10px; }
+    .banner-tools button { width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; }
+    .banner-tools button:hover { background:#fff; color:#047f76; }
 
     /* Sections */
-    .profile-section {
-        margin-bottom: 10px;
-        background: #fff;
-        border: 1px solid #000;
-        border-radius: 8px;
-        box-shadow: 0 1px 2px rgba(20,48,74,.06);
-        overflow: hidden;
-    }
-
-    .profile-section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 18px;
-        cursor: pointer;
-        user-select: none;
-    }
-
-        .profile-section-header:hover {
-            background: var(--p-soft);
-        }
-
-    .profile-section-title {
-        margin: 0;
-        color: var(--p-primary);
-        font-size: 14px;
-        font-weight: 600;
-    }
-
-    .sec-icon {
-        display: inline-block;
-        width: 28px;
-        height: 28px;
-        margin-right: 10px;
-        border-radius: 6px;
-        background: #e6f1f3;
-        color: #32808d;
-        font-size: 13px;
-        line-height: 28px;
-        text-align: center;
-        vertical-align: middle;
-    }
-
-    .profile-section-header .chev {
-        color: var(--p-muted);
-        font-size: 11px;
-        transition: transform .2s;
-    }
-
-    .profile-section.collapsed .chev {
-        transform: rotate(-90deg);
-    }
-
-    .profile-section.collapsed .profile-section-body {
-        display: none;
-    }
-
-    .profile-section-body {
-        padding: 14px 18px 18px;
-        border-top: 1px solid var(--p-border);
-    }
+    .profile-section { margin-bottom:10px; background:#fff; border:1px solid #000; border-radius:8px; box-shadow:0 1px 2px rgba(20,48,74,.06); overflow:hidden; }
+    .profile-section-header { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; cursor:pointer; user-select:none; }
+    .profile-section-header:hover { background:var(--p-soft); }
+    .profile-section-title { margin:0; color:var(--p-primary); font-size:14px; font-weight:600; }
+    .sec-icon { display:inline-block; width:28px; height:28px; margin-right:10px; border-radius:6px; background:#e6f1f3; color:#32808d; font-size:13px; line-height:28px; text-align:center; vertical-align:middle; }
+    .chev { color:var(--p-muted); font-size:11px; transition:transform .2s; }
+    .profile-section.collapsed .chev { transform:rotate(-90deg); }
+    .profile-section.collapsed .profile-section-body { display:none; }
+    .profile-section-body { padding:14px 18px 18px; border-top:1px solid var(--p-border); }
 
     /* Fields */
-    .pf-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        column-gap: 28px;
-    }
-
-    .pf-item {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        padding: 8px 0 9px;
-        border-bottom: 1px solid var(--p-border);
-    }
-
-        .pf-item.wide {
-            grid-column: 1 / -1;
-        }
-
-    .pf-label {
-        margin-bottom: 3px;
-        color: var(--p-muted);
-        font-size: 11.5px;
-    }
-
-    .pf-value {
-        color: var(--p-text);
-        font-size: 13.5px;
-        font-weight: 600;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .pf-item.wide .pf-value {
-        white-space: normal;
-    }
-
-    .pf-subtitle {
-        margin: 0 0 4px;
-        padding-left: 9px;
-        border-left: 3px solid var(--p-gold);
-        color: var(--p-primary);
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-        .pf-subtitle:not(:first-child) {
-            margin-top: 20px;
-        }
+    .pf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); column-gap:28px; }
+    .pf-item { display:flex; flex-direction:column; min-width:0; padding:8px 0 9px; border-bottom:1px solid var(--p-border); }
+    .pf-item.wide { grid-column:1 / -1; }
+    .pf-label { margin-bottom:3px; color:var(--p-muted); font-size:11.5px; }
+    .pf-value { color:var(--p-text); font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pf-item.wide .pf-value { white-space:normal; }
+    .pf-subtitle { margin:0 0 4px; padding-left:9px; border-left:3px solid var(--p-gold); color:var(--p-primary); font-size:13px; font-weight:600; }
+    .pf-subtitle:not(:first-child) { margin-top:20px; }
 
     /* Tables */
-    .profile-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-    }
+    .profile-table-wrapper { width:100%; overflow-x:auto; }
+    .profile-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .profile-table th, .profile-table td { padding:9px 12px; border:0; border-bottom:1px solid var(--p-border); text-align:left; vertical-align:middle; white-space:nowrap; }
+    .profile-table th { background:#edf1f5; border-bottom:2px solid #cbd5df; color:var(--p-primary); font-weight:600; }
+    .profile-table tbody tr:nth-child(even) { background:var(--p-soft); }
+    .profile-table tbody tr:hover { background:#eaf2f8; }
+    .profile-table.wrap-text td { min-width:120px; white-space:normal; overflow-wrap:anywhere; }
 
-    .profile-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12.5px;
-    }
-
-        .profile-table th, .profile-table td {
-            padding: 9px 12px;
-            border: 0;
-            border-bottom: 1px solid var(--p-border);
-            text-align: left;
-            vertical-align: middle;
-            white-space: nowrap;
-        }
-
-        .profile-table th {
-            background: #edf1f5;
-            border-bottom: 2px solid #cbd5df;
-            color: var(--p-primary);
-            font-weight: 600;
-        }
-
-        .profile-table tbody tr:nth-child(even) {
-            background: var(--p-soft);
-        }
-
-        .profile-table tbody tr:hover {
-            background: #eaf2f8;
-        }
-
-        .profile-table.wrap-text td {
-            min-width: 120px;
-            white-space: normal;
-            overflow-wrap: anywhere;
-        }
-
-    /* Messages */
-    #profileMessage {
-        margin-bottom: 10px;
-    }
-
-        #profileMessage:empty {
-            display: none;
-        }
-
-    .profile-loading, .profile-error, .profile-empty {
-        padding: 8px 0;
-        color: var(--p-muted);
-        font-size: 12.5px;
-    }
-
-    .profile-error {
-        color: #b42318;
-    }
-
-    /* Buttons */
-    .profile-view-btn, .profile-row-view-btn {
-        padding: 3px 14px;
-        border: 1px solid var(--p-accent);
-        border-radius: 4px;
-        background: #fff;
-        color: var(--p-accent);
-        font-size: 11.5px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-        .profile-view-btn:hover, .profile-row-view-btn:hover {
-            background: var(--p-accent);
-            color: #fff;
-        }
-
-    .profile-page button:focus-visible {
-        outline: 2px solid var(--p-gold);
-        outline-offset: 2px;
-    }
-
-    .profile-note {
-        margin-top: 10px;
-        padding: 8px 12px;
-        border-left: 3px solid var(--p-gold);
-        background: #fbf8f1;
-        color: var(--p-muted);
-        font-size: 11.5px;
-    }
+    /* Messages and buttons */
+    #profileMessage { margin-bottom:10px; }
+    #profileMessage:empty { display:none; }
+    .profile-loading, .profile-error, .profile-empty { padding:8px 0; color:var(--p-muted); font-size:12.5px; }
+    .profile-error { color:#b42318; }
+    .profile-view-btn, .profile-row-view-btn { padding:3px 14px; border:1px solid var(--p-accent); border-radius:4px; background:#fff; color:var(--p-accent); font-size:11.5px; font-weight:600; cursor:pointer; }
+    .profile-view-btn:hover, .profile-row-view-btn:hover { background:var(--p-accent); color:#fff; }
+    .profile-page button:focus-visible { outline:2px solid var(--p-gold); outline-offset:2px; }
+    .profile-note { margin-top:10px; padding:8px 12px; border-left:3px solid var(--p-gold); background:#fbf8f1; color:var(--p-muted); font-size:11.5px; }
 
     /* Popup */
-    .pv-modal {
-        position: fixed;
-        inset: 0;
-        z-index: 2000;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        background: rgba(12,28,44,.6);
-    }
-
-    .pv-modal-box {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 1000px;
-        max-height: 85vh;
-        overflow: hidden;
-        background: #fff;
-        border-radius: 8px;
-        box-shadow: 0 20px 50px rgba(0,0,0,.3);
-    }
-
-    .pv-modal-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 18px;
-        background: var(--p-primary);
-        border-bottom: 3px solid var(--p-gold);
-        color: #fff;
-    }
-
-        .pv-modal-head button {
-            border: 0;
-            background: none;
-            color: #fff;
-            font-size: 22px;
-            cursor: pointer;
-        }
-
-    .pv-modal-body {
-        padding: 16px 18px;
-        overflow: auto;
-    }
+    .pv-modal { position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:16px; background:rgba(12,28,44,.6); }
+    .pv-modal-box { display:flex; flex-direction:column; width:100%; max-width:1000px; max-height:85vh; overflow:hidden; background:#fff; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+    .pv-modal-head { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; background:var(--p-primary); border-bottom:3px solid var(--p-gold); color:#fff; }
+    .pv-modal-head button { border:0; background:none; color:#fff; font-size:22px; cursor:pointer; }
+    .pv-modal-body { padding:16px 18px; overflow:auto; }
 
     /* Photo zoom */
-    #heroPhoto {
-        cursor: zoom-in;
+    #heroPhoto { cursor:zoom-in; }
+    .photo-zoom { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; background:rgba(10,25,35,.45); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); cursor:zoom-out; }
+    .photo-zoom img { width:min(85vw,85vh); height:min(85vw,85vh); border:5px solid #fff; border-radius:50%; object-fit:cover; object-position:center 15%; background:#fff; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+
+    .print-heading { margin:0 0 12px; padding-bottom:8px; border-bottom:2px solid var(--p-primary); color:var(--p-primary); font-size:20px; font-weight:700; text-align:center; }
+
+    @@media screen and (max-width:992px) {
+        .banner-body { flex-wrap:wrap; }
+        .hero-details { order:3; width:100%; }
     }
-
-    .photo-zoom {
-        position: fixed;
-        inset: 0;
-        z-index: 3000;
-        display: none;
-        align-items: center;
-        justify-content: center;
-        background: rgba(0,0,0,.85);
-        cursor: zoom-out;
+    @@media (max-width:576px) {
+        .profile-page { padding:8px; }
+        .banner-body { flex-direction:column; text-align:center; gap:14px; }
+        .hero-info { flex:none; width:100%; }
+        .hero-chips { justify-content:center; }
+        .banner-tools { flex-direction:row; order:4; }
+        .pf-value { white-space:normal; }
     }
-
-        .photo-zoom img {
-            width: min(80vw, 80vh);
-            height: min(80vw, 80vh);
-            object-fit: contain;
-            border-radius: 8px;
-        }
-
-    @@media (max-width: 576px) {
-        .profile-page {
-            padding: 8px;
-        }
-
-        .banner-body {
-            flex-direction: column;
-            padding: 30px 0 0;
-            text-align: center;
-        }
-
-        .hero-name {
-            white-space: normal;
-            font-size: 20px;
-        }
-
-        .pf-value {
-            white-space: normal;
-        }
-    }
-
-    /* Page heading (screen and print) */
-    .print-heading {
-        margin: 0 0 12px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid var(--p-primary);
-        color: var(--p-primary);
-        font-size: 20px;
-        font-weight: 700;
-        text-align: center;
-    }
-
-    /* Print */
-
     @@media print {
-        @@page {
-            size: A4 portrait;
-            margin: 10mm;
-        }
-
-        * {
-            -webkit-print-color-adjust: exact !important;
-            print-color-adjust: exact !important;
-        }
-
-        html, body {
-            width: auto !important;
-            min-width: 0 !important;
-            height: auto !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow: visible !important;
-            background: #fff !important;
-        }
-        /* menu, header, footer (marked by the script) */
-        .print-hide,
-        .banner-tools, .chev, #profileMessage, #viewModal, #photoZoom,
-        .profile-view-btn, .profile-row-view-btn, .swal2-container {
-            display: none !important;
-        }
-        /* layout containers around the profile */
-        .print-path {
-            display: block !important;
-            position: static !important;
-            float: none !important;
-            width: 100% !important;
-            max-width: none !important;
-            height: auto !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow: visible !important;
-            transform: none !important;
-            border: 0 !important;
-            box-shadow: none !important;
-            background: #fff !important;
-        }
-
-        .print-heading {
-            display: block;
-            margin: 0 0 10px;
-            padding-bottom: 6px;
-            border-bottom: 2px solid var(--p-primary);
-            color: var(--p-primary);
-            font-size: 18px;
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .profile-banner {
-            margin: 0 0 10px;
-            padding: 12px 16px;
-            break-inside: avoid;
-        }
-
-        .banner-body {
-            padding-right: 0;
-        }
-        /* show all sections, even the closed ones */
-        .profile-section.collapsed .profile-section-body,
-        .profile-section-body {
-            display: block !important;
-        }
-
-        .profile-section {
-            overflow: visible;
-            border-color: var(--p-border);
-            box-shadow: none;
-        }
-
-        .profile-section-header {
-            padding: 8px 12px;
-            break-after: avoid;
-        }
-
-        .profile-section-body {
-            padding: 8px 12px;
-        }
-
-        .pf-item, .profile-table tr {
-            break-inside: avoid;
-        }
-
-        .pf-value {
-            white-space: normal;
-        }
-        /* fit wide tables on the paper */
-        .profile-table-wrapper {
-            overflow: visible;
-        }
-
-        .profile-table {
-            font-size: 9px;
-        }
-
-            .profile-table th, .profile-table td,
-            .profile-table.wrap-text td {
-                min-width: 0;
-                padding: 4px 5px;
-                white-space: normal;
-                overflow-wrap: anywhere;
-            }
+        @@page { size:A4 portrait; margin:10mm; }
+        * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+        html, body { width:auto !important; min-width:0 !important; height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important; }
+        .print-hide, .banner-tools, .chev, #profileMessage, #viewModal, #photoZoom, .profile-view-btn, .profile-row-view-btn, .swal2-container { display:none !important; }
+        .print-path { display:block !important; position:static !important; float:none !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; transform:none !important; border:0 !important; box-shadow:none !important; background:#fff !important; }
+        .profile-banner { margin:0 0 10px; padding:12px 16px; break-inside:avoid; }
+        .profile-section.collapsed .profile-section-body, .profile-section-body { display:block !important; padding:8px 12px; }
+        .profile-section { overflow:visible; border-color:var(--p-border); box-shadow:none; }
+        .profile-section-header { padding:8px 12px; break-after:avoid; }
+        .pf-item, .profile-table tr { break-inside:avoid; }
+        .pf-value { white-space:normal; }
+        .profile-table-wrapper { overflow:visible; }
+        .profile-table { font-size:9px; }
+        .profile-table th, .profile-table td, .profile-table.wrap-text td { min-width:0; padding:4px 5px; white-space:normal; overflow-wrap:anywhere; }
     }
 </style>
 
 @{
-    var employment = new (string Key, string Label)[]
-    {
-        ("empcode", "Employee Code"), ("empname", "Employee Name"), ("doj", "Date of Join"),
-        ("dept", "Department"), ("desig", "Designation"), ("branch", "Branch"),
-        ("post", "Post Name"), ("emptype", "Employee Type"), ("exp", "Experience")
-    };
-    var personal = new (string Key, string Label)[]
-    {
-        ("gender", "Gender"), ("marital", "Marital Status"), ("dob", "Date of Birth"),
-        ("phone", "Contact No"), ("email", "Email-ID"), ("blood", "Blood Group")
-    };
-    var statutory = new (string Key, string Label)[]
-    {
-        ("aadhar", "Aadhar No"), ("pan", "PAN No"), ("uan", "UAN No"),
-        ("pfwage", "PF Wage"), ("esi", "ESI No")
-    };
-    var emergency = new (string Key, string Label)[]
-    {
-        ("emerg_father", "Father Name"), ("emerg_resphone", "Residency Phone Number"), ("emerg_contact", "Contact Number")
-    };
-
-    var sections = new (int Id, string Title, string Target, bool Collapsed)[]
-    {
-        (22, "Employee Status", "emp_status_dtls", false),
-        (16, "Family Members Occupation", "famocc_rpt", true),
-        (17, "Blood Relative & Spouse", "bldspo_rpt", true),
-        (4, "Salary Details", "empSalary", false),
-        (5, "Bank Details", "empBankDetails", true),
-        (24, "Staff Account", "staffaccnt", true),
-        (21, "RD/FD Details", "rdfd_dtls", true),
-        (6, "Previous Employment Details", "empOrgDetails", true),
-        (7, "Education Details", "empEduDetails", true),
-        (8, "Transfer Details", "emptfr", true),
-        (9, "Promotion Details", "empprom", true),
-        (10, "Training Details", "emptrain", true),
-        (11, "Course Details", "empcs", true),
-        (12, "Disciplinary Details", "empds", true),
-        (13, "Customer Complaints Resolution", "empcust_dtls", true),
-        (14, "Leave Report", "leave_rpt", true),
-        (18, "Irregularities Report", "irregulat_prt", true),
-        (19, "Penalty Report", "penalty_prt", true),
-        (20, "Termination Details", "termination_prt", true),
-        (30, "Caution Details", "Caution_dtl", true),
-        (31, "Watch List Details", "Watch_dtl", true)
-    };
-    // section id -> heading icon
-    var sectionIcons = new Dictionary<int, string>
-    {
-        { 22, "fa-user-check" },
-        { 16, "fa-users" },
-        { 17, "fa-user-group" },
-        { 4, "fa-money-bill-wave" },
-        { 5, "fa-building-columns" },
-        { 24, "fa-wallet" },
-        { 21, "fa-piggy-bank" },
-        { 6, "fa-clock-rotate-left" },
-        { 7, "fa-graduation-cap" },
-        { 8, "fa-right-left" },
-        { 9, "fa-arrow-up-right-dots" },
-        { 10, "fa-chalkboard-user" },
-        { 11, "fa-book-open" },
-        { 12, "fa-gavel" },
-        { 13, "fa-headset" },
-        { 14, "fa-calendar-days" },
-        { 18, "fa-triangle-exclamation" },
-        { 19, "fa-scale-balanced" },
-        { 20, "fa-user-xmark" },
-        { 30, "fa-shield-halved" },
-        { 31, "fa-eye" }
-    };
+    var employment = new (string Key, string Label)[] {
+        ("empcode","Employee Code"), ("empname","Employee Name"), ("doj","Date of Join"), ("dept","Department"), ("desig","Designation"), ("branch","Branch"), ("post","Post Name"), ("emptype","Employee Type"), ("exp","Experience") };
+    var personal = new (string Key, string Label)[] {
+        ("gender","Gender"), ("marital","Marital Status"), ("dob","Date of Birth"), ("phone","Contact No"), ("email","Email-ID"), ("blood","Blood Group") };
+    var statutory = new (string Key, string Label)[] {
+        ("aadhar","Aadhar No"), ("pan","PAN No"), ("uan","UAN No"), ("pfwage","PF Wage"), ("esi","ESI No") };
+    var emergency = new (string Key, string Label)[] {
+        ("emerg_father","Father Name"), ("emerg_resphone","Residency Phone Number"), ("emerg_contact","Contact Number") };
+    var sections = new (int Id, string Title, string Target, string Icon)[] {
+        (22,"Employee Status","emp_status_dtls","fa-user-check"), (16,"Family Members Occupation","famocc_rpt","fa-users"),
+        (17,"Blood Relative & Spouse","bldspo_rpt","fa-user-group"), (4,"Salary Details","empSalary","fa-money-bill-wave"),
+        (5,"Bank Details","empBankDetails","fa-building-columns"), (24,"Staff Account","staffaccnt","fa-wallet"),
+        (21,"RD/FD Details","rdfd_dtls","fa-piggy-bank"), (6,"Previous Employment Details","empOrgDetails","fa-clock-rotate-left"),
+        (7,"Education Details","empEduDetails","fa-graduation-cap"), (8,"Transfer Details","emptfr","fa-right-left"),
+        (9,"Promotion Details","empprom","fa-arrow-up-right-dots"), (10,"Training Details","emptrain","fa-chalkboard-user"),
+        (11,"Course Details","empcs","fa-book-open"), (12,"Disciplinary Details","empds","fa-gavel"),
+        (13,"Customer Complaints Resolution","empcust_dtls","fa-headset"), (14,"Leave Report","leave_rpt","fa-calendar-days"),
+        (18,"Irregularities Report","irregulat_prt","fa-triangle-exclamation"), (19,"Penalty Report","penalty_prt","fa-scale-balanced"),
+        (20,"Termination Details","termination_prt","fa-user-xmark"), (30,"Caution Details","Caution_dtl","fa-shield-halved"),
+        (31,"Watch List Details","Watch_dtl","fa-eye") };
 }
 
 <div class="container-fluid profile-page">
-
-
     <div id="profileMessage" role="status"></div>
 
-    <!-- PROFILE BANNER -->
     <div class="profile-banner">
-        <div class="banner-tools">
-            <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all"><i class="fa-solid fa-angles-down"></i></button>
-            <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all"><i class="fa-solid fa-angles-up"></i></button>
-        </div>
         <div class="banner-body">
             <div class="hero-photo">
                 <img id="heroPhoto" alt="Profile photo" style="display:none;">
@@ -649,15 +159,25 @@
             </div>
             <div class="hero-info">
                 <h4 class="hero-name" id="heroName">---</h4>
-                <div id="heroMeta"></div>
+                <div class="hero-role" id="heroRole"></div>
+                <div class="hero-chips" id="heroChips"></div>
+            </div>
+            <div class="hero-details">
+                <div><span class="hd-label">Department</span><span class="hd-value" data-f="dept">---</span></div>
+                <div><span class="hd-label">Branch</span><span class="hd-value" data-f="branch">---</span></div>
+                <div><span class="hd-label">Date of Join</span><span class="hd-value" data-f="doj">---</span></div>
+                <div><span class="hd-label">Post</span><span class="hd-value" data-f="post">---</span></div>
+            </div>
+            <div class="banner-tools">
+                <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all"><i class="fa-solid fa-angles-down"></i></button>
+                <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all"><i class="fa-solid fa-angles-up"></i></button>
             </div>
         </div>
     </div>
 
-    <!-- EMPLOYMENT DETAILS -->
     <section class="profile-section collapsed" id="div1">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong1"><i class="fa-solid fa-briefcase sec-icon" aria-hidden="true"></i>Employment Details</strong>
+            <strong class="profile-section-title"><i class="fa-solid fa-briefcase sec-icon"></i>Employment Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -670,10 +190,9 @@
         </div>
     </section>
 
-    <!-- PERSONAL & STATUTORY -->
     <section class="profile-section collapsed" id="div_personal">
         <div class="profile-section-header">
-            <strong class="profile-section-title"><i class="fa-solid fa-id-card sec-icon" aria-hidden="true"></i>Personal &amp; Statutory Details</strong>
+            <strong class="profile-section-title"><i class="fa-solid fa-id-card sec-icon"></i>Personal &amp; Statutory Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -694,10 +213,9 @@
         </div>
     </section>
 
-    <!-- ADDRESS -->
     <section class="profile-section collapsed" id="div2">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong2"><i class="fa-solid fa-location-dot sec-icon" aria-hidden="true"></i>Address Details</strong>
+            <strong class="profile-section-title"><i class="fa-solid fa-location-dot sec-icon"></i>Address Details</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -709,7 +227,7 @@
                 <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="perm_res">---</span></div>
             </div>
             <div class="pf-subtitle">Present Address</div>
-            <div class="pf-grid" id="div15">
+            <div class="pf-grid">
                 <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="pres_addr">---</span></div>
                 <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="pres_pin">---</span></div>
                 <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="pres_po">---</span></div>
@@ -718,10 +236,9 @@
         </div>
     </section>
 
-    <!-- EMERGENCY CONTACTS -->
     <section class="profile-section collapsed" id="div3">
         <div class="profile-section-header">
-            <strong class="profile-section-title" id="strong3"><i class="fa-solid fa-phone-volume sec-icon" aria-hidden="true"></i>Emergency Contacts</strong>
+            <strong class="profile-section-title"><i class="fa-solid fa-phone-volume sec-icon"></i>Emergency Contacts</strong>
             <i class="fa fa-chevron-down chev"></i>
         </div>
         <div class="profile-section-body">
@@ -734,12 +251,11 @@
         </div>
     </section>
 
-    <!-- DYNAMIC SECTIONS -->
     @foreach (var s in sections)
     {
         <section class="profile-section collapsed" id="div@(s.Id)">
             <div class="profile-section-header">
-                <strong class="profile-section-title" id="strong@(s.Id)"><i class="fa-solid @sectionIcons[s.Id] sec-icon" aria-hidden="true"></i>@s.Title</strong>
+                <strong class="profile-section-title"><i class="fa-solid @s.Icon sec-icon"></i>@s.Title</strong>
                 <i class="fa fa-chevron-down chev"></i>
             </div>
             <div class="profile-section-body">
@@ -748,10 +264,8 @@
         </section>
     }
 
-    <!-- PHOTO ZOOM -->
     <div id="photoZoom" class="photo-zoom"><img id="photoZoomImg" alt="Profile photo enlarged"></div>
 
-    <!-- VIEW POPUP -->
     <div id="viewModal" class="pv-modal" style="display:none;">
         <div class="pv-modal-box">
             <div class="pv-modal-head">
@@ -764,7 +278,8 @@
 </div>
 
 <script>
-    // Photo: click to enlarge, click anywhere or press Esc to close
+    // Photo zoom (popup moved to body so the blur covers header and menu)
+    $("#photoZoom").appendTo("body");
     $("#heroPhoto").on("click", function () {
         $("#photoZoomImg").attr("src", this.src);
         $("#photoZoom").css("display", "flex");
@@ -773,24 +288,19 @@
     $(document).on("keydown", function (e) { if (e.key === "Escape") $("#photoZoom").hide(); });
 
     // Collapse / expand
-    $(document).on("click", ".profile-section-header", function () {
-        $(this).closest(".profile-section").toggleClass("collapsed");
-    });
+    $(document).on("click", ".profile-section-header", function () { $(this).closest(".profile-section").toggleClass("collapsed"); });
     $("#btnExpandAll").on("click", function () { $(".profile-section").removeClass("collapsed"); });
     $("#btnCollapseAll").on("click", function () { $(".profile-section").addClass("collapsed"); });
 
-    // Print only the profile: hide everything outside .profile-page
+    // Print only the profile
     window.addEventListener("beforeprint", function () {
         let el = document.querySelector(".profile-page");
         while (el && el !== document.body) {
             el.classList.add("print-path");
-            Array.from(el.parentElement.children).forEach(function (sibling) {
-                if (sibling !== el) sibling.classList.add("print-hide");
-            });
+            Array.from(el.parentElement.children).forEach(function (s) { if (s !== el) s.classList.add("print-hide"); });
             el = el.parentElement;
         }
     });
-
     window.addEventListener("afterprint", function () {
         $(".print-path").removeClass("print-path");
         $(".print-hide").removeClass("print-hide");
@@ -807,37 +317,17 @@
 
     // NOTE: the server must take the employee code from the session, not from the request value.
     const VIEW_CONFIG = {
-        custcomp: {
-            title: "Customer Complaints Resolution", requests: [
-                { flag: "301", sub: "2", title: "Employee Details" },
-                { flag: "301", sub: "3", title: "Complaint Details", wrap: true }]
-        },
-        leave: {
-            title: "Leave Report", requests: [
-                { flag: "151", title: "Employee Details" },
-                { flag: "152", title: "Leave Details" }]
-        },
+        custcomp: { title: "Customer Complaints Resolution", requests: [
+            { flag: "301", sub: "2", title: "Employee Details" },
+            { flag: "301", sub: "3", title: "Complaint Details", wrap: true }] },
+        leave: { title: "Leave Report", requests: [
+            { flag: "151", title: "Employee Details" },
+            { flag: "152", title: "Leave Details" }] },
         authpenalty: { title: "Authorized Signatory Penalty Report", requests: [{ flag: "320", sub: "3", title: "Penalty Details" }] },
         shortpenalty: { title: "Employee Shortly Penalty Report", requests: [{ flag: "320", sub: "4", title: "Penalty Details" }] }
     };
 
-    function GetPhotoLink(code) {
-        return document.location.hostname === 'localhost'
-            ? "/employee_profile/GetPhoto"
-            : `/${root}/employee_profile/GetPhoto`;
-    }
-
-    function SetPhoto(code) {
-        if (!code) return;
-        const img = $("#heroPhoto");
-        img.off("load error")
-            .on("load", function () { img.show(); $("#heroInitials").hide(); })
-            .on("error", function () { img.hide(); $("#heroInitials").show(); })
-            .attr("src", GetPhotoLink(code));
-    }
-
-    // viewCols: columns with a View button, extraView: extra VIEW column,
-    // wrap: allow wrapping, excludeLast: hide last N columns
+    // viewCols: columns with a View button, extraView: extra VIEW column, excludeLast: hide last N columns
     const profileSections = [
         { flag: "70", sub: "1", target: "basic" },
         { flag: "233", target: "emp_status_dtls" },
@@ -878,10 +368,19 @@
         LoadEmployeeProfile();
     });
 
-    function GetLink() {
-        return document.location.hostname === 'localhost'
-            ? "/employee_profile/getAPIData"
-            : `/${root}/employee_profile/getAPIData`;
+    function ApiUrl(action) {
+        const path = "/employee_profile/" + action;
+        return document.location.hostname === "localhost" ? path : "/" + root + path;
+    }
+    function GetLink() { return ApiUrl("getAPIData"); }
+
+    function SetPhoto(code) {
+        if (!code) return;
+        const img = $("#heroPhoto");
+        img.off("load error")
+            .on("load", function () { img.show(); $("#heroInitials").hide(); })
+            .on("error", function () { img.hide(); $("#heroInitials").show(); })
+            .attr("src", ApiUrl("GetPhoto"));
     }
 
     function showSwalAlert(txt, icon) {
@@ -889,59 +388,36 @@
         else alert(txt);
     }
 
-    async function LoadEmployeeProfile() {
-        if (!empCode) {
-            $("#profileMessage").addClass("profile-error").text("Employee code is not available.");
-            return;
-        }
-        $("#profileMessage").removeClass("profile-error").addClass("profile-loading").text("Loading employee profile...");
+    function GetData(indata) {
+        return $.ajax({ type: "GET", url: GetLink(), data: { datas: indata }, dataType: "text" });
+    }
 
-        const requests = profileSections.map(function (section) {
+    async function LoadEmployeeProfile() {
+        const msg = $("#profileMessage");
+        if (!empCode) { msg.addClass("profile-error").text("Employee code is not available."); return; }
+        msg.removeClass("profile-error").addClass("profile-loading").text("Loading employee profile...");
+
+        const results = await Promise.allSettled(profileSections.map(function (section) {
             ShowSectionLoading(section.target);
             return LoadProfileSection(section);
-        });
-        const results = await Promise.allSettled(requests);
-        const failed = results.filter(function (result) { return result.status === "rejected"; });
+        }));
 
-        $("#profileMessage").removeClass("profile-loading");
-        if (failed.length > 0) {
-            $("#profileMessage").addClass("profile-error").text("Some profile sections could not be loaded.");
-        } else {
-            $("#profileMessage").empty();
-        }
+        msg.removeClass("profile-loading");
+        if (results.some(r => r.status === "rejected")) msg.addClass("profile-error").text("Some profile sections could not be loaded.");
+        else msg.empty();
     }
 
     async function LoadProfileSection(section) {
-
         // Format: EMP_PROFILE_MVC^flag|empCode[~subFlag]
         const indata = PROFILE_FLAG + "^" + section.flag + "|" + empCode + (section.sub ? "~" + section.sub : "");
-
         try {
-
-            const response = await $.ajax({
-                type: "GET",
-                url: GetLink(),
-                data: { datas: indata },
-                dataType: "text"
-            });
-
-            const data = ParseApiResponse(response);
-
-            if (section.target === "basic") {
-                BindBasicDetails(data);
-            }
-            else {
-                BindDynamicTable(section.target, data, section);
-            }
-
+            const data = ParseApiResponse(await GetData(indata));
+            if (section.target === "basic") BindBasicDetails(data);
+            else BindDynamicTable(section.target, data, section);
             return data;
-
         } catch (error) {
-
             console.error("ERROR LOADING:", section.target, error);
-
             ShowSectionError(section.target);
-
             throw error;
         }
     }
@@ -951,29 +427,22 @@
         let data = response;
         for (let i = 0; i < 6; i++) {
             if (typeof data === "string") {
-                let text = data.trim();
+                const text = data.trim();
                 if (text === "" || text.toLowerCase() === "no record" || text.toLowerCase() === "null") return [];
-                try {
-                    data = JSON.parse(text);
-                    continue;
-                } catch (error) {
+                try { data = JSON.parse(text); continue; }
+                catch (error) {
                     // Controller may remove {"RESP": leaving an extra closing brace
                     if (text.endsWith("}")) {
-                        try {
-                            data = JSON.parse(text.slice(0, -1));
-                            continue;
-                        } catch (secondError) {
-                            console.error("JSON Parse Error:", secondError);
-                        }
+                        try { data = JSON.parse(text.slice(0, -1)); continue; }
+                        catch (secondError) { console.error("JSON Parse Error:", secondError); }
                     }
                     console.error("Unable to parse API response.");
                     return text;
                 }
             }
             if (data && typeof data === "object" && !Array.isArray(data)) {
-                if (Object.prototype.hasOwnProperty.call(data, "RESP")) { data = data.RESP; continue; }
-                if (Object.prototype.hasOwnProperty.call(data, "data")) { data = data.data; continue; }
-                if (Object.prototype.hasOwnProperty.call(data, "Data")) { data = data.Data; continue; }
+                const key = ["RESP", "data", "Data"].find(k => Object.prototype.hasOwnProperty.call(data, k));
+                if (key) { data = data[key]; continue; }
             }
             break;
         }
@@ -984,11 +453,8 @@
         if (data === null || data === undefined) return [];
         if (Array.isArray(data)) return data;
         if (typeof data === "object") {
-            if (Array.isArray(data.Table)) return data.Table;
-            if (Array.isArray(data.table)) return data.table;
-            if (Array.isArray(data.rows)) return data.rows;
-            if (Array.isArray(data.Rows)) return data.Rows;
-            return [data];
+            const key = ["Table", "table", "rows", "Rows"].find(k => Array.isArray(data[k]));
+            return key ? data[key] : [data];
         }
         return [];
     }
@@ -1009,50 +475,37 @@
         if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
         return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
     }
+
     function SetHero(values) {
-        const name = values ? values[FIELD_MAP.empname] : "";
+        const get = key => values ? (values[FIELD_MAP[key]] || "") : "";
+        $("#heroName").text(DisplayValue(get("empname")));
+        $("#heroInitials").text(GetInitials(get("empname")));
+        $("#heroRole").text([get("desig"), get("post")].filter(Boolean).join(" · "));
 
-        $("#heroName").text(DisplayValue(name));
-        $("#heroInitials").text(GetInitials(name));
-
-        const meta = $("#heroMeta").empty();
-        if (!values) return;
-
-        const heroDetails = [
-            values[FIELD_MAP.empcode] ? "Code: " + values[FIELD_MAP.empcode] : "",
-            values[FIELD_MAP.desig],
-            values[FIELD_MAP.dept],
-            values[FIELD_MAP.branch],
-            values[FIELD_MAP.doj] ? "Date of Join: " + values[FIELD_MAP.doj] : "",
-            values[FIELD_MAP.post] ? "Post: " + values[FIELD_MAP.post] : ""
-        ];
-
-        heroDetails.forEach(function (item) {
-            if (item) {
-                meta.append(
-                    $("<span>")
-                        .addClass("hero-chip")
-                        .text(item)
-                );
-            }
+        const chips = $("#heroChips").empty();
+        const code = get("empcode");
+        [code ? "Emp Code " + code : "", get("emptype")].forEach(function (item) {
+            if (item) chips.append($("<span>").addClass("hero-chip").text(item));
         });
     }
 
     function BindBasicDetails(data) {
-        const rows = NormalizeRows(data);
-        if (!rows.length) { ClearBasicDetails(); return; }
-        const firstRow = rows[0];
+        const first = NormalizeRows(data)[0];
         let values = [];
-        if (Array.isArray(firstRow)) values = firstRow;
-        else if (typeof firstRow === "object" && firstRow !== null) values = Object.values(firstRow);
+        if (Array.isArray(first)) values = first;
+        else if (first && typeof first === "object") values = Object.values(first);
         if (!values.length) { ClearBasicDetails(); return; }
         Object.keys(FIELD_MAP).forEach(function (key) { SetField(key, values[FIELD_MAP[key]]); });
         SetHero(values);
     }
 
     function ClearBasicDetails() {
-        $(".profile-section .pf-value").text("---").attr("title", "");
+        $(".pf-value, .hd-value").text("---").attr("title", "");
         SetHero(null);
+    }
+
+    function RowButton(type, id) {
+        return $("<button>").attr({ type: "button", "data-type": type, "data-id": id }).addClass("profile-row-view-btn").text("View");
     }
 
     function BindDynamicTable(targetId, data, section) {
@@ -1062,17 +515,12 @@
         container.empty();
 
         const rows = NormalizeRows(data);
-        if (!rows.length) {
-            container.append($("<div>").addClass("profile-empty").text("No record"));
-            return;
-        }
+        if (!rows.length) { container.append($("<div>").addClass("profile-empty").text("No record")); return; }
 
-        const firstRow = rows[0];
-        let columns = [];
-        if (Array.isArray(firstRow)) columns = firstRow.map(function (_, index) { return "Column " + (index + 1); });
-        else if (typeof firstRow === "object" && firstRow !== null) columns = Object.keys(firstRow);
-        else columns = ["Value"];
-
+        const first = rows[0];
+        let columns = ["Value"];
+        if (Array.isArray(first)) columns = first.map((_, i) => "Column " + (i + 1));
+        else if (first && typeof first === "object") columns = Object.keys(first);
         if (section.excludeLast) columns = columns.slice(0, Math.max(0, columns.length - section.excludeLast));
         if (!columns.length) { container.text("No columns available."); return; }
 
@@ -1080,29 +528,23 @@
         if (section.wrap) table.addClass("wrap-text");
 
         const headerRow = $("<tr>");
-        columns.forEach(function (column) { headerRow.append($("<th>").text(column.replace(/_/g, " "))); });
+        columns.forEach(function (c) { headerRow.append($("<th>").text(c.replace(/_/g, " "))); });
         if (section.extraView) headerRow.append($("<th>").text("VIEW"));
         table.append($("<thead>").append(headerRow));
 
         const tbody = $("<tbody>");
         rows.forEach(function (row) {
             const tr = $("<tr>");
-            columns.forEach(function (column, columnIndex) {
-                let value;
-                if (Array.isArray(row)) value = row[columnIndex];
-                else if (typeof row === "object" && row !== null) value = row[column];
-                else value = row;
+            columns.forEach(function (column, i) {
+                let value = row;
+                if (Array.isArray(row)) value = row[i];
+                else if (row && typeof row === "object") value = row[column];
 
                 const td = $("<td>");
-                const viewCol = (section.viewCols || []).find(function (v) { return v.index === columnIndex; });
-
+                const viewCol = (section.viewCols || []).find(v => v.index === i);
                 if (viewCol) {
-                    if (String(value ?? "").trim() !== "") {
-                        td.append($("<button>").attr("type", "button").addClass("profile-row-view-btn")
-                            .attr("data-type", viewCol.type).attr("data-id", String(value)).text("View"));
-                    } else {
-                        td.text("---");
-                    }
+                    if (String(value ?? "").trim() !== "") td.append(RowButton(viewCol.type, String(value)));
+                    else td.text("---");
                 } else if ((targetId === "Caution_dtl" || targetId === "Watch_dtl") && String(value ?? "").length > 100) {
                     AppendExpandableText(td, value);
                 } else {
@@ -1110,58 +552,22 @@
                 }
                 tr.append(td);
             });
-
-            if (section.extraView) {
-                tr.append($("<td>").append($("<button>").attr("type", "button").addClass("profile-row-view-btn")
-                    .attr("data-type", section.extraView.type).attr("data-id", "").text("View")));
-            }
+            if (section.extraView) tr.append($("<td>").append(RowButton(section.extraView.type, "")));
             tbody.append(tr);
         });
-
-        table.append(tbody);
-        container.append(table);
+        container.append(table.append(tbody));
 
         if (targetId === "empSalary") {
-
-            const normalize = function (value) {
-                return String(value ?? "")
-                    .replace(/[^a-zA-Z]/g, "")
-                    .toLowerCase();
-            };
-
             const hasExGratia = rows.some(function (row) {
-
-                const values = Array.isArray(row)
-                    ? row
-                    : (row && typeof row === "object"
-                        ? Object.values(row)
-                        : [row]);
-
-                return values.some(function (value) {
-                    return normalize(value).includes("exgratia");
-                });
+                const values = row && typeof row === "object" ? Object.values(row) : [row];
+                return values.some(v => String(v ?? "").replace(/[^a-zA-Z]/g, "").toLowerCase().includes("exgratia"));
             });
-
-            console.log("EX GRATIA FOUND:", hasExGratia);
-
             if (hasExGratia) {
-                container.append(
-                    $("<div>")
-                        .addClass("profile-note")
-                        .css({
-                            marginTop: "10px",
-                            marginBottom: "10px",
-                            color: "#000",
-                            fontWeight: "bold",
-                            fontStyle: "italic"
-                        })
-                        .text(
-                            "Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC."
-                        )
-                );
+                container.append($("<div>").addClass("profile-note")
+                    .css({ marginTop: "10px", marginBottom: "10px", color: "#000", fontWeight: "bold", fontStyle: "italic" })
+                    .text("Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC."));
             }
         }
-
     }
 
     $(document).on("click", ".profile-row-view-btn", function () {
@@ -1177,7 +583,6 @@
 
     async function OpenRowView(type, id) {
         if (type === "disciplinary") { await OpenDisciplinaryDoc(id); return; }
-
         const cfg = VIEW_CONFIG[type];
         if (!cfg) { showSwalAlert("No view is configured for '" + type + "'.", "info"); return; }
 
@@ -1190,28 +595,20 @@
             body.append($("<div>").addClass("pf-subtitle").text(req.title));
             body.append($("<div>").addClass("profile-table-wrapper").attr("id", holderId)
                 .append($("<div>").addClass("profile-loading").text("Loading...")));
-
-            return $.ajax({ type: "GET", url: GetLink(), data: { datas: BuildViewRequest(req, id) }, dataType: "text" })
-                .then(function (response) {
-                    BindDynamicTable(holderId, ParseApiResponse(response), { wrap: !!req.wrap });
-                })
+            return GetData(BuildViewRequest(req, id))
+                .then(function (response) { BindDynamicTable(holderId, ParseApiResponse(response), { wrap: !!req.wrap }); })
                 .catch(function () { ShowSectionError(holderId); });
         });
 
         const actions = type === "leave" ? AddLeaveHeader(body) : null;
-
         await Promise.allSettled(jobs);
 
         // skip if the popup was closed or reopened, or a table failed to load
-        if (actions && $.contains(document, actions[0]) && !body.find(".profile-error").length) {
-            AddLeaveExport(actions);
-        }
+        if (actions && $.contains(document, actions[0]) && !body.find(".profile-error").length) AddLeaveExport(actions);
     }
 
-    // ---------- Leave report: heading, info box, PDF ----------
-    function FieldText(key) {
-        return $('[data-f="' + key + '"]').first().text();
-    }
+    // ---------- Leave report ----------
+    function FieldText(key) { return $('[data-f="' + key + '"]').first().text(); }
 
     function TodayText() {
         const d = new Date();
@@ -1234,10 +631,7 @@
             .append($("<div>").css("font-weight", 600).text("Leave Report"))
             .append($("<div>").addClass("pf-label").text("Date: " + TodayText()));
 
-        const box = $("<div>").addClass("pf-grid").css({
-            border: "1px solid var(--p-border)", borderRadius: "6px",
-            padding: "0 14px", marginBottom: "14px", background: "var(--p-soft)"
-        });
+        const box = $("<div>").addClass("pf-grid").css({ border: "1px solid var(--p-border)", borderRadius: "6px", padding: "0 14px", marginBottom: "14px", background: "var(--p-soft)" });
         LeaveInfo().forEach(function (f) {
             box.append($("<div>").addClass("pf-item")
                 .append($("<span>").addClass("pf-label").text(f[0]))
@@ -1252,11 +646,9 @@
     function BuildLeavePdf() {
         const doc = new window.jspdf.jsPDF({ orientation: "landscape" });
         const center = doc.internal.pageSize.getWidth() / 2;
-
         doc.setFontSize(15).text(COMPANY_NAME, center, 14, { align: "center" });
         doc.setFontSize(12).text("Leave Report", center, 21, { align: "center" });
         doc.setFontSize(9).text("Date: " + TodayText(), center, 27, { align: "center" });
-
         doc.autoTable({ startY: 32, body: LeaveInfo(), theme: "grid", styles: { fontSize: 9 } });
 
         $("#pvBody table").each(function () {
@@ -1264,54 +656,46 @@
             let y = doc.lastAutoTable.finalY + 9;
             if (y > doc.internal.pageSize.getHeight() - 30) { doc.addPage(); y = 15; }
             doc.setFontSize(11).text(title, 14, y);
-            doc.autoTable({
-                html: this, startY: y + 3, theme: "grid",
-                styles: { fontSize: 8 }, headStyles: { fillColor: [20, 48, 74] }
-            });
+            doc.autoTable({ html: this, startY: y + 3, theme: "grid", styles: { fontSize: 8 }, headStyles: { fillColor: [20, 48, 74] } });
         });
         return doc;
     }
 
-    function AddLeaveExport(actions) {
-        const blobUrl = URL.createObjectURL(BuildLeavePdf().output("blob"));
-        $("#viewModal").data("blobUrl", blobUrl);   // released by CloseViewModal
-
-        actions.append($("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
-            .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"));
-        actions.append($("<a>").attr({ href: blobUrl, download: "Leave_Report_" + empCode + ".pdf" })
-            .addClass("profile-view-btn").css("text-decoration", "none").text("Download"));
+    // "Open in new tab" and "Download" links for a PDF
+    function PdfLinks(blobUrl, fileName) {
+        return [
+            $("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
+                .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"),
+            $("<a>").attr({ href: blobUrl, download: fileName }).addClass("profile-view-btn")
+                .css("text-decoration", "none").text("Download")
+        ];
     }
 
-    // Disciplinary document: PDF bytes from ViewWarningDoc; server takes employee code from session
-    async function OpenDisciplinaryDoc(id) {
-        const convertedId = id.replace(/\//g, '*').replace(/-/g, '!');
-        const url = GetLink().replace("getAPIData", "ViewWarningDoc") + "?id=" + encodeURIComponent(convertedId);
+    function AddLeaveExport(actions) {
+        const blobUrl = URL.createObjectURL(BuildLeavePdf().output("blob"));
+        $("#viewModal").data("blobUrl", blobUrl);
+        actions.append(PdfLinks(blobUrl, "Leave_Report_" + empCode + ".pdf"));
+    }
 
+    // Disciplinary document: server takes employee code from session
+    async function OpenDisciplinaryDoc(id) {
+        const convertedId = id.replace(/\//g, "*").replace(/-/g, "!");
+        const url = ApiUrl("ViewWarningDoc") + "?id=" + encodeURIComponent(convertedId);
         try {
             const response = await fetch(url, { credentials: "same-origin" });
             if (!response.ok) { showSwalAlert("No Data Found", "info"); return; }
-
             const blob = await response.blob();
             if (!blob.size) { showSwalAlert("No Data Found", "info"); return; }
 
-            const pdfBlob = new Blob([blob], { type: "application/pdf" });
-            const blobUrl = URL.createObjectURL(pdfBlob);
+            const blobUrl = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
             const fileName = response.headers.get("X-File-Name") || "Warning Document.pdf";
 
             $("#pvTitle").text(fileName);
             const body = $("#pvBody").empty();
-
-            body.append($("<div>").css({ textAlign: "right", marginBottom: "8px" })
-                .append($("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
-                    .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"))
-                .append($("<a>").attr({ href: blobUrl, download: fileName }).addClass("profile-view-btn")
-                    .css({ textDecoration: "none" }).text("Download")));
-
+            body.append($("<div>").css({ textAlign: "right", marginBottom: "8px" }).append(PdfLinks(blobUrl, fileName)));
             body.append($("<iframe>").attr({ src: blobUrl, title: fileName })
                 .css({ width: "100%", height: "70vh", border: "1px solid var(--p-border)" }));
-
-            $("#viewModal").css("display", "flex");
-            $("#viewModal").data("blobUrl", blobUrl);
+            $("#viewModal").css("display", "flex").data("blobUrl", blobUrl);
         } catch (error) {
             console.error("ERROR LOADING DOCUMENT:", error);
             showSwalAlert("Unable to open the document.", "error");
@@ -1321,10 +705,7 @@
     function CloseViewModal() {
         const modal = $("#viewModal");
         const blobUrl = modal.data("blobUrl");
-        if (blobUrl) {
-            URL.revokeObjectURL(blobUrl);
-            modal.removeData("blobUrl");
-        }
+        if (blobUrl) { URL.revokeObjectURL(blobUrl); modal.removeData("blobUrl"); }
         $("#pvBody").empty();
         modal.hide();
     }
@@ -1339,15 +720,14 @@
         const fullText = $("<span>").text(text).hide();
         const button = $("<button>").attr("type", "button").addClass("profile-view-btn").text("View");
         button.on("click", function () {
-            const expanded = fullText.is(":visible");
-            if (expanded) { fullText.hide(); shortText.show(); button.text("View"); }
+            if (fullText.is(":visible")) { fullText.hide(); shortText.show(); button.text("View"); }
             else { shortText.hide(); fullText.show(); button.text("Hide"); }
         });
         cell.append(shortText, fullText, " ", button);
     }
 
     function ShowSectionLoading(targetId) {
-        if (targetId === "basic") { $(".profile-section .pf-value").text("Loading..."); return; }
+        if (targetId === "basic") { $(".pf-value").text("Loading..."); return; }
         $("#" + targetId).empty().append($("<div>").addClass("profile-loading").text("Loading..."));
     }
 
