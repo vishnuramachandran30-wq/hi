@@ -804,4 +804,4 @@
         }
         $("#" + targetId).empty().append($("<div>").addClass("profile-error").text("Unable to load this section."));
     }
-</script>
+</script
