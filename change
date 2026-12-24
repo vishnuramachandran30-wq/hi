@@ -24,22 +24,23 @@
     body { background: var(--p-bg); font-size: 13px; }
     .profile-page { max-width:1280px; margin:0 auto; padding:16px 20px 32px; color:var(--p-text); font-family:"Segoe UI",Roboto,Arial,sans-serif; }
 
-    /* Banner */
-    .profile-banner { margin:50px 0 16px; padding:24px 28px; background:#047f76; border-radius:12px; color:#fff; }
-    .banner-body { display:flex; align-items:center; gap:24px; }
-    .hero-photo { flex:0 0 104px; width:104px; height:104px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.25); font-size:28px; font-weight:600; }
-    .hero-photo img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 15%; }
-    .hero-info { flex:1; min-width:0; }
-    .hero-name { margin:0 0 4px; color:#fff; font-size:22px; font-weight:700; overflow-wrap:anywhere; }
-    .hero-role { margin-bottom:10px; font-size:13px; }
-    .hero-chips { display:flex; flex-wrap:wrap; gap:10px; }
-    .hero-chip { padding:4px 14px; border-radius:20px; background:rgba(255,255,255,.14); font-size:12px; font-weight:600; }
-    .hero-details { display:grid; grid-template-columns:repeat(2,minmax(130px,auto)); gap:14px 40px; }
-    .hd-label { display:block; font-size:10.5px; text-transform:uppercase; opacity:.8; }
-    .hd-value { display:block; font-size:13px; font-weight:600; }
-    .banner-tools { display:flex; flex-direction:column; gap:10px; }
-    .banner-tools button { width:34px; height:34px; border:0; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; cursor:pointer; }
-    .banner-tools button:hover { background:#fff; color:#047f76; }
+    /* Banner (LinkedIn style) */
+    .profile-banner { position:relative; margin:50px 0 16px; background:#fff; border:1px solid var(--p-border); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(20,48,74,.08); }
+    .hero-cover { height:120px; background:linear-gradient(120deg,#035f59,#047f76 55%,#2aa79b); }
+    .banner-body { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 24px; padding:0 28px 22px; }
+    .hero-photo { position:relative; flex:0 0 144px; width:144px; height:144px; margin-top:-72px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; border:4px solid #fff; background:#e6f1f3; color:#047f76; box-shadow:0 2px 10px rgba(0,0,0,.18); font-size:40px; font-weight:600; }
+    .hero-photo img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 15%; transition:filter .2s; }
+    .hero-photo img:hover { filter:brightness(.9); }
+    .hero-info { flex:1; min-width:220px; padding-top:14px; }
+    .hero-name { margin:0 0 2px; color:var(--p-text); font-size:24px; font-weight:700; overflow-wrap:anywhere; }
+    .hero-role { margin-bottom:10px; color:#3d4b58; font-size:14px; }
+    .hero-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .hero-chip { padding:3px 12px; border:1px solid #047f76; border-radius:20px; color:#047f76; font-size:12px; font-weight:600; }
+    .hero-details { display:grid; grid-template-columns:repeat(2,minmax(130px,auto)); gap:12px 36px; padding-top:16px; }
+    .hd-label { display:block; color:var(--p-muted); font-size:11.5px; }
+    .hd-value { display:block; color:var(--p-text); font-size:13px; font-weight:600; }
+    .banner-tools { position:absolute; top:14px; right:16px; display:flex; gap:8px; }
+    .banner-tools button { width:34px; height:34px; border:0; border-radius:50%; background:#fff; color:#047f76; cursor:pointer; }
 
     /* Sections */
     .profile-section { margin-bottom:10px; background:#fff; border:1px solid #000; border-radius:8px; box-shadow:0 1px 2px rgba(20,48,74,.06); overflow:hidden; }
@@ -88,23 +89,26 @@
     .pv-modal-head button { border:0; background:none; color:#fff; font-size:22px; cursor:pointer; }
     .pv-modal-body { padding:16px 18px; overflow:auto; }
 
-    /* Photo zoom */
+    /* Photo viewer */
     #heroPhoto { cursor:zoom-in; }
-    .photo-zoom { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; background:rgba(10,25,35,.45); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); cursor:zoom-out; }
-    .photo-zoom img { width:min(85vw,85vh); height:min(85vw,85vh); border:5px solid #fff; border-radius:50%; object-fit:cover; object-position:center 15%; background:#fff; box-shadow:0 20px 60px rgba(0,0,0,.45); }
+    .photo-zoom { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.6); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+    .pz-card { width:min(520px,100%); border-radius:12px; overflow:hidden; background:#1b1f23; color:#fff; text-align:center; box-shadow:0 24px 70px rgba(0,0,0,.5); }
+    .pz-head { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid #383f45; font-size:15px; font-weight:600; }
+    .pz-head button { border:0; background:none; color:#fff; font-size:24px; cursor:pointer; }
+    .photo-zoom img { display:block; width:min(360px,70vw,55vh); height:min(360px,70vw,55vh); margin:28px auto 16px; border:4px solid #fff; border-radius:50%; object-fit:cover; object-position:center 15%; background:#fff; }
+    .pz-name { font-size:18px; font-weight:700; }
+    .pz-role { padding:2px 16px 22px; color:#c3cbd2; font-size:13px; }
 
     .print-heading { margin:0 0 12px; padding-bottom:8px; border-bottom:2px solid var(--p-primary); color:var(--p-primary); font-size:20px; font-weight:700; text-align:center; }
 
     @@media screen and (max-width:992px) {
-        .banner-body { flex-wrap:wrap; }
-        .hero-details { order:3; width:100%; }
+        .hero-details { width:100%; }
     }
     @@media (max-width:576px) {
         .profile-page { padding:8px; }
-        .banner-body { flex-direction:column; text-align:center; gap:14px; }
-        .hero-info { flex:none; width:100%; }
+        .banner-body { flex-direction:column; align-items:center; text-align:center; padding:0 16px 18px; }
+        .hero-info { flex:none; width:100%; min-width:0; }
         .hero-chips { justify-content:center; }
-        .banner-tools { flex-direction:row; order:4; }
         .pf-value { white-space:normal; }
     }
     @@media print {
@@ -113,6 +117,8 @@
         html, body { width:auto !important; min-width:0 !important; height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important; }
         .print-hide, .banner-tools, .chev, #profileMessage, #viewModal, #photoZoom, .profile-view-btn, .profile-row-view-btn, .swal2-container { display:none !important; }
         .print-path { display:block !important; position:static !important; float:none !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; transform:none !important; border:0 !important; box-shadow:none !important; background:#fff !important; }
+        .hero-cover { display:none !important; }
+        .hero-photo { margin-top:0; }
         .profile-banner { margin:0 0 10px; padding:12px 16px; break-inside:avoid; }
         .profile-section.collapsed .profile-section-body, .profile-section-body { display:block !important; padding:8px 12px; }
         .profile-section { overflow:visible; border-color:var(--p-border); box-shadow:none; }
@@ -152,6 +158,7 @@
     <div id="profileMessage" role="status"></div>
 
     <div class="profile-banner">
+        <div class="hero-cover"></div>
         <div class="banner-body">
             <div class="hero-photo">
                 <img id="heroPhoto" alt="Profile photo" style="display:none;">
@@ -264,7 +271,14 @@
         </section>
     }
 
-    <div id="photoZoom" class="photo-zoom"><img id="photoZoomImg" alt="Profile photo enlarged"></div>
+    <div id="photoZoom" class="photo-zoom" role="dialog" aria-label="Profile photo">
+        <div class="pz-card">
+            <div class="pz-head"><span>Profile photo</span><button type="button" aria-label="Close">&times;</button></div>
+            <img id="photoZoomImg" alt="Profile photo enlarged">
+            <div class="pz-name" id="pzName"></div>
+            <div class="pz-role" id="pzRole"></div>
+        </div>
+    </div>
 
     <div id="viewModal" class="pv-modal" style="display:none;">
         <div class="pv-modal-box">
@@ -282,6 +296,8 @@
     $("#photoZoom").appendTo("body");
     $("#heroPhoto").on("click", function () {
         $("#photoZoomImg").attr("src", this.src);
+        $("#pzName").text($("#heroName").text());
+        $("#pzRole").text($("#heroRole").text());
         $("#photoZoom").css("display", "flex");
     });
     $("#photoZoom").on("click", function () { $(this).hide(); });
