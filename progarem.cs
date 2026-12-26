@@ -20,11 +20,12 @@ builder.Services.AddTransient<GetDataRepo>();
 builder.Services.AddTransient<PostDataRepo>();
 builder.Services.AddHttpClient<ApiService>();
 builder.Services.AddTransient<CommonFunctions>();
-builder.Services.AddSingleton<EncryptionService>();
 
 builder.Services.AddTransient<Util>();
 builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 builder.Services.AddScoped<DataEncryption>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<SecureChannelService>();
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.AddServerHeader = false;
