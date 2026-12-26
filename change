@@ -1,819 +1,410 @@
-@{
-    ViewData["Title"] = "Employee Profile";
-    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
-}
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Profile</title>
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <link rel="stylesheet" href="~/css/index.css">
-    <script src="~/js/site.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-</head>
+using AppSuiteMVC.Models;
+using AppSuiteMVC.Models.MenuModel;
+using AppSuiteMVC.Repository;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using NPOI.HSSF.UserModel;
+using OfficeOpenXml;
+using System.ComponentModel;
+using static ICSharpCode.SharpZipLib.Zip.ExtendedUnixData;
 
-<style>
-    :root { --p-primary:#14304a; --p-accent:#1f5f8b; --p-gold:#b8944f; --p-bg:#f3f5f8; --p-soft:#f8f9fb; --p-border:#e1e6ec; --p-text:#1b2733; --p-muted:#5f6e7d; }
-    body { background: var(--p-bg); font-size: 13px; }
-    .profile-page { max-width:1280px; margin:0 auto; padding:16px 20px 32px; color:var(--p-text); font-family:"Segoe UI",Roboto,Arial,sans-serif; }
-
-    /* Banner (LinkedIn style) */
-    .profile-banner { position:relative; margin:50px 0 16px; background:#fff; border:1px solid var(--p-border); border-radius:12px; overflow:hidden; box-shadow:0 1px 3px rgba(20,48,74,.08); }
-    .hero-cover { height:120px; background:linear-gradient(120deg,#035f59,#047f76 55%,#2aa79b); }
-    .banner-body { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px 24px; padding:0 28px 22px; }
-    .hero-photo { position:relative; flex:0 0 144px; width:144px; height:144px; margin-top:-72px; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; border:4px solid #fff; background:#e6f1f3; color:#047f76; box-shadow:0 2px 10px rgba(0,0,0,.18); font-size:40px; font-weight:600; }
-    .hero-photo img { width:100%; height:100%; border-radius:50%; object-fit:cover; object-position:center 15%; transition:filter .2s; }
-    .hero-photo img:hover { filter:brightness(.9); }
-    .hero-info { flex:1; min-width:220px; padding-top:14px; }
-    .hero-name { margin:0 0 2px; color:var(--p-text); font-size:24px; font-weight:700; overflow-wrap:anywhere; }
-    .hero-role { margin-bottom:10px; color:#3d4b58; font-size:14px; }
-    .hero-chips { display:flex; flex-wrap:wrap; gap:8px; }
-    .hero-chip { padding:3px 12px; border:1px solid #047f76; border-radius:20px; color:#047f76; font-size:12px; font-weight:600; }
-    .hero-details { display:grid; grid-template-columns:repeat(2,minmax(130px,auto)); gap:12px 36px; padding-top:16px; }
-    .hd-label { display:block; color:var(--p-muted); font-size:11.5px; }
-    .hd-value { display:block; color:var(--p-text); font-size:13px; font-weight:600; }
-    .banner-tools { position:absolute; top:14px; right:16px; display:flex; gap:8px; }
-    .banner-tools button { width:34px; height:34px; border:0; border-radius:50%; background:#fff; color:#047f76; cursor:pointer; }
-
-    /* Sections */
-    .profile-section { margin-bottom:10px; background:#fff; border:1px solid #000; border-radius:8px; box-shadow:0 1px 2px rgba(20,48,74,.06); overflow:hidden; }
-    .profile-section-header { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; cursor:pointer; user-select:none; }
-    .profile-section-header:hover { background:var(--p-soft); }
-    .profile-section-title { margin:0; color:var(--p-primary); font-size:14px; font-weight:600; }
-    .sec-icon { display:inline-block; width:28px; height:28px; margin-right:10px; border-radius:6px; background:#e6f1f3; color:#32808d; font-size:13px; line-height:28px; text-align:center; vertical-align:middle; }
-    .chev { color:var(--p-muted); font-size:11px; transition:transform .2s; }
-    .profile-section.collapsed .chev { transform:rotate(-90deg); }
-    .profile-section.collapsed .profile-section-body { display:none; }
-    .profile-section-body { padding:14px 18px 18px; border-top:1px solid var(--p-border); }
-
-    /* Fields */
-    .pf-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); column-gap:28px; }
-    .pf-item { display:flex; flex-direction:column; min-width:0; padding:8px 0 9px; border-bottom:1px solid var(--p-border); }
-    .pf-item.wide { grid-column:1 / -1; }
-    .pf-label { margin-bottom:3px; color:var(--p-muted); font-size:11.5px; }
-    .pf-value { color:var(--p-text); font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .pf-item.wide .pf-value { white-space:normal; }
-    .pf-subtitle { margin:0 0 4px; padding-left:9px; border-left:3px solid var(--p-gold); color:var(--p-primary); font-size:13px; font-weight:600; }
-    .pf-subtitle:not(:first-child) { margin-top:20px; }
-
-    /* Tables */
-    .profile-table-wrapper { width:100%; overflow-x:auto; }
-    .profile-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    .profile-table th, .profile-table td { padding:9px 12px; border:0; border-bottom:1px solid var(--p-border); text-align:left; vertical-align:middle; white-space:nowrap; }
-    .profile-table th { background:#edf1f5; border-bottom:2px solid #cbd5df; color:var(--p-primary); font-weight:600; }
-    .profile-table tbody tr:nth-child(even) { background:var(--p-soft); }
-    .profile-table tbody tr:hover { background:#eaf2f8; }
-    .profile-table.wrap-text td { min-width:120px; white-space:normal; overflow-wrap:anywhere; }
-
-    /* Messages and buttons */
-    #profileMessage { margin-bottom:10px; }
-    #profileMessage:empty { display:none; }
-    .profile-loading, .profile-error, .profile-empty { padding:8px 0; color:var(--p-muted); font-size:12.5px; }
-    .profile-error { color:#b42318; }
-    .profile-view-btn, .profile-row-view-btn { padding:3px 14px; border:1px solid var(--p-accent); border-radius:4px; background:#fff; color:var(--p-accent); font-size:11.5px; font-weight:600; cursor:pointer; }
-    .profile-view-btn:hover, .profile-row-view-btn:hover { background:var(--p-accent); color:#fff; }
-    .profile-page button:focus-visible { outline:2px solid var(--p-gold); outline-offset:2px; }
-    .profile-note { margin-top:10px; padding:8px 12px; border-left:3px solid var(--p-gold); background:#fbf8f1; color:var(--p-muted); font-size:11.5px; }
-
-    /* Popup */
-    .pv-modal { position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:16px; background:rgba(12,28,44,.6); }
-    .pv-modal-box { display:flex; flex-direction:column; width:100%; max-width:1000px; max-height:85vh; overflow:hidden; background:#fff; border-radius:8px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
-    .pv-modal-head { display:flex; align-items:center; justify-content:space-between; padding:12px 18px; background:var(--p-primary); border-bottom:3px solid var(--p-gold); color:#fff; }
-    .pv-modal-head button { border:0; background:none; color:#fff; font-size:22px; cursor:pointer; }
-    .pv-modal-body { padding:16px 18px; overflow:auto; }
-
-    /* Photo viewer */
-    #heroPhoto { cursor:zoom-in; }
-    .photo-zoom { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.6); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
-    .pz-card { width:min(520px,100%); border-radius:12px; overflow:hidden; background:#1b1f23; color:#fff; text-align:center; box-shadow:0 24px 70px rgba(0,0,0,.5); }
-    .pz-head { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid #383f45; font-size:15px; font-weight:600; }
-    .pz-head button { border:0; background:none; color:#fff; font-size:24px; cursor:pointer; }
-    .photo-zoom img { display:block; width:min(360px,70vw,55vh); height:min(360px,70vw,55vh); margin:28px auto 16px; border:4px solid #fff; border-radius:50%; object-fit:cover; object-position:center 15%; background:#fff; }
-    .pz-name { font-size:18px; font-weight:700; }
-    .pz-role { padding:2px 16px 22px; color:#c3cbd2; font-size:13px; }
-
-    .print-heading { margin:0 0 12px; padding-bottom:8px; border-bottom:2px solid var(--p-primary); color:var(--p-primary); font-size:20px; font-weight:700; text-align:center; }
-
-    @@media screen and (max-width:992px) {
-        .hero-details { width:100%; }
-    }
-    @@media (max-width:576px) {
-        .profile-page { padding:8px; }
-        .banner-body { flex-direction:column; align-items:center; text-align:center; padding:0 16px 18px; }
-        .hero-info { flex:none; width:100%; min-width:0; }
-        .hero-chips { justify-content:center; }
-        .pf-value { white-space:normal; }
-    }
-    /* Resume layout */
-    .profile-page { max-width:1000px; }
-    .profile-banner { background:#047f76; border:0; border-radius:8px 8px 0 0; margin-bottom:0; }
-    .hero-cover { display:none; }
-    .banner-body { align-items:center; gap:0 26px; padding:0; }
-    .hero-photo { flex:0 0 128px; width:128px; height:128px; margin:24px 0 24px 28px; }
-    .hero-info { padding:0 90px 0 0; }
-    .hero-name { color:#fff; font-size:28px; text-transform:uppercase; letter-spacing:.5px; }
-    .hero-role { color:#fff; font-size:15px; margin-bottom:12px; }
-    .hero-chip { border-color:rgba(255,255,255,.6); color:#fff; }
-    .hero-details { flex:0 0 100%; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px 20px; padding:14px 28px; background:#f1f7f6; }
-    .profile-section { margin:0; border:0; border-bottom:1px solid var(--p-border); border-radius:0; box-shadow:none; }
-    .profile-section-header { padding:14px 28px; }
-    .profile-section-title { color:#047f76; text-transform:uppercase; letter-spacing:.6px; font-size:13px; }
-    .profile-section-body { padding:8px 28px 18px; border-top:2px solid #047f76; }
-    .pf-grid { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; }
-    .pf-item { flex-direction:row; align-items:baseline; gap:12px; }
-    .pf-label { flex:0 0 150px; margin:0; }
-    .pf-value { flex:1; min-width:0; white-space:normal; overflow-wrap:anywhere; }
-    @@media screen and (max-width:768px) {
-        .hero-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
-        .pf-grid { grid-template-columns:minmax(0,1fr); }
-    }
-    @@media screen and (max-width:576px) {
-        .banner-body { flex-direction:column; }
-        .hero-photo { flex:0 0 auto; margin:60px 0 12px; }
-        .hero-info { width:100%; padding:0 16px 18px; }
-        .hero-details { flex:none; width:100%; }
-        .pf-label { flex-basis:115px; }
-    }
-
-    /* Bank theme */
-    .profile-banner { background:#0b2a4a; border-bottom:3px solid #c5a253; }
-    .hero-photo { border-color:#c5a253; }
-    .hero-name { font-size:25px; }
-    .hero-chip { border-radius:4px; border-color:#c5a253; color:#f3e3b5; }
-    .hero-details { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 32px; background:#f5f7fa; border-bottom:1px solid var(--p-border); }
-    .hd-label { text-transform:uppercase; font-size:10.5px; letter-spacing:.6px; }
-    .hd-value { white-space:nowrap; font-size:13.5px; color:#0b2a4a; }
-    .banner-tools button { color:#0b2a4a; }
-    .profile-section-title, .profile-table th { color:#0b2a4a; }
-    .sec-icon { background:#eef2f7; color:#0b2a4a; }
-    .profile-section-body { border-top:1px solid #c5a253; }
-    .pf-subtitle { color:#0b2a4a; }
-    @@media screen and (max-width:768px) {
-        .hd-value { white-space:normal; }
-        .hero-details > div { flex:1 1 40%; }
-    }
-
-    /* Readable one-line field list */
-    @@media screen {
-        .profile-page .profile-section-body .pf-grid { display:block; }
-        .profile-page .profile-section-body .pf-item { display:grid; grid-template-columns:200px minmax(0,1fr); align-items:center; column-gap:16px; padding:10px 12px; border-bottom:1px solid var(--p-border); }
-        .profile-page .profile-section-body .pf-item:nth-child(odd) { background:#f7f9fc; }
-        .profile-page .profile-section-body .pf-label { margin:0; font-size:13px; line-height:1.5; color:#52606d; }
-        .profile-page .profile-section-body .pf-value { margin:0; font-size:14px; line-height:1.5; color:#101c2b; white-space:normal; overflow:visible; overflow-wrap:anywhere; }
-    }
-    @@media screen and (max-width:576px) {
-        .profile-page .profile-section-body .pf-item { grid-template-columns:120px minmax(0,1fr); padding:9px 4px; }
-    }
-
-    @@media print {
-        @@page { size:A4 portrait; margin:10mm; }
-        * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-        html, body { width:auto !important; min-width:0 !important; height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important; }
-        .print-hide, .banner-tools, .chev, #profileMessage, #viewModal, #photoZoom, .profile-view-btn, .profile-row-view-btn, .swal2-container { display:none !important; }
-        .print-path { display:block !important; position:static !important; float:none !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; transform:none !important; border:0 !important; box-shadow:none !important; background:#fff !important; }
-        .hero-cover { display:none !important; }
-        .hero-photo { margin-top:0; }
-        .profile-banner { margin:0 0 10px; padding:12px 16px; break-inside:avoid; }
-        .profile-section.collapsed .profile-section-body, .profile-section-body { display:block !important; padding:8px 12px; }
-        .profile-section { overflow:visible; border-color:var(--p-border); box-shadow:none; }
-        .profile-section-header { padding:8px 12px; break-after:avoid; }
-        .pf-item, .profile-table tr { break-inside:avoid; }
-        .pf-value { white-space:normal; }
-        .profile-table-wrapper { overflow:visible; }
-        .profile-table { font-size:9px; }
-        .profile-table th, .profile-table td, .profile-table.wrap-text td { min-width:0; padding:4px 5px; white-space:normal; overflow-wrap:anywhere; }
-    }
-</style>
-
-@{
-    var employment = new (string Key, string Label)[] {
-        ("empcode","Employee Code"), ("empname","Employee Name"), ("doj","Date of Join"), ("dept","Department"), ("desig","Designation"), ("branch","Branch"), ("post","Post Name"), ("emptype","Employee Type"), ("exp","Experience") };
-    var personal = new (string Key, string Label)[] {
-        ("gender","Gender"), ("marital","Marital Status"), ("dob","Date of Birth"), ("phone","Contact No"), ("email","Email-ID"), ("blood","Blood Group") };
-    var statutory = new (string Key, string Label)[] {
-        ("aadhar","Aadhar No"), ("pan","PAN No"), ("uan","UAN No"), ("pfwage","PF Wage"), ("esi","ESI No") };
-    var emergency = new (string Key, string Label)[] {
-        ("emerg_father","Father Name"), ("emerg_resphone","Residency Phone Number"), ("emerg_contact","Contact Number") };
-    var sections = new (int Id, string Title, string Target, string Icon)[] {
-        (22,"Employee Status","emp_status_dtls","fa-user-check"), (16,"Family Members Occupation","famocc_rpt","fa-users"),
-        (17,"Blood Relative & Spouse","bldspo_rpt","fa-user-group"), (4,"Salary Details","empSalary","fa-money-bill-wave"),
-        (5,"Bank Details","empBankDetails","fa-building-columns"), (24,"Staff Account","staffaccnt","fa-wallet"),
-        (21,"RD/FD Details","rdfd_dtls","fa-piggy-bank"), (6,"Previous Employment Details","empOrgDetails","fa-clock-rotate-left"),
-        (7,"Education Details","empEduDetails","fa-graduation-cap"), (8,"Transfer Details","emptfr","fa-right-left"),
-        (9,"Promotion Details","empprom","fa-arrow-up-right-dots"), (10,"Training Details","emptrain","fa-chalkboard-user"),
-        (11,"Course Details","empcs","fa-book-open"), (12,"Disciplinary Details","empds","fa-gavel"),
-        (13,"Customer Complaints Resolution","empcust_dtls","fa-headset"), (14,"Leave Report","leave_rpt","fa-calendar-days"),
-        (18,"Irregularities Report","irregulat_prt","fa-triangle-exclamation"), (19,"Penalty Report","penalty_prt","fa-scale-balanced"),
-        (20,"Termination Details","termination_prt","fa-user-xmark"), (30,"Caution Details","Caution_dtl","fa-shield-halved"),
-        (31,"Watch List Details","Watch_dtl","fa-eye") };
-}
-
-<div class="container-fluid profile-page">
-    <div id="profileMessage" role="status"></div>
-
-    <div class="profile-banner">
-        <div class="hero-cover"></div>
-        <div class="banner-body">
-            <div class="hero-photo">
-                <img id="heroPhoto" alt="Profile photo" style="display:none;">
-                <span id="heroInitials">--</span>
-            </div>
-            <div class="hero-info">
-                <h4 class="hero-name" id="heroName">---</h4>
-                <div class="hero-role" id="heroRole"></div>
-                <div class="hero-chips" id="heroChips"></div>
-            </div>
-            <div class="hero-details">
-                <div><span class="hd-label">Department</span><span class="hd-value" data-f="dept">---</span></div>
-                <div><span class="hd-label">Branch</span><span class="hd-value" data-f="branch">---</span></div>
-                <div><span class="hd-label">Date of Join</span><span class="hd-value" data-f="doj">---</span></div>
-                <div><span class="hd-label">Post</span><span class="hd-value" data-f="post">---</span></div>
-            </div>
-            <div class="banner-tools">
-                <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all"><i class="fa-solid fa-angles-down"></i></button>
-                <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all"><i class="fa-solid fa-angles-up"></i></button>
-            </div>
-        </div>
-    </div>
-
-    <section class="profile-section collapsed" id="div1">
-        <div class="profile-section-header">
-            <strong class="profile-section-title"><i class="fa-solid fa-briefcase sec-icon"></i>Employment Details</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-grid">
-                @foreach (var f in employment)
-                {
-                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
-                }
-            </div>
-        </div>
-    </section>
-
-    <section class="profile-section collapsed" id="div_personal">
-        <div class="profile-section-header">
-            <strong class="profile-section-title"><i class="fa-solid fa-id-card sec-icon"></i>Personal &amp; Statutory Details</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-subtitle">Personal</div>
-            <div class="pf-grid">
-                @foreach (var f in personal)
-                {
-                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
-                }
-            </div>
-            <div class="pf-subtitle">Statutory / Identity</div>
-            <div class="pf-grid">
-                @foreach (var f in statutory)
-                {
-                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
-                }
-            </div>
-        </div>
-    </section>
-
-    <section class="profile-section collapsed" id="div2">
-        <div class="profile-section-header">
-            <strong class="profile-section-title"><i class="fa-solid fa-location-dot sec-icon"></i>Address Details</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-subtitle">Permanent Address</div>
-            <div class="pf-grid">
-                <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="perm_addr">---</span></div>
-                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="perm_pin">---</span></div>
-                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="perm_po">---</span></div>
-                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="perm_res">---</span></div>
-            </div>
-            <div class="pf-subtitle">Present Address</div>
-            <div class="pf-grid">
-                <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="pres_addr">---</span></div>
-                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="pres_pin">---</span></div>
-                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="pres_po">---</span></div>
-                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="pres_res">---</span></div>
-            </div>
-        </div>
-    </section>
-
-    <section class="profile-section collapsed" id="div3">
-        <div class="profile-section-header">
-            <strong class="profile-section-title"><i class="fa-solid fa-phone-volume sec-icon"></i>Emergency Contacts</strong>
-            <i class="fa fa-chevron-down chev"></i>
-        </div>
-        <div class="profile-section-body">
-            <div class="pf-grid">
-                @foreach (var f in emergency)
-                {
-                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
-                }
-            </div>
-        </div>
-    </section>
-
-    @foreach (var s in sections)
+namespace AppSuiteMVC.Controllers
+{
+    public class employee_profileController : Controller
     {
-        <section class="profile-section collapsed" id="div@(s.Id)">
-            <div class="profile-section-header">
-                <strong class="profile-section-title"><i class="fa-solid @s.Icon sec-icon"></i>@s.Title</strong>
-                <i class="fa fa-chevron-down chev"></i>
-            </div>
-            <div class="profile-section-body">
-                <div class="profile-table-wrapper" id="@s.Target"></div>
-            </div>
-        </section>
-    }
+        private const string ProfileFlag = "EMP_PROFILE_MVC";
 
-    <div id="photoZoom" class="photo-zoom" role="dialog" aria-label="Profile photo">
-        <div class="pz-card">
-            <div class="pz-head"><span>Profile photo</span><button type="button" aria-label="Close">&times;</button></div>
-            <img id="photoZoomImg" alt="Profile photo enlarged">
-            <div class="pz-name" id="pzName"></div>
-            <div class="pz-role" id="pzRole"></div>
-        </div>
-    </div>
+        private readonly ILogger<employee_profileController> _logger;
+        private readonly DecryptionRepo _repo;
+        private readonly GetDataRepo _Grepo;
+        private readonly PostDataRepo _Prepo;
+        private readonly string baseurl;
+        private readonly string rootfolder;
+        private readonly int OTPacc_id;
 
-    <div id="viewModal" class="pv-modal" style="display:none;">
-        <div class="pv-modal-box">
-            <div class="pv-modal-head">
-                <strong id="pvTitle"></strong>
-                <button type="button" id="pvClose" aria-label="Close">&times;</button>
-            </div>
-            <div class="pv-modal-body" id="pvBody"></div>
-        </div>
-    </div>
-</div>
+        private readonly IConfiguration _configuration;
 
-<script>
-    // Photo zoom (popup moved to body so the blur covers header and menu)
-    $("#photoZoom").appendTo("body");
-    $("#heroPhoto").on("click", function () {
-        $("#photoZoomImg").attr("src", this.src);
-        $("#pzName").text($("#heroName").text());
-        $("#pzRole").text($("#heroRole").text());
-        $("#photoZoom").css("display", "flex");
-    });
-    $("#photoZoom").on("click", function () { $(this).hide(); });
-    $(document).on("keydown", function (e) { if (e.key === "Escape") $("#photoZoom").hide(); });
 
-    // Collapse / expand
-    $(document).on("click", ".profile-section-header", function () { $(this).closest(".profile-section").toggleClass("collapsed"); });
-    $("#btnExpandAll").on("click", function () { $(".profile-section").removeClass("collapsed"); });
-    $("#btnCollapseAll").on("click", function () { $(".profile-section").addClass("collapsed"); });
+        public object Session { get; private set; }
+        public string MainHeadID = "1";
+        public string ResponseData = "";
 
-    // Print only the profile
-    window.addEventListener("beforeprint", function () {
-        let el = document.querySelector(".profile-page");
-        while (el && el !== document.body) {
-            el.classList.add("print-path");
-            Array.from(el.parentElement.children).forEach(function (s) { if (s !== el) s.classList.add("print-hide"); });
-            el = el.parentElement;
+        public employee_profileController(ILogger<employee_profileController> logger, DecryptionRepo repo, GetDataRepo grepo, PostDataRepo Prepo, IConfiguration configuration)
+        {
+            _logger = logger;
+            _repo = repo;
+            _Grepo = grepo;
+            _Prepo = Prepo;
+            _configuration = configuration;
+            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");    //   uatapp
+            rootfolder = _configuration.GetValue<string>("BasValues:root");    //
+            OTPacc_id = _configuration.GetValue<int>("BasValues:otp_acc_id");   // OTP acc id
         }
-    });
-    window.addEventListener("afterprint", function () {
-        $(".print-path").removeClass("print-path");
-        $(".print-hide").removeClass("print-hide");
-    });
-</script>
 
-<script>
-    var root = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["root"]?.ToString() ?? ""));
-    var empCode = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["EmpCode"]?.ToString() ?? ""));
-    var baselink = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["baseurl"]?.ToString() ?? ""));
-
-    const PROFILE_FLAG = "EMP_PROFILE_MVC";
-    const COMPANY_NAME = "Manappuram Finance Limited";
-
-    // NOTE: the server must take the employee code from the session, not from the request value.
-    const VIEW_CONFIG = {
-        custcomp: { title: "Customer Complaints Resolution", requests: [
-            { flag: "301", sub: "2", title: "Employee Details" },
-            { flag: "301", sub: "3", title: "Complaint Details", wrap: true }] },
-        leave: { title: "Leave Report", requests: [
-            { flag: "151", title: "Employee Details" },
-            { flag: "152", title: "Leave Details" }] },
-        authpenalty: { title: "Authorized Signatory Penalty Report", requests: [{ flag: "320", sub: "3", title: "Penalty Details" }] },
-        shortpenalty: { title: "Employee Shortly Penalty Report", requests: [{ flag: "320", sub: "4", title: "Penalty Details" }] }
-    };
-
-    // viewCols: columns with a View button, extraView: extra VIEW column, excludeLast: hide last N columns
-    const profileSections = [
-        { flag: "70", sub: "1", target: "basic" },
-        { flag: "233", target: "emp_status_dtls" },
-        { flag: "69", target: "empSalary" },
-        { flag: "68", target: "empBankDetails" },
-        { flag: "236", target: "staffaccnt" },
-        { flag: "71", target: "empOrgDetails" },
-        { flag: "72", target: "empEduDetails" },
-        { flag: "118", target: "emptfr", excludeLast: 2 },
-        { flag: "119", target: "empprom", excludeLast: 1 },
-        { flag: "120", target: "emptrain" },
-        { flag: "121", target: "empcs" },
-        { flag: "122", target: "empds", viewCols: [{ index: 4, type: "disciplinary" }] },
-        { flag: "301", sub: "1", target: "empcust_dtls", extraView: { type: "custcomp" } },
-        { flag: "201", target: "leave_rpt", viewCols: [{ index: 7, type: "leave" }] },
-        { flag: "313", sub: "4", target: "famocc_rpt" },
-        { flag: "313", sub: "5", target: "bldspo_rpt" },
-        { flag: "320", sub: "2", target: "irregulat_prt" },
-        { flag: "320", sub: "1", target: "penalty_prt", viewCols: [{ index: 4, type: "authpenalty" }, { index: 5, type: "shortpenalty" }] },
-        { flag: "320", sub: "5", target: "termination_prt", wrap: true },
-        { flag: "355", sub: "3", target: "rdfd_dtls" },
-        { flag: "416", sub: "8", target: "Caution_dtl", wrap: true },
-        { flag: "416", sub: "13", target: "Watch_dtl", wrap: true }
-    ];
-
-    // data-f -> index in API row
-    const FIELD_MAP = {
-        empcode: 0, empname: 1, doj: 2, dept: 3, desig: 4, branch: 5, post: 6, emptype: 23, exp: 31,
-        gender: 7, marital: 8, dob: 9, phone: 10, email: 11, blood: 30,
-        aadhar: 19, pan: 20, uan: 21, pfwage: 22, esi: 28,
-        perm_addr: 12, perm_pin: 13, perm_po: 14, perm_res: 29,
-        pres_addr: 24, pres_pin: 25, pres_po: 26, pres_res: 27,
-        emerg_father: 15, emerg_resphone: 16, emerg_contact: 17
-    };
-
-    $(document).ready(function () {
-        SetPhoto(empCode);
-        LoadEmployeeProfile();
-    });
-
-    function ApiUrl(action) {
-        const path = "/employee_profile/" + action;
-        return document.location.hostname === "localhost" ? path : "/" + root + path;
-    }
-    function GetLink() { return ApiUrl("getAPIData"); }
-
-    function SetPhoto(code) {
-        if (!code) return;
-        const img = $("#heroPhoto");
-        img.off("load error")
-            .on("load", function () { img.show(); $("#heroInitials").hide(); })
-            .on("error", function () { img.hide(); $("#heroInitials").show(); })
-            .attr("src", ApiUrl("GetPhoto"));
-    }
-
-    function showSwalAlert(txt, icon) {
-        if (typeof Swal !== "undefined") Swal.fire({ text: txt, icon: icon });
-        else alert(txt);
-    }
-
-    function GetData(indata) {
-        return $.ajax({ type: "GET", url: GetLink(), data: { datas: indata }, dataType: "text" });
-    }
-
-    async function LoadEmployeeProfile() {
-        const msg = $("#profileMessage");
-        if (!empCode) { msg.addClass("profile-error").text("Employee code is not available."); return; }
-        msg.removeClass("profile-error").addClass("profile-loading").text("Loading employee profile...");
-
-        const results = await Promise.allSettled(profileSections.map(function (section) {
-            ShowSectionLoading(section.target);
-            return LoadProfileSection(section);
-        }));
-
-        msg.removeClass("profile-loading");
-        if (results.some(r => r.status === "rejected")) msg.addClass("profile-error").text("Some profile sections could not be loaded.");
-        else msg.empty();
-    }
-
-    async function LoadProfileSection(section) {
-        // Format: EMP_PROFILE_MVC^flag|empCode[~subFlag]
-        const indata = PROFILE_FLAG + "^" + section.flag + "|" + empCode + (section.sub ? "~" + section.sub : "");
-        try {
-            const data = ParseApiResponse(await GetData(indata));
-            if (section.target === "basic") BindBasicDetails(data);
-            else BindDynamicTable(section.target, data, section);
-            return data;
-        } catch (error) {
-            console.error("ERROR LOADING:", section.target, error);
-            ShowSectionError(section.target);
-            throw error;
+        public IActionResult Index()
+        {
+            return View();
         }
-    }
 
-    function ParseApiResponse(response) {
-        if (response === null || response === undefined) return [];
-        let data = response;
-        for (let i = 0; i < 6; i++) {
-            if (typeof data === "string") {
-                const text = data.trim();
-                if (text === "" || text.toLowerCase() === "no record" || text.toLowerCase() === "null") return [];
-                try { data = JSON.parse(text); continue; }
-                catch (error) {
-                    // Controller may remove {"RESP": leaving an extra closing brace
-                    if (text.endsWith("}")) {
-                        try { data = JSON.parse(text.slice(0, -1)); continue; }
-                        catch (secondError) { console.error("JSON Parse Error:", secondError); }
+
+        public string getAPIData(string datas)
+        {
+            string ApiPath = "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
+            ApiPath = baseurl + ApiPath;
+            var token = HttpContext.Session.GetString("TokenValAPI");
+            var empcode = HttpContext.Session.GetString("ecode");
+
+            if (string.IsNullOrEmpty(empcode) || string.IsNullOrEmpty(datas))
+                return null;
+
+            // expected: EMP_PROFILE_MVC^flag|empCode[~value...]
+            string[] DataArray = datas.Split('^');
+            if (DataArray.Length != 2 || DataArray[0] != ProfileFlag)
+                return null;
+
+            string flag = DataArray[0];
+            string[] request = DataArray[1].Split('|');
+            if (request.Length != 2)
+                return null;
+
+            string procFlag = request[0];
+            string[] values = request[1].Split('~');
+
+            // never trust the employee code sent by the browser
+            values[0] = empcode;
+
+            // flag 70: own profile only, so the second value is fixed here
+            if (procFlag == "70")
+                values = new[] { empcode, "1" };
+
+            string indata = procFlag + "|" + string.Join("~", values);
+
+            try
+            {
+                var resData = _Grepo.GetInternalPageData(indata, flag, ApiPath, token);
+                resData = resData.Replace(@"{""RESP"":", @"");
+
+                // flag 70 has duplicate column names, so send values by position
+                if (procFlag == "70")
+                {
+                    var rows = ParseRows(resData);
+
+                    if (rows != null && rows.Value.ValueKind == System.Text.Json.JsonValueKind.Array)
+                    {
+                        var list = rows.Value.EnumerateArray()
+                            .Where(r => r.ValueKind == System.Text.Json.JsonValueKind.Object)
+                            .Select(r => r.EnumerateObject().Select(p => p.Value).ToArray())
+                            .ToList();
+
+                        return System.Text.Json.JsonSerializer.Serialize(list);
                     }
-                    console.error("Unable to parse API response.");
-                    return text;
+                }
+
+                return resData;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Profile data error, flag {Flag}", procFlag);
+                return null;
+            }
+        }
+
+        public async Task<dynamic> postAPIData(string datas)
+        {
+            string ApiPath = "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
+            ApiPath = baseurl + ApiPath;
+            var token = HttpContext.Session.GetString("TokenValAPI");
+
+            string[] DataArray = datas.Split('^');
+            string flag = DataArray[0];
+            string indata = DataArray[1];
+
+            try
+            {
+                var response = await _Prepo.PostInternalPageData(indata, flag, ApiPath, token);
+                return response.ToString();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Post data error, flag {Flag}", flag);
+                return null;
+            }
+        }
+
+        public IActionResult Emp_profile_view(string datas)
+        {
+            ViewData["baseurl"] = baseurl;
+            ViewData["root"] = rootfolder;
+            ViewData["HeadName"] = datas;
+
+            var empcode = HttpContext.Session.GetString("ecode");
+            var empname = HttpContext.Session.GetString("EmpName");
+            var UserId = HttpContext.Session.GetString("UserId");
+            var brID = HttpContext.Session.GetString("BrID");
+
+            ViewBag.session = HttpContext.Session.GetString("SessionVal");
+            ViewBag.token = HttpContext.Session.GetString("TokenVal");
+
+            MenuListModel model = (MenuListModel)_Grepo.GetMainMenuData(UserId, baseurl, MainHeadID);
+
+            ViewData["user"] = empcode;
+            ViewData["EmpCode"] = empcode;
+            ViewData["EmpName"] = empname;
+            ViewData["BrID"] = brID;
+            ViewData["BrId"] = brID;
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult GetPhoto()
+        {
+            var empcode = HttpContext.Session.GetString("ecode");
+
+            if (string.IsNullOrEmpty(empcode))
+                return NotFound();
+
+            // SAME call the page uses, with flag 999
+            string json = getAPIData(ProfileFlag + "^999|" + empcode);
+
+            var rows = ParseRows(json);
+
+            if (rows == null ||
+                rows.Value.ValueKind != System.Text.Json.JsonValueKind.Array ||
+                rows.Value.GetArrayLength() == 0)
+                return NotFound();
+
+            var row = rows.Value[0];
+
+            if (row.ValueKind != System.Text.Json.JsonValueKind.Object)
+                return NotFound();
+
+            // the photo is the longest text value in the row
+            string b64 = null;
+
+            foreach (var p in row.EnumerateObject())
+            {
+                if (p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    var s = p.Value.GetString();
+                    if (s != null && (b64 == null || s.Length > b64.Length))
+                        b64 = s;
                 }
             }
-            if (data && typeof data === "object" && !Array.isArray(data)) {
-                const key = ["RESP", "data", "Data"].find(k => Object.prototype.hasOwnProperty.call(data, k));
-                if (key) { data = data[key]; continue; }
+
+            if (string.IsNullOrEmpty(b64) || b64.Length < 100)
+                return NotFound();
+
+            var comma = b64.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+            if (comma != -1)
+                b64 = b64.Substring(comma + 7);
+
+            byte[] bytes;
+
+            try
+            {
+                bytes = Convert.FromBase64String(b64);
             }
-            break;
+            catch
+            {
+                return NotFound();
+            }
+
+            if (bytes.Length < 4)
+                return NotFound();
+
+            // detect the image type from the first bytes
+            string type = "image/jpeg";
+
+            if (bytes[0] == 0x89 && bytes[1] == 0x50)
+                type = "image/png";
+            else if (bytes[0] == 0x47 && bytes[1] == 0x49)
+                type = "image/gif";
+
+            Response.Headers["Cache-Control"] = "private, max-age=300";
+
+            return File(bytes, type);
         }
-        return data;
-    }
 
-    function NormalizeRows(data) {
-        if (data === null || data === undefined) return [];
-        if (Array.isArray(data)) return data;
-        if (typeof data === "object") {
-            const key = ["Table", "table", "rows", "Rows"].find(k => Array.isArray(data[k]));
-            return key ? data[key] : [data];
-        }
-        return [];
-    }
+        private static System.Text.Json.JsonElement? ParseRows(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return null;
 
-    function DisplayValue(value) {
-        if (value === null || value === undefined || value === "") return "---";
-        return String(value);
-    }
+            json = json.Trim();
 
-    function SetField(key, value) {
-        const text = DisplayValue(value);
-        $('[data-f="' + key + '"]').text(text).attr("title", text);
-    }
+            // getAPIData may strip {"RESP": and leave an extra closing brace
+            if (!json.StartsWith("{") && !json.StartsWith("[") && json.EndsWith("}"))
+                json = json.Substring(0, json.Length - 1);
 
-    function GetInitials(name) {
-        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-        if (!parts.length) return "--";
-        if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
-        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
+            System.Text.Json.JsonDocument doc;
 
-    function SetHero(values) {
-        const get = key => values ? (values[FIELD_MAP[key]] || "") : "";
-        $("#heroName").text(DisplayValue(get("empname")));
-        $("#heroInitials").text(GetInitials(get("empname")));
-        $("#heroRole").text([get("desig"), get("post")].filter(Boolean).join(" · "));
-
-        const chips = $("#heroChips").empty();
-        const code = get("empcode");
-        [code ? "Emp Code " + code : "", get("emptype")].forEach(function (item) {
-            if (item) chips.append($("<span>").addClass("hero-chip").text(item));
-        });
-    }
-
-    function BindBasicDetails(data) {
-        const first = NormalizeRows(data)[0];
-        let values = [];
-        if (Array.isArray(first)) values = first;
-        else if (first && typeof first === "object") values = Object.values(first);
-        if (!values.length) { ClearBasicDetails(); return; }
-        Object.keys(FIELD_MAP).forEach(function (key) { SetField(key, values[FIELD_MAP[key]]); });
-        SetHero(values);
-    }
-
-    function ClearBasicDetails() {
-        $(".pf-value, .hd-value").text("---").attr("title", "");
-        SetHero(null);
-    }
-
-    function RowButton(type, id) {
-        return $("<button>").attr({ type: "button", "data-type": type, "data-id": id }).addClass("profile-row-view-btn").text("View");
-    }
-
-    function BindDynamicTable(targetId, data, section) {
-        section = section || {};
-        const container = $("#" + targetId);
-        if (!container.length) return;
-        container.empty();
-
-        const rows = NormalizeRows(data);
-        if (!rows.length) { container.append($("<div>").addClass("profile-empty").text("No record")); return; }
-
-        const first = rows[0];
-        let columns = ["Value"];
-        if (Array.isArray(first)) columns = first.map((_, i) => "Column " + (i + 1));
-        else if (first && typeof first === "object") columns = Object.keys(first);
-        if (section.excludeLast) columns = columns.slice(0, Math.max(0, columns.length - section.excludeLast));
-        if (!columns.length) { container.text("No columns available."); return; }
-
-        const table = $("<table>").addClass("profile-table table-striped table-bordered table-hover");
-        if (section.wrap) table.addClass("wrap-text");
-
-        const headerRow = $("<tr>");
-        columns.forEach(function (c) { headerRow.append($("<th>").text(c.replace(/_/g, " "))); });
-        if (section.extraView) headerRow.append($("<th>").text("VIEW"));
-        table.append($("<thead>").append(headerRow));
-
-        const tbody = $("<tbody>");
-        rows.forEach(function (row) {
-            const tr = $("<tr>");
-            columns.forEach(function (column, i) {
-                let value = row;
-                if (Array.isArray(row)) value = row[i];
-                else if (row && typeof row === "object") value = row[column];
-
-                const td = $("<td>");
-                const viewCol = (section.viewCols || []).find(v => v.index === i);
-                if (viewCol) {
-                    if (String(value ?? "").trim() !== "") td.append(RowButton(viewCol.type, String(value)));
-                    else td.text("---");
-                } else if ((targetId === "Caution_dtl" || targetId === "Watch_dtl") && String(value ?? "").length > 100) {
-                    AppendExpandableText(td, value);
-                } else {
-                    td.text(DisplayValue(value));
+            try
+            {
+                doc = System.Text.Json.JsonDocument.Parse(json);
+            }
+            catch
+            {
+                try
+                {
+                    doc = System.Text.Json.JsonDocument.Parse(json.Substring(0, json.Length - 1));
                 }
-                tr.append(td);
-            });
-            if (section.extraView) tr.append($("<td>").append(RowButton(section.extraView.type, "")));
-            tbody.append(tr);
-        });
-        container.append(table.append(tbody));
+                catch
+                {
+                    return null;
+                }
+            }
 
-        if (targetId === "empSalary") {
-            const hasExGratia = rows.some(function (row) {
-                const values = row && typeof row === "object" ? Object.values(row) : [row];
-                return values.some(v => String(v ?? "").replace(/[^a-zA-Z]/g, "").toLowerCase().includes("exgratia"));
-            });
-            if (hasExGratia) {
-                container.append($("<div>").addClass("profile-note")
-                    .css({ marginTop: "10px", marginBottom: "10px", color: "#000", fontWeight: "bold", fontStyle: "italic" })
-                    .text("Ex Gratia will be paid only for the live employees during Bonus/Ex Gratia release time, even if it is a part of CTC."));
+            using (doc)
+            {
+                var root = doc.RootElement;
+
+                if (root.ValueKind == System.Text.Json.JsonValueKind.Object &&
+                    root.TryGetProperty("RESP", out var resp))
+                    root = resp;
+
+                // the array can arrive as JSON text inside a string
+                if (root.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    try
+                    {
+                        using (var inner = System.Text.Json.JsonDocument.Parse(root.GetString()))
+                            return inner.RootElement.Clone();
+                    }
+                    catch
+                    {
+                        return null;
+                    }
+                }
+
+                return root.Clone();
+            }
+        }
+
+
+        [HttpGet]
+        public IActionResult ViewWarningDoc(string id)
+        {
+            try
+            {
+                string empcode = HttpContext.Session.GetString("ecode");
+
+                if (string.IsNullOrWhiteSpace(empcode))
+                    return Unauthorized();
+
+                if (string.IsNullOrWhiteSpace(id))
+                    return BadRequest("Document ID is missing.");
+
+                string documentId = id.Trim().Trim('\'', '"').Trim();
+
+                // Example: EMP_PROFILE_MVC^225|21857~MAFIL/FY25-26/426370
+                string json = getAPIData(ProfileFlag + "^225|" + empcode + "~" + documentId);
+
+                var rows = ParseRows(json);
+
+                if (rows == null)
+                    return NotFound("No Data Found");
+
+                return BuildPdf(rows.Value);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving warning document");
+
+                return StatusCode(500, "Unable to retrieve document.");
+            }
+        }
+
+        private IActionResult BuildPdf(System.Text.Json.JsonElement root)
+        {
+            if (root.ValueKind != System.Text.Json.JsonValueKind.Array || root.GetArrayLength() == 0)
+                return NotFound();
+
+            var row = root[0];     // when there is no document the proc returns '222'
+
+            if (row.ValueKind != System.Text.Json.JsonValueKind.Object)
+                return NotFound();
+
+            string b64 = null;
+            string name = "Document";
+
+            foreach (var p in row.EnumerateObject())
+            {
+                if ((p.Name.Equals("DOC", StringComparison.OrdinalIgnoreCase) ||
+                     p.Name.Equals("DOC_UPLD", StringComparison.OrdinalIgnoreCase)) &&
+                    p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    b64 = p.Value.GetString();
+                }
+                else if (p.Name.Equals("DOC_NAME", StringComparison.OrdinalIgnoreCase) &&
+                         p.Value.ValueKind == System.Text.Json.JsonValueKind.String)
+                {
+                    var n = System.IO.Path.GetFileName(p.Value.GetString());
+                    if (!string.IsNullOrWhiteSpace(n))
+                        name = n;
+                }
+            }
+
+            if (string.IsNullOrEmpty(b64))
+                return NotFound();
+
+            // remove a data-URL prefix if present
+            var comma = b64.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+            if (comma != -1)
+                b64 = b64.Substring(comma + 7);
+
+            byte[] bytes;
+
+            try
+            {
+                bytes = Convert.FromBase64String(b64);
+            }
+            catch
+            {
+                return NotFound();
+            }
+
+            if (bytes.Length == 0)
+                return NotFound();
+
+            // if the stored name has no extension, detect a PDF from the first bytes
+            if (string.IsNullOrEmpty(System.IO.Path.GetExtension(name)) &&
+                bytes.Length > 4 && bytes[0] == 0x25 && bytes[1] == 0x50 && bytes[2] == 0x44 && bytes[3] == 0x46)
+            {
+                name += ".pdf";
+            }
+
+            Response.Headers["X-File-Name"] = name;
+            Response.Headers["Access-Control-Expose-Headers"] = "X-File-Name";
+
+            return File(bytes, GetContentType(name));
+        }
+
+        private static string GetContentType(string fileName)
+        {
+            switch (System.IO.Path.GetExtension(fileName).ToLowerInvariant())
+            {
+                case ".pdf": return "application/pdf";
+                case ".png": return "image/png";
+                case ".jpg":
+                case ".jpeg": return "image/jpeg";
+                case ".gif": return "image/gif";
+                case ".bmp": return "image/bmp";
+                case ".doc": return "application/msword";
+                case ".docx": return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                case ".xls": return "application/vnd.ms-excel";
+                case ".xlsx": return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                case ".ppt": return "application/vnd.ms-powerpoint";
+                case ".pptx": return "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+                case ".odt": return "application/vnd.oasis.opendocument.text";
+                case ".ods": return "application/vnd.oasis.opendocument.spreadsheet";
+                case ".odp": return "application/vnd.oasis.opendocument.presentation";
+                case ".txt": return "text/plain";
+                case ".csv": return "text/csv";
+                case ".rtf": return "application/rtf";
+                default: return "application/octet-stream";
             }
         }
     }
-
-    $(document).on("click", ".profile-row-view-btn", function () {
-        OpenRowView($(this).attr("data-type"), $(this).attr("data-id"));
-    });
-
-    function BuildViewRequest(req, id) {
-        const parts = [empCode];
-        if (req.sub) parts.push(req.sub);
-        if (id) parts.push(id);
-        return PROFILE_FLAG + "^" + req.flag + "|" + parts.join("~");
-    }
-
-    async function OpenRowView(type, id) {
-        if (type === "disciplinary") { await OpenDisciplinaryDoc(id); return; }
-        const cfg = VIEW_CONFIG[type];
-        if (!cfg) { showSwalAlert("No view is configured for '" + type + "'.", "info"); return; }
-
-        $("#pvTitle").text(cfg.title);
-        const body = $("#pvBody").empty();
-        $("#viewModal").css("display", "flex");
-
-        const jobs = cfg.requests.map(function (req, i) {
-            const holderId = "pvTbl" + i;
-            body.append($("<div>").addClass("pf-subtitle").text(req.title));
-            body.append($("<div>").addClass("profile-table-wrapper").attr("id", holderId)
-                .append($("<div>").addClass("profile-loading").text("Loading...")));
-            return GetData(BuildViewRequest(req, id))
-                .then(function (response) { BindDynamicTable(holderId, ParseApiResponse(response), { wrap: !!req.wrap }); })
-                .catch(function () { ShowSectionError(holderId); });
-        });
-
-        const actions = type === "leave" ? AddLeaveHeader(body) : null;
-        await Promise.allSettled(jobs);
-
-        // skip if the popup was closed or reopened, or a table failed to load
-        if (actions && $.contains(document, actions[0]) && !body.find(".profile-error").length) AddLeaveExport(actions);
-    }
-
-    // ---------- Leave report ----------
-    function FieldText(key) { return $('[data-f="' + key + '"]').first().text(); }
-
-    function TodayText() {
-        const d = new Date();
-        const two = n => String(n).padStart(2, "0");
-        return two(d.getDate()) + "-" + two(d.getMonth() + 1) + "-" + d.getFullYear();
-    }
-
-    function LeaveInfo() {
-        return [
-            ["Employee Code", FieldText("empcode")],
-            ["Employee Name", FieldText("empname")],
-            ["Date of Join", FieldText("doj")],
-            ["Department", FieldText("dept")]
-        ];
-    }
-
-    function AddLeaveHeader(body) {
-        const head = $("<div>").css({ textAlign: "center", marginBottom: "12px" })
-            .append($("<h5>").css({ margin: 0, fontWeight: 700, color: "var(--p-primary)" }).text(COMPANY_NAME))
-            .append($("<div>").css("font-weight", 600).text("Leave Report"))
-            .append($("<div>").addClass("pf-label").text("Date: " + TodayText()));
-
-        const box = $("<div>").addClass("pf-grid").css({ border: "1px solid var(--p-border)", borderRadius: "6px", padding: "0 14px", marginBottom: "14px", background: "var(--p-soft)" });
-        LeaveInfo().forEach(function (f) {
-            box.append($("<div>").addClass("pf-item")
-                .append($("<span>").addClass("pf-label").text(f[0]))
-                .append($("<span>").addClass("pf-value").text(f[1])));
-        });
-
-        const actions = $("<div>").css({ textAlign: "right", marginBottom: "10px" });
-        body.prepend(head, actions, box);
-        return actions;
-    }
-
-    function BuildLeavePdf() {
-        const doc = new window.jspdf.jsPDF({ orientation: "landscape" });
-        const center = doc.internal.pageSize.getWidth() / 2;
-        doc.setFontSize(15).text(COMPANY_NAME, center, 14, { align: "center" });
-        doc.setFontSize(12).text("Leave Report", center, 21, { align: "center" });
-        doc.setFontSize(9).text("Date: " + TodayText(), center, 27, { align: "center" });
-        doc.autoTable({ startY: 32, body: LeaveInfo(), theme: "grid", styles: { fontSize: 9 } });
-
-        $("#pvBody table").each(function () {
-            const title = $(this).parent().prev(".pf-subtitle").text();
-            let y = doc.lastAutoTable.finalY + 9;
-            if (y > doc.internal.pageSize.getHeight() - 30) { doc.addPage(); y = 15; }
-            doc.setFontSize(11).text(title, 14, y);
-            doc.autoTable({ html: this, startY: y + 3, theme: "grid", styles: { fontSize: 8 }, headStyles: { fillColor: [20, 48, 74] } });
-        });
-        return doc;
-    }
-
-    // "Open in new tab" and "Download" links for a PDF
-    function PdfLinks(blobUrl, fileName) {
-        return [
-            $("<a>").attr({ href: blobUrl, target: "_blank" }).addClass("profile-view-btn")
-                .css({ textDecoration: "none", marginRight: "6px" }).text("Open in new tab"),
-            $("<a>").attr({ href: blobUrl, download: fileName }).addClass("profile-view-btn")
-                .css("text-decoration", "none").text("Download")
-        ];
-    }
-
-    function AddLeaveExport(actions) {
-        const blobUrl = URL.createObjectURL(BuildLeavePdf().output("blob"));
-        $("#viewModal").data("blobUrl", blobUrl);
-        actions.append(PdfLinks(blobUrl, "Leave_Report_" + empCode + ".pdf"));
-    }
-
-    // Disciplinary document: server takes employee code from session
-    async function OpenDisciplinaryDoc(id) {
-        const convertedId = id.replace(/\//g, "*").replace(/-/g, "!");
-        const url = ApiUrl("ViewWarningDoc") + "?id=" + encodeURIComponent(convertedId);
-        try {
-            const response = await fetch(url, { credentials: "same-origin" });
-            if (!response.ok) { showSwalAlert("No Data Found", "info"); return; }
-            const blob = await response.blob();
-            if (!blob.size) { showSwalAlert("No Data Found", "info"); return; }
-
-            const blobUrl = URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
-            const fileName = response.headers.get("X-File-Name") || "Warning Document.pdf";
-
-            $("#pvTitle").text(fileName);
-            const body = $("#pvBody").empty();
-            body.append($("<div>").css({ textAlign: "right", marginBottom: "8px" }).append(PdfLinks(blobUrl, fileName)));
-            body.append($("<iframe>").attr({ src: blobUrl, title: fileName })
-                .css({ width: "100%", height: "70vh", border: "1px solid var(--p-border)" }));
-            $("#viewModal").css("display", "flex").data("blobUrl", blobUrl);
-        } catch (error) {
-            console.error("ERROR LOADING DOCUMENT:", error);
-            showSwalAlert("Unable to open the document.", "error");
-        }
-    }
-
-    function CloseViewModal() {
-        const modal = $("#viewModal");
-        const blobUrl = modal.data("blobUrl");
-        if (blobUrl) { URL.revokeObjectURL(blobUrl); modal.removeData("blobUrl"); }
-        $("#pvBody").empty();
-        modal.hide();
-    }
-
-    $(document).on("click", "#pvClose", CloseViewModal);
-    $(document).on("click", "#viewModal", function (e) { if (e.target === this) CloseViewModal(); });
-    $(document).on("keydown", function (e) { if (e.key === "Escape") CloseViewModal(); });
-
-    function AppendExpandableText(cell, value) {
-        const text = String(value ?? "");
-        const shortText = $("<span>").text(text.substring(0, 20) + "...");
-        const fullText = $("<span>").text(text).hide();
-        const button = $("<button>").attr("type", "button").addClass("profile-view-btn").text("View");
-        button.on("click", function () {
-            if (fullText.is(":visible")) { fullText.hide(); shortText.show(); button.text("View"); }
-            else { shortText.hide(); fullText.show(); button.text("Hide"); }
-        });
-        cell.append(shortText, fullText, " ", button);
-    }
-
-    function ShowSectionLoading(targetId) {
-        if (targetId === "basic") { $(".pf-value").text("Loading..."); return; }
-        $("#" + targetId).empty().append($("<div>").addClass("profile-loading").text("Loading..."));
-    }
-
-    function ShowSectionError(targetId) {
-        if (targetId === "basic") {
-            ClearBasicDetails();
-            $("#profileMessage").addClass("profile-error").text("Unable to load basic employee details.");
-            return;
-        }
-        $("#" + targetId).empty().append($("<div>").addClass("profile-error").text("Unable to load this section."));
-    }
-</script>
+}
