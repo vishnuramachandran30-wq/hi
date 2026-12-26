@@ -294,13 +294,13 @@
     // NOTE: the server must take the logged-in employee code from the session, not from the request.
     const VIEW_CONFIG = {
         custcomp: { title: "Customer Complaints Resolution", requests: [
-            { flag: "301", sub: "2", title: "Employee Details" },
-            { flag: "301", sub: "3", title: "Complaint Details", wrap: true }] },
+            { flag: "98", title: "Employee Details" },
+            { flag: "99", title: "Complaint Details", wrap: true }] },
         leave: { title: "Leave Report", requests: [
             { flag: "151", title: "Employee Details" },
             { flag: "152", title: "Leave Details" }] },
-        authpenalty: { title: "Authorized Signatory Penalty Report", requests: [{ flag: "320", sub: "3", title: "Penalty Details" }] },
-        shortpenalty: { title: "Employee Shortly Penalty Report", requests: [{ flag: "320", sub: "4", title: "Penalty Details" }] }
+        authpenalty: { title: "Authorized Signatory Penalty Report", requests: [{ flag: "101", title: "Penalty Details" }] },
+        shortpenalty: { title: "Employee Shortly Penalty Report", requests: [{ flag: "100", title: "Penalty Details" }] }
     };
 
     const profileSections = [
@@ -316,16 +316,16 @@
         { flag: "120", target: "emptrain" },
         { flag: "121", target: "empcs" },
         { flag: "122", target: "empds", viewCols: [{ index: 4, type: "disciplinary" }] },
-        { flag: "301", sub: "1", target: "empcust_dtls", extraView: { type: "custcomp" } },
+        { flag: "7", target: "empcust_dtls", extraView: { type: "custcomp" } },
         { flag: "201", target: "leave_rpt", viewCols: [{ index: 7, type: "leave" }] },
-        { flag: "313", sub: "4", target: "famocc_rpt" },
-        { flag: "313", sub: "5", target: "bldspo_rpt" },
-        { flag: "320", sub: "2", target: "irregulat_prt" },
-        { flag: "320", sub: "1", target: "penalty_prt", viewCols: [{ index: 4, type: "authpenalty" }, { index: 5, type: "shortpenalty" }] },
-        { flag: "320", sub: "5", target: "termination_prt", wrap: true },
-        { flag: "355", sub: "3", target: "rdfd_dtls" },
-        { flag: "416", sub: "8", target: "Caution_dtl", wrap: true },
-        { flag: "416", sub: "13", target: "Watch_dtl", wrap: true }
+        { flag: "4", target: "famocc_rpt" },
+        { flag: "5", target: "bldspo_rpt" },
+        { flag: "2", target: "irregulat_prt" },
+        { flag: "1", target: "penalty_prt", viewCols: [{ index: 4, type: "authpenalty" }, { index: 5, type: "shortpenalty" }] },
+        { flag: "6", target: "termination_prt", wrap: true },
+        { flag: "3", target: "rdfd_dtls" },
+        { flag: "8", target: "Caution_dtl", wrap: true },
+        { flag: "13", target: "Watch_dtl", wrap: true }
     ];
 
     // data-f -> column index in flag 70 row
