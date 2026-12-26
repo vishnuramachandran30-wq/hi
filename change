@@ -1,3 +1,289 @@
+@{
+    ViewData["Title"] = "Employee Profile";
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Profile</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="~/css/index.css">
+    <script src="~/js/site.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</head>
+
+<style>
+    :root { --p-primary:#14304a; --p-navy:#0b2a4a; --p-teal:#3e8083; --p-accent:#1f5f8b; --p-gold:#c5a253; --p-bg:#f3f5f8; --p-soft:#f8f9fb; --p-border:#e1e6ec; --p-text:#1b2733; --p-muted:#5f6e7d; }
+    body { background:var(--p-bg); font-size:13px; }
+    .profile-page { max-width:1000px; margin:0 auto; padding:16px 20px 32px; color:var(--p-text); font-family:"Segoe UI",Roboto,Arial,sans-serif; }
+
+    .profile-banner { position:relative; margin-top:50px; background:var(--p-teal); border-bottom:3px solid var(--p-gold); border-radius:8px 8px 0 0; overflow:hidden; }
+    .banner-body { display:flex; flex-wrap:wrap; align-items:center; column-gap:26px; }
+    .hero-photo { flex:0 0 128px; width:128px; height:128px; margin:24px 0 24px 28px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:4px solid var(--p-gold); border-radius:50%; background:#e6f1f3; color:#047f76; font-size:40px; font-weight:600; }
+    .hero-photo img { width:100%; height:100%; object-fit:cover; object-position:center 15%; cursor:zoom-in; }
+    .hero-info { flex:1; min-width:220px; padding-right:90px; }
+    .hero-name { margin:0 0 2px; color:#fff; font-size:25px; font-weight:700; text-transform:uppercase; overflow-wrap:anywhere; }
+    .hero-role { margin-bottom:12px; color:#fff; font-size:15px; }
+    .hero-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .hero-chip { padding:3px 12px; border:1px solid var(--p-gold); border-radius:4px; color:#f3e3b5; font-size:12px; font-weight:600; }
+    .hero-details { flex:0 0 100%; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 32px; padding:14px 28px; background:#f5f7fa; }
+    .hd-label { display:block; color:var(--p-muted); font-size:11px; text-transform:uppercase; }
+    .hd-value { display:block; color:var(--p-teal); font-size:13.5px; font-weight:600; }
+    .banner-tools { position:absolute; top:14px; right:16px; display:flex; gap:8px; }
+    .banner-tools button { width:34px; height:34px; border:0; border-radius:50%; background:#fff; color:var(--p-navy); cursor:pointer; }
+
+    .profile-section { background:#fff; border-bottom:1px solid var(--p-border); }
+    .profile-section-header { display:flex; align-items:center; justify-content:space-between; padding:14px 28px; cursor:pointer; user-select:none; }
+    .profile-section-header:hover { background:var(--p-soft); }
+    .profile-section-title { color:var(--p-navy); font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; }
+    .sec-icon { display:inline-block; width:28px; height:28px; margin-right:10px; border-radius:6px; background:#eef2f7; line-height:28px; text-align:center; }
+    .chev { color:var(--p-muted); font-size:11px; }
+    .collapsed .chev { transform:rotate(-90deg); }
+    .collapsed .profile-section-body { display:none; }
+    .profile-section-body { padding:8px 28px 18px; border-top:1px solid var(--p-gold); }
+
+    .pf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; }
+    .pf-item { display:flex; align-items:baseline; gap:12px; min-width:0; padding:8px 0 9px; border-bottom:1px solid var(--p-border); }
+    .pf-item.wide { grid-column:1 / -1; }
+    .pf-label { flex:0 0 150px; color:var(--p-muted); font-size:11.5px; }
+    .pf-value { flex:1; min-width:0; font-size:12.5px; font-weight:600; overflow-wrap:anywhere; }
+    .pf-subtitle { margin:12px 0 4px; padding-left:9px; border-left:3px solid var(--p-gold); color:var(--p-navy); font-size:13px; font-weight:600; }
+
+    .profile-table-wrapper { width:100%; overflow-x:auto; }
+    .profile-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .profile-table th, .profile-table td { padding:9px 12px; border-bottom:1px solid var(--p-border); text-align:left; white-space:nowrap; }
+    .profile-table th { background:#edf1f5; color:var(--p-navy); }
+    .profile-table tbody tr:nth-child(even) { background:var(--p-soft); }
+    .profile-table.wrap-text td { min-width:120px; white-space:normal; overflow-wrap:anywhere; }
+
+    #profileMessage:empty { display:none; }
+    .profile-loading, .profile-error, .profile-empty { padding:8px 0; color:var(--p-muted); }
+    .profile-error { color:#b42318; }
+    .profile-view-btn, .profile-row-view-btn { padding:3px 14px; border:1px solid var(--p-accent); border-radius:4px; background:#fff; color:var(--p-accent); font-size:11.5px; font-weight:600; cursor:pointer; }
+
+    .pv-modal { position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center; padding:16px; background:rgba(12,28,44,.6); }
+    .pv-modal-box { display:flex; flex-direction:column; width:100%; max-width:1000px; max-height:85vh; overflow:hidden; background:#fff; border-radius:8px; }
+    .pv-modal-head { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; background:var(--p-primary); border-bottom:3px solid var(--p-gold); color:#fff; }
+    .pv-modal-head button, .pz-head button { border:0; background:none; color:#fff; font-size:22px; cursor:pointer; }
+    .pv-modal-body { padding:16px 18px; overflow:auto; }
+
+    .photo-zoom { position:fixed; inset:0; z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.6); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+    .pz-card { width:min(520px,100%); overflow:hidden; border-radius:12px; background:#1b1f23; color:#fff; text-align:center; }
+    .pz-head { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid #383f45; }
+    .photo-zoom img { display:block; width:min(360px,70vw,55vh); height:min(360px,70vw,55vh); margin:28px auto 16px; border:4px solid #fff; border-radius:50%; object-fit:cover; object-position:center 15%; }
+    .pz-name { font-size:18px; font-weight:700; }
+    .pz-role { padding:2px 16px 22px; color:#c3cbd2; }
+    .print-heading { display:none; text-align:center; color:var(--p-primary); font-size:20px; font-weight:700; }
+
+    @@media screen and (max-width:768px) {
+        .pf-grid { grid-template-columns:minmax(0,1fr); }
+        .hero-details > div { flex:1 1 40%; }
+    }
+    @@media screen and (max-width:576px) {
+        .profile-page { padding:8px; }
+        .banner-body { flex-direction:column; text-align:center; }
+        .hero-photo { flex:0 0 auto; margin:60px 0 12px; }
+        .hero-info { width:100%; padding:0 16px 18px; }
+        .hero-chips { justify-content:center; }
+        .hero-details { flex:none; width:100%; }
+        .pf-label { flex-basis:115px; }
+    }
+
+    @@media print {
+        @@page { size:A4 portrait; margin:10mm; }
+        * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+        html, body { width:auto !important; min-width:0 !important; height:auto !important; margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important; }
+        .print-hide, .banner-tools, .chev, #profileMessage, #viewModal, #photoZoom, .profile-view-btn, .profile-row-view-btn, .swal2-container { display:none !important; }
+        .print-path { display:block !important; position:static !important; float:none !important; width:100% !important; max-width:none !important; height:auto !important; min-height:0 !important; max-height:none !important; margin:0 !important; padding:0 !important; overflow:visible !important; transform:none !important; border:0 !important; box-shadow:none !important; }
+        .print-heading { display:block; }
+        .profile-banner { margin:0 0 10px; break-inside:avoid; }
+        .collapsed .profile-section-body { display:block !important; }
+        .profile-section-header { break-after:avoid; }
+        .pf-item, .profile-table tr { break-inside:avoid; }
+        .profile-table-wrapper { overflow:visible; }
+        .profile-table { font-size:9px; }
+        .profile-table th, .profile-table td, .profile-table.wrap-text td { min-width:0; padding:4px 5px; white-space:normal; overflow-wrap:anywhere; }
+    }
+</style>
+
+@{
+    var basic = new (string Key, string Label)[] {
+        ("empcode","Employee Code"), ("empname","Employee Name"), ("doj","Date of Join"), ("dept","Department"), ("desig","Designation"), ("branch","Branch"), ("post","Post Name"), ("emptype","Employee Type"), ("exp","Experience"),
+        ("gender","Gender"), ("marital","Marital Status"), ("dob","Date of Birth"), ("phone","Contact No"), ("email","Email-ID"), ("blood","Blood Group") };
+    var statutory = new (string Key, string Label)[] {
+        ("aadhar","Aadhar No"), ("pan","PAN No"), ("uan","UAN No"), ("pfwage","PF Wage"), ("esi","ESI No") };
+    var emergency = new (string Key, string Label)[] {
+        ("emerg_father","Father Name"), ("emerg_resphone","Residency Phone Number"), ("emerg_contact","Contact Number") };
+    var sections = new (int Id, string Title, string Target, string Icon)[] {
+        (22,"Employee Status","emp_status_dtls","fa-user-check"), (16,"Family Members Occupation","famocc_rpt","fa-users"),
+        (17,"Blood Relative & Spouse","bldspo_rpt","fa-user-group"), (4,"Salary Details","empSalary","fa-money-bill-wave"),
+        (5,"Bank Details","empBankDetails","fa-building-columns"), (24,"Staff Account","staffaccnt","fa-wallet"),
+        (21,"RD/FD Details","rdfd_dtls","fa-piggy-bank"), (6,"Previous Employment Details","empOrgDetails","fa-clock-rotate-left"),
+        (7,"Education Details","empEduDetails","fa-graduation-cap"), (8,"Transfer Details","emptfr","fa-right-left"),
+        (9,"Promotion Details","empprom","fa-arrow-up-right-dots"), (10,"Training Details","emptrain","fa-chalkboard-user"),
+        (11,"Course Details","empcs","fa-book-open"), (12,"Disciplinary Details","empds","fa-gavel"),
+        (13,"Customer Complaints Resolution","empcust_dtls","fa-headset"), (14,"Leave Report","leave_rpt","fa-calendar-days"),
+        (18,"Irregularities Report","irregulat_prt","fa-triangle-exclamation"), (19,"Penalty Report","penalty_prt","fa-scale-balanced"),
+        (20,"Termination Details","termination_prt","fa-user-xmark"), (30,"Caution Details","Caution_dtl","fa-shield-halved"),
+        (31,"Watch List Details","Watch_dtl","fa-eye") };
+}
+
+<div class="container-fluid profile-page">
+    <h4 class="print-heading">Employee Profile Details</h4>
+    <div id="profileMessage" role="status"></div>
+
+    <div class="profile-banner">
+        <div class="banner-body">
+            <div class="hero-photo">
+                <img id="heroPhoto" alt="Profile photo" style="display:none;">
+                <span id="heroInitials">--</span>
+            </div>
+            <div class="hero-info">
+                <h4 class="hero-name" id="heroName">---</h4>
+                <div class="hero-role" id="heroRole"></div>
+                <div class="hero-chips" id="heroChips"></div>
+            </div>
+            <div class="hero-details">
+                <div><span class="hd-label">Department</span><span class="hd-value" data-f="dept">---</span></div>
+                <div><span class="hd-label">Branch</span><span class="hd-value" data-f="branch">---</span></div>
+                <div><span class="hd-label">Date of Join</span><span class="hd-value" data-f="doj">---</span></div>
+                <div><span class="hd-label">Post</span><span class="hd-value" data-f="post">---</span></div>
+            </div>
+            <div class="banner-tools">
+                <button type="button" id="btnExpandAll" title="Expand all" aria-label="Expand all"><i class="fa-solid fa-angles-down"></i></button>
+                <button type="button" id="btnCollapseAll" title="Collapse all" aria-label="Collapse all"><i class="fa-solid fa-angles-up"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <section class="profile-section collapsed" id="div1">
+        <div class="profile-section-header">
+            <strong class="profile-section-title"><i class="fa-solid fa-id-card sec-icon"></i>Basic Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-grid">
+                @foreach (var f in basic)
+                {
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
+                }
+            </div>
+            <div class="pf-subtitle">Statutory / Identity</div>
+            <div class="pf-grid">
+                @foreach (var f in statutory)
+                {
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section collapsed" id="div2">
+        <div class="profile-section-header">
+            <strong class="profile-section-title"><i class="fa-solid fa-location-dot sec-icon"></i>Address Details</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-subtitle">Permanent Address</div>
+            <div class="pf-grid">
+                <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="perm_addr">---</span></div>
+                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="perm_pin">---</span></div>
+                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="perm_po">---</span></div>
+                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="perm_res">---</span></div>
+            </div>
+            <div class="pf-subtitle">Present Address</div>
+            <div class="pf-grid">
+                <div class="pf-item wide"><span class="pf-label">Address</span><span class="pf-value" data-f="pres_addr">---</span></div>
+                <div class="pf-item"><span class="pf-label">Pincode</span><span class="pf-value" data-f="pres_pin">---</span></div>
+                <div class="pf-item"><span class="pf-label">Post Office</span><span class="pf-value" data-f="pres_po">---</span></div>
+                <div class="pf-item"><span class="pf-label">Residence</span><span class="pf-value" data-f="pres_res">---</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-section collapsed" id="div3">
+        <div class="profile-section-header">
+            <strong class="profile-section-title"><i class="fa-solid fa-phone-volume sec-icon"></i>Emergency Contacts</strong>
+            <i class="fa fa-chevron-down chev"></i>
+        </div>
+        <div class="profile-section-body">
+            <div class="pf-grid">
+                @foreach (var f in emergency)
+                {
+                    <div class="pf-item"><span class="pf-label">@f.Label</span><span class="pf-value" data-f="@f.Key">---</span></div>
+                }
+            </div>
+        </div>
+    </section>
+
+    @foreach (var s in sections)
+    {
+        <section class="profile-section collapsed" id="div@(s.Id)">
+            <div class="profile-section-header">
+                <strong class="profile-section-title"><i class="fa-solid @s.Icon sec-icon"></i>@s.Title</strong>
+                <i class="fa fa-chevron-down chev"></i>
+            </div>
+            <div class="profile-section-body">
+                <div class="profile-table-wrapper" id="@s.Target"></div>
+            </div>
+        </section>
+    }
+
+    <div id="photoZoom" class="photo-zoom" role="dialog" aria-label="Profile photo">
+        <div class="pz-card">
+            <div class="pz-head"><span>Profile photo</span><button type="button" aria-label="Close">&times;</button></div>
+            <img id="photoZoomImg" alt="Profile photo enlarged">
+            <div class="pz-name" id="pzName"></div>
+            <div class="pz-role" id="pzRole"></div>
+        </div>
+    </div>
+
+    <div id="viewModal" class="pv-modal" style="display:none;">
+        <div class="pv-modal-box">
+            <div class="pv-modal-head">
+                <strong id="pvTitle"></strong>
+                <button type="button" id="pvClose" aria-label="Close">&times;</button>
+            </div>
+            <div class="pv-modal-body" id="pvBody"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $("#photoZoom").appendTo("body");
+    $("#heroPhoto").on("click", function () {
+        $("#photoZoomImg").attr("src", this.src);
+        $("#pzName").text($("#heroName").text());
+        $("#pzRole").text($("#heroRole").text());
+        $("#photoZoom").css("display", "flex");
+    });
+    $("#photoZoom").on("click", function () { $(this).hide(); });
+
+    $(document).on("click", ".profile-section-header", function () { $(this).closest(".profile-section").toggleClass("collapsed"); });
+    $("#btnExpandAll").on("click", function () { $(".profile-section").removeClass("collapsed"); });
+    $("#btnCollapseAll").on("click", function () { $(".profile-section").addClass("collapsed"); });
+
+    window.addEventListener("beforeprint", function () {
+        let el = document.querySelector(".profile-page");
+        while (el && el !== document.body) {
+            el.classList.add("print-path");
+            Array.from(el.parentElement.children).forEach(function (s) { if (s !== el) s.classList.add("print-hide"); });
+            el = el.parentElement;
+        }
+    });
+    window.addEventListener("afterprint", function () {
+        $(".print-path").removeClass("print-path");
+        $(".print-hide").removeClass("print-hide");
+    });
+</script>
+
 <script>
     var root = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["root"]?.ToString() ?? ""));
     var empCode = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewData["EmpCode"]?.ToString() ?? ""));
