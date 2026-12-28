@@ -1,3 +1,1180 @@
+@{
+    ViewData["Title"] = "Rha_assign_page";
+    Layout = "~/Views/Shared/Appsuite_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rha Assign Page</title>
+
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <link rel="stylesheet" href="~/css/index.css">
+    <script src="~/js/site.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10"></script>
+
+    <!-- SecurePost / esc (no key, no CryptoJS) -->
+    <script src="~/js/encryption.js"></script>
+
+    <style>
+
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .pagecontiner {
+            display: flex;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        /* Main Card */
+
+        .card {
+            width: 100%;
+            max-width: 900px;
+            border: 0;
+            border-radius: 10px;
+            background: #fff;
+            box-shadow: 0 3px 15px rgba(0,0,0);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg,#1b7571,#1b7571);
+            color: #fff;
+            padding: 14px;
+            border-bottom: none;
+            text-align: center;
+        }
+
+            .card-header h5 {
+                margin: 0;
+                font-size: 16px;
+                font-weight: 600;
+                letter-spacing: .5px;
+            }
+
+            .card-header i {
+                margin-right: 6px;
+            }
+
+        /* Top Section */
+
+        .emp-container {
+            background: #e5e8ea;
+            border: 1px solid #dfe6ed;
+            border-radius: 8px;
+            margin: 15px;
+            padding: 12px 15px;
+        }
+
+        /* Separate Heading */
+
+        .section-title {
+            margin: 10px 10px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: black;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            padding-left: 10px;
+            margin-top: 10px;
+        }
+
+            .section-title i {
+                margin-right: 5px;
+            }
+
+        /* Employee Details Box */
+
+        .employee-box {
+            background: #e5e8ea;
+            border: 1px solid #d9e3ea;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 0 15px 15px;
+        }
+
+        /* Label */
+
+        .field-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #000000a8;
+            margin-bottom: 3px;
+        }
+
+        /* Controls */
+
+        .form-control {
+            height: 30px;
+            font-size: 11px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+            padding: 4px 8px;
+            background: #ffffff !important;
+            color: #000;
+        }
+
+            .form-control:focus {
+                background: #ffffff !important;
+                border-color: #fff;
+                box-shadow: 0 0 0 0.12rem rgba(27,117,113,.15);
+            }
+
+        select.form-control {
+            cursor: pointer;
+            background: #ffffff !important;
+        }
+
+        input[readonly],
+        .form-control[readonly] {
+            background: #ffffff !important;
+            color: #000 !important;
+            opacity: 1;
+        }
+
+        /* Buttons */
+
+        .custom-btn {
+            min-width: 100px;
+            height: 32px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 15px;
+            transition: .3s;
+        }
+
+        .btn-exit {
+            background: #dc3545;
+            border-color: #dc3545;
+            color: #fff;
+        }
+
+            .btn-exit:hover {
+                background: #c82333;
+                border-color: #c82333;
+                color: #fff;
+            }
+
+        .btn-submit {
+            background: #198754;
+            border-color: #198754;
+            color: #fff;
+        }
+
+            .btn-submit:hover {
+                background: #157347;
+                border-color: #157347;
+                color: #fff;
+            }
+
+        .row.mt-5 {
+            margin-top: 10px !important;
+            margin-bottom: 20px;
+        }
+
+        /* Table Styling */
+
+        .report-heading {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1b7571;
+            border-left: 4px solid #1b7571;
+            padding-left: 8px;
+            margin-bottom: 10px;
+        }
+
+        .report-table-wrapper {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e1e8ed;
+            padding: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.04);
+        }
+
+        #tblReport {
+            margin-bottom: 0;
+        }
+
+            #tblReport th {
+                background: #1b7571;
+                color: #fff;
+                text-align: center;
+                font-size: 12px;
+                font-weight: 600;
+                padding: 8px;
+            }
+
+            #tblReport td {
+                font-size: 12px;
+                padding: 6px;
+                vertical-align: middle;
+                background: #ffffff;
+            }
+
+            #tblReport th,
+            #tblReport td {
+                white-space: nowrap;
+            }
+
+        /* Loader */
+
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            background: rgba(255,255,255,.85);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader-content {
+            background: #fff;
+            border-radius: 8px;
+            padding: 25px 35px;
+            text-align: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,.15);
+        }
+
+            .loader-content h5 {
+                color: #1b7571;
+                font-size: 14px;
+                font-weight: 600;
+                margin-top: 10px;
+            }
+
+            .loader-content p {
+                font-size: 12px;
+                color: #666;
+                margin-top: 5px;
+            }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #e5e5e5;
+            border-top: 5px solid #1b7571;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive */
+
+        @@media(max-width:768px) {
+
+            .card {
+                margin-top: 15px;
+            }
+
+            .emp-container,
+            .employee-box {
+                margin: 10px;
+                padding: 10px;
+            }
+
+            .custom-btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+
+            .section-title {
+                margin-left: 10px;
+            }
+        }
+
+        .pagination-icon-btn {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid #ced4da;
+        }
+
+            .pagination-icon-btn i {
+                font-size: 11px;
+            }
+
+        .page-btn {
+            min-width: 24px;
+            height: 24px;
+            padding: 0;
+            font-size: 10px;
+            line-height: 22px;
+        }
+
+        .btn-sm {
+            font-size: 10px !important;
+            padding: 2px 6px !important;
+        }
+        /* Remove gap below table */
+        #alertContent .table {
+            margin-bottom: 2px !important;
+        }
+
+        /* Pagination container */
+        #alertContent .d-flex {
+            margin-top: 2px !important;
+        }
+
+        /* Small page buttons */
+        .page-btn,
+        #alertContent .btn-sm {
+            min-width: 18px !important;
+            height: 18px !important;
+            padding: 0 !important;
+            font-size: 9px !important;
+            line-height: 16px !important;
+            margin-right: 2px !important;
+        }
+
+            /* Small arrow icons */
+            .page-btn i,
+            #alertContent .btn-sm i {
+                font-size: 8px !important;
+            }
+
+        #alertContent table {
+            border: 1px solid #000 !important;
+        }
+
+            #alertContent table th,
+            #alertContent table td {
+                border: 1px solid #000 !important;
+            }
+
+            #alertContent table th {
+                background: #676e6e;
+                color: #fff;
+                text-align: center;
+                font-weight: 600;
+            }
+    </style>
+</head>
+
+<body>
+    @Html.AntiForgeryToken()
+    <div class="pagecontiner">
+        <div class="card p-3">
+
+            <div class="card-header">
+                <h5><i class="fas fa-file-alt"></i> EMPLOYEE ASSIGN </h5>
+            </div>
+
+            <!-- Assignment Details Heading -->
+            <div class="section-title">
+                <i class="fas fa-user"></i>  Assignment Details
+            </div>
+
+            <!-- Assignment Box -->
+            <div class="emp-container employee-box">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Alert Category</label>
+                        <select id="ddlShiftChange" class="form-control">
+                            <option value="">----Select Alert Category----</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-2" id="empDiv" style="display:none;">
+                        <label class="field-label">Employee Code</label>
+                        <select id="ddlEmpCode" class="form-control">
+                            <option value="">----Select Employee----</option>
+                        </select>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Employee Details -->
+            <div class="section-title" id="empHeading" style="display:none;">
+                <i class="fas fa-user"></i> Employee Details
+            </div>
+            <div class="emp-container employee-box" id="empDetailsDiv" style="display:none;">
+
+                <div class="row mt-3">
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Employee Code</label>
+                        <input type="text" id="txtEmpCode" class="form-control" readonly />
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Employee Name</label>
+                        <input type="text" id="txtEmpName" class="form-control" readonly />
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Branch</label>
+                        <input type="text" id="txtBranch" class="form-control" readonly />
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Designation</label>
+                        <input type="text" id="txtDesignation" class="form-control" readonly />
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Post</label>
+                        <input type="text" id="txtPost" class="form-control" readonly />
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Alert Specific Details -->
+            <div class="section-title" id="alertHeading" style="display:none;">
+                <i class="fas fa-info-circle"></i>
+                <span id="alertTitle">Alert Details</span>
+            </div>
+
+            <div class="emp-container employee-box"
+                 id="alertDetailsDiv"
+                 style="display:none;">
+
+                <div id="alertContent"></div>
+
+            </div>
+
+            <!-- Assigned Employee Details -->
+            <div class="section-title" id="assignHeading" style="display:none;">
+                <i class="fas fa-user-check"></i> Assigned Employee
+            </div>
+
+            <div class="emp-container employee-box"
+                 id="assignDetailsDiv"
+                 style="display:none;">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Assign Employee Code</label>
+                        <select id="ddlAssignEmp" class="form-control">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-2">
+                        <label class="field-label">Branch</label>
+                        <input type="text"
+                               id="txtAssignBranch"
+                               class="form-control"
+                               readonly />
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-12 mb-2">
+                        <label class="field-label">Remark</label>
+                        <textarea id="txtRemark"
+                                  class="form-control"
+                                  maxlength="100"
+                                  rows="3"
+                                  placeholder="Enter Remark (Maximum 100 Characters)"></textarea>
+
+                        <small class="text-muted">
+                            <span id="charCount">0</span>/100 Characters
+                        </small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Button Row -->
+            <div class="col-md-12 text-center">
+
+                <button type="button"
+                        id="btnAssign"
+                        class="btn custom-btn btn-submit"
+                        style="display:none;"
+                        onclick="AssignEmployee();">
+                    <i class="fas fa-check"></i> Assign
+                </button>
+
+                <button type="button"
+                        id="btnExit"
+                        class="btn custom-btn btn-exit">
+                    <i class="fas fa-sign-out-alt"></i> Exit
+                </button>
+
+            </div>
+        </div>
+
+        <script>
+
+            var docViewed = {};
+            var suspiciousSubmitted = false;
+
+            var allAlertData = [];
+            var currentPage = 1;
+            var rowsPerPage = 3;
+
+            var root = '@ViewData["root"]';
+            var empCode = '@ViewData["EmpCode"]';
+            var baselink = '@ViewData["baseurl"]';
+
+            $(document).ready(function () {
+
+                LoadAlert();
+
+                $("#txtRemark").val("");
+
+                $("#txtRemark").on("input", function () {
+
+                    let value = $(this).val();
+
+                    let cleanedValue = value.replace(/[^a-zA-Z0-9 ,.\-\/]/g, '');
+
+                    if (value !== cleanedValue) {
+                        $(this).val(cleanedValue);
+
+                        Swal.fire({
+                            icon: "warning",
+                            text: "Special characters are not allowed."
+                        });
+                    }
+
+                    $("#charCount").text(cleanedValue.length);
+                });
+
+                // ===== ALERT CATEGORY CHANGE =====
+
+                $("#ddlShiftChange").on("change", function () {
+
+                    let alertId = $(this).val();
+
+                    $("#ddlEmpCode").empty()
+                        .append('<option value="">-- Select Employee --</option>');
+
+                    $("#empHeading").hide();
+                    $("#empDetailsDiv").hide();
+
+                    $("#alertHeading").hide();
+                    $("#alertDetailsDiv").hide();
+                    $("#alertContent").html("");
+
+                    $("#assignHeading").hide();
+                    $("#assignDetailsDiv").hide();
+
+                    if (alertId) {
+                        LoadEmployeesByAlert(alertId);
+                    }
+                    else {
+                        $("#empDiv").hide();
+                    }
+                });
+
+                // ===== EMPLOYEE CHANGE =====
+
+                $("#ddlEmpCode").on("change", function () {
+
+                    let selectedEmpCode = $(this).val();
+                    let alertId = $("#ddlShiftChange").val();
+
+                    $("#empHeading").hide();
+                    $("#empDetailsDiv").hide();
+
+                    $("#alertHeading").hide();
+                    $("#alertDetailsDiv").hide();
+                    $("#alertContent").html("");
+
+                    $("#assignHeading").hide();
+                    $("#assignDetailsDiv").hide();
+
+                    if (selectedEmpCode) {
+
+                        LoadEmployeeDetails(selectedEmpCode);
+                        LoadAlertDetails(alertId, selectedEmpCode);
+                    }
+                });
+
+                // ===== ASSIGN EMPLOYEE CHANGE =====
+
+                $("#ddlAssignEmp").on("change", function () {
+
+                    var selected = $(this).find("option:selected");
+
+                    $("#txtAssignBranch").val(
+                        selected.attr("data-branch") || ""
+                    );
+                });
+
+                // ===== EXIT BUTTON =====
+
+                $("#btnExit").on("click", function () {
+
+                    goToDashboard();
+
+                });
+
+            });
+
+            function showSwalAlert(txt, icons) {
+                Swal.fire({
+                    text: txt,
+                    icon: icons
+                });
+            }
+
+            function goToDashboard() {
+
+                let url = "";
+
+                if (document.location.hostname === 'localhost') {
+                    url = "/Home/Dashboard";
+                }
+                else {
+                    url = baselink + root + "/Home/Dashboard";
+                }
+
+                window.location.href = url;
+            }
+
+            function LoadAlert() {
+
+                let indata = "HR_ALERT_GET^1~" + empCode + "~1";
+
+                SecurePost("get", indata)
+                    .done(function (response) {
+
+                        let data = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        if (data.length > 0 && data[0].STATUS_CODE == 222) {
+
+                            Swal.fire({
+                                icon: "warning",
+                                title: "Access Denied",
+                                text: "You are not authorized to access this page.",
+                                confirmButtonText: "OK"
+                            }).then(() => {
+                                goToDashboard();
+                            });
+
+                            return;
+                        }
+
+                        let $dropdown = $("#ddlShiftChange");
+
+                        $dropdown.empty();
+                        $dropdown.append(
+                            $("<option>")
+                                .val("")
+                                .text("----Select Alert Category----")
+                        );
+
+                        $.each(data, function (i, item) {
+
+                            $dropdown.append(
+                                $("<option>")
+                                    .val(item.ID)
+                                    .text(item.ALERT_REASON)
+                                    .attr("data-heading", item.ALERT_REASON + " Details")
+                            );
+
+                        });
+                    })
+                    .fail(function () {
+
+                        Swal.fire({
+                            icon: "error",
+                            text: "Error loading dropdown"
+                        });
+
+                    });
+            }
+
+            function LoadEmployeesByAlert(alertId) {
+
+                let indata = "HR_ALERT_GET^2~" + empCode + "~" + alertId;
+
+                SecurePost("get", indata)
+                    .done(function (response) {
+
+                        let data = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        let $empDropdown = $("#ddlEmpCode");
+
+                        $empDropdown.empty();
+                        $empDropdown.append(
+                            $("<option>")
+                                .val("")
+                                .text("-- Select Employee --")
+                        );
+
+                        $("#empHeading").hide();
+                        $("#empDetailsDiv").hide();
+
+                        if (data && data.length > 0) {
+
+                            $.each(data, function (i, item) {
+
+                                let code = item.EMP_CODE || item.EMPCODE || item.ID;
+                                let name = item.EMP_NAME || item.EMPNAME || "";
+
+                                let displayText = name
+                                    ? code + " - " + name
+                                    : code;
+
+                                $empDropdown.append(
+                                    $("<option>")
+                                        .val(code)
+                                        .text(displayText)
+                                );
+                            });
+
+                            $("#empDiv").show();
+                        }
+                        else {
+
+                            $("#empDiv").hide();
+                            $("#btnAssign").hide();
+                            $("#ddlShiftChange").val("");
+                            showSwalAlert(
+                                "No employees found for this alert category. Please select another category.",
+                                "info"
+                            );
+                        }
+                    })
+                    .fail(function () {
+
+                        $("#empDiv").hide();
+
+                        showSwalAlert(
+                            "Error loading employee list",
+                            "error"
+                        );
+                    });
+            }
+
+            function LoadEmployeeDetails(selEmpCode) {
+
+                let indata = "HR_ALERT_GET^3~" + selEmpCode;
+
+                SecurePost("get", indata)
+                    .done(function (response) {
+
+                        let data = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        if (data && data.length > 0) {
+
+                            let emp = data[0];
+
+                            $("#txtEmpCode").val(emp.EMP_CODE);
+                            $("#txtEmpName").val(emp.EMP_NAME);
+                            $("#txtBranch").val(emp.BRANCH_DTL);
+                            $("#txtDesignation").val(emp.DESIGNATION);
+                            $("#txtPost").val(emp.POST_NAME);
+
+                            $("#empHeading").show();
+                            $("#empDetailsDiv").show();
+                            $("#btnAssign").show();
+                        }
+                        else {
+
+                            $("#empHeading").hide();
+                            $("#empDetailsDiv").hide();
+
+                            Swal.fire({
+                                icon: 'info',
+                                text: 'Employee details not found'
+                            });
+                        }
+                    })
+                    .fail(function () {
+
+                        $("#empHeading").hide();
+                        $("#empDetailsDiv").hide();
+
+                        Swal.fire({
+                            icon: 'error',
+                            text: 'Error loading employee details'
+                        });
+                    });
+            }
+
+            function LoadAlertDetails(alertId, selEmpCode) {
+
+                let indata = "HR_ALERT_GET^4~" + selEmpCode + "~" + alertId;
+
+                SecurePost("get", indata)
+                    .done(function (response) {
+
+                        let data = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        if (!data || data.length === 0) {
+
+                            $("#alertHeading").hide();
+                            $("#alertDetailsDiv").hide();
+                            $("#alertContent").html("");
+
+                            return;
+                        }
+
+                        $("#alertTitle").text(
+                            $("#ddlShiftChange option:selected").text() + " Details"
+                        );
+
+                        allAlertData = data;
+                        currentPage = 1;
+                        RenderAlertDetails();
+
+                        $("#alertHeading").show();
+                        $("#alertDetailsDiv").show();
+                        $("#assignHeading").show();
+                        $("#assignDetailsDiv").show();
+
+                        LoadAssignEmployees();
+                    })
+                    .fail(function () {
+
+                        $("#alertHeading").hide();
+                        $("#alertDetailsDiv").hide();
+
+                        Swal.fire({
+                            icon: "error",
+                            text: "Error loading alert details"
+                        });
+                    });
+            }
+
+            function RenderAlertDetails() {
+
+                if (!allAlertData || allAlertData.length === 0) {
+                    $("#alertContent").html("");
+                    return;
+                }
+
+                let start = (currentPage - 1) * rowsPerPage;
+                let end = start + rowsPerPage;
+
+                let pageData = allAlertData.slice(start, end);
+
+                let html = `
+                                            <div class="table-responsive">
+                                                <table class="table table-sm">
+                                                    <thead>
+                                                        <tr>`;
+
+                $.each(pageData[0], function (key) {
+                    html += `<th>${esc(FormatLabel(key))}</th>`;
+                });
+
+                html += `
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>`;
+
+                $.each(pageData, function (i, row) {
+
+                    html += "<tr>";
+
+                    $.each(row, function (key, value) {
+
+                        // esc() prevents XSS
+                        html += `<td>${esc(value)}</td>`;
+
+                    });
+
+                    html += "</tr>";
+                });
+
+                html += `
+                                                    </tbody>
+                                                </table>
+                                            </div>`;
+
+                let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+
+                html += `<div class="d-flex justify-content-end align-items-center mt-2">`;
+
+                html += `
+                                            <button class="btn btn-light btn-sm mr-1"
+                                                    onclick="PreviousPage()"
+                                                    ${currentPage == 1 ? 'disabled' : ''}>
+                                                <i class="fas fa-angle-left"></i>
+                                            </button>`;
+
+                for (let i = 1; i <= totalPages; i++) {
+
+                    html += `
+                                                <button class="btn btn-sm mr-1 page-btn
+                                                        ${i === currentPage ? 'btn-success' : 'btn-light'}"
+                                                        onclick="GoToPage(${i})">
+                                                    ${i}
+                                                </button>`;
+                }
+
+                html += `
+                                            <button class="btn btn-light btn-sm"
+                                                    onclick="NextPage()"
+                                                    ${currentPage == totalPages ? 'disabled' : ''}>
+                                                <i class="fas fa-angle-right"></i>
+                                            </button>`;
+
+                html += `</div>`;
+
+                $("#alertContent").html(html);
+            }
+
+            function FormatLabel(text) {
+
+                return text
+                    .replace(/_/g, ' ')
+                    .toLowerCase()
+                    .replace(/\b\w/g, function (c) {
+                        return c.toUpperCase();
+                    });
+            }
+
+            function NextPage() {
+
+                let totalPages = Math.ceil(allAlertData.length / rowsPerPage);
+
+                if (currentPage < totalPages) {
+
+                    currentPage++;
+                    RenderAlertDetails();
+                }
+            }
+
+            function PreviousPage() {
+
+                if (currentPage > 1) {
+
+                    currentPage--;
+                    RenderAlertDetails();
+                }
+            }
+
+            function GoToPage(pageNo) {
+
+                currentPage = pageNo;
+                RenderAlertDetails();
+
+            }
+
+            function LoadAssignEmployees() {
+
+                let indata = "HR_ALERT_GET^5~" + empCode;
+
+                SecurePost("get", indata)
+                    .done(function (response) {
+
+                        let data = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        let $ddl = $("#ddlAssignEmp");
+
+                        $ddl.empty();
+                        $ddl.append('<option value="">-- Select Employee --</option>');
+                        $("#txtAssignBranch").val("");
+
+                        $.each(data, function (i, item) {
+
+                            $ddl.append(
+                                $("<option>")
+                                    .val(item.ASSIGN_EMP)
+                                    .text(item.ASSIGN_EMP)
+                                    .attr("data-branch", item.ASSIGNEMP_BRANCH)
+                            );
+                        });
+                    });
+            }
+
+            function AssignEmployee() {
+
+                var alertId = $("#ddlShiftChange").val();
+                var employeeCode = $("#ddlEmpCode").val();
+
+                var assignEmpText = $("#ddlAssignEmp").val();
+                var assignEmpCode = assignEmpText
+                    ? assignEmpText.split('-')[0].trim()
+                    : "";
+
+                var branchText = $("#txtBranch").val();
+                var branchId = "";
+
+                if (branchText && branchText.indexOf("-") > -1) {
+                    branchId = branchText.split("-").pop().trim();
+                }
+
+                var employeeName = $("#txtEmpName").val();
+                var remark = $("#txtRemark").val().trim();
+
+                if (alertId === "") {
+                    showSwalAlert("Please select Alert Category", "warning");
+                    return;
+                }
+
+                if (employeeCode === "") {
+                    showSwalAlert("Please select Employee", "warning");
+                    return;
+                }
+
+                if (assignEmpCode === "") {
+                    showSwalAlert("Please select Assign Employee", "warning");
+                    return;
+                }
+
+                if (remark === "") {
+                    showSwalAlert("Please enter Remark", "warning");
+                    return;
+                }
+
+                $("#btnAssign").prop("disabled", true);
+                $("#btnAssign").html('<i class="fas fa-spinner fa-spin"></i> Processing...');
+
+                var indata =
+                    "HR_ALERT_GET^6~" +
+                    empCode + "~" +
+                    employeeCode + "~" +
+                    assignEmpCode + "~" +
+                    alertId + "~" +
+                    branchId + "~" +
+                    employeeName + "~" +
+                    remark;
+
+                SecurePost("get", indata)
+                    .done(function (response) {
+
+                        let data = typeof response === "string"
+                            ? JSON.parse(response)
+                            : response;
+
+                        if (!data || data.length === 0) {
+
+                            Swal.fire({
+                                icon: "warning",
+                                text: "No response received from server."
+                            });
+
+                            $("#btnAssign").prop("disabled", false);
+                            $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
+                            return;
+                        }
+
+                        let msg = data[0].MSG || "";
+
+                        msg = msg.trim().toLowerCase();
+
+                        if (msg === "suecssfully" || msg.includes("success")) {
+
+                            Swal.fire({
+                                icon: "success",
+                                text: "Inserted Successfully",
+                                confirmButtonText: "OK"
+                            }).then(() => {
+                                location.reload(true);
+                            });
+                        }
+                        else if (
+                            msg.includes("not authorized") ||
+                            msg.includes("not same region") ||
+                            msg.includes("alerdy exist") ||
+                            msg.includes("already exist")
+                        ) {
+
+                            Swal.fire({
+                                icon: "warning",
+                                text: data[0].MSG,
+                                confirmButtonText: "OK"
+                            });
+                        }
+                        else if (
+                            msg.includes("no recoed found") ||
+                            msg.includes("no record found")
+                        ) {
+
+                            Swal.fire({
+                                icon: "info",
+                                text: data[0].MSG,
+                                confirmButtonText: "OK"
+                            });
+                        }
+                        else {
+
+                            Swal.fire({
+                                icon: "info",
+                                text: data[0].MSG,
+                                confirmButtonText: "OK"
+                            });
+                        }
+
+                        $("#btnAssign").prop("disabled", false);
+                        $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
+                    })
+                    .fail(function () {
+
+                        $("#btnAssign").prop("disabled", false);
+                        $("#btnAssign").html('<i class="fas fa-check"></i> Assign');
+
+                        Swal.fire({
+                            icon: "error",
+                            text: "Error while assigning employee"
+                        });
+                    });
+            }
+
+            // SecurePost() and esc() are in ~/js/encryption.js
+            // AES key is non-extractable.
+            // Encryption and decryption use Web Crypto API.
+
+        </script>
+
+</body>
+</html>
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Caching.Memory;
@@ -11,8 +1188,6 @@ namespace AppSuiteMVC.Services
         private static readonly byte[] Info =
             Encoding.UTF8.GetBytes("HrAlertNew-v1");
 
-        private static readonly object ReplayLock = new();
-
         private const long MaxSkewMs = 120_000;
 
         public SecureChannelService(IMemoryCache cache)
@@ -23,6 +1198,7 @@ namespace AppSuiteMVC.Services
         private static string KeyName(string sessionId, string kid)
             => "k:" + sessionId + ":" + kid;
 
+        // Handshake: derive a session key, keep it on the server only
         public (string kid, string serverKey, string salt) CreateSession(
             string sessionId, string clientKeyB64)
         {
@@ -34,6 +1210,7 @@ namespace AppSuiteMVC.Services
             using var serverEcdh =
                 ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
 
+            // Throws CryptographicException if the client key is not P-256
             byte[] secret =
                 serverEcdh.DeriveRawSecretAgreement(clientEcdh.PublicKey);
 
@@ -53,8 +1230,7 @@ namespace AppSuiteMVC.Services
                 key,
                 new MemoryCacheEntryOptions
                 {
-                    SlidingExpiration = TimeSpan.FromMinutes(30),
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(8)
+                    SlidingExpiration = TimeSpan.FromMinutes(30)
                 });
 
             return (
@@ -103,6 +1279,21 @@ namespace AppSuiteMVC.Services
                 throw new CryptographicException("Invalid payload.");
             }
 
+            // Replay protection: a nonce can be used only once
+            bool fresh = false;
+
+            _cache.GetOrCreate("r:" + sessionId + ":" + n, e =>
+            {
+                e.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5);
+                fresh = true;
+                return true;
+            });
+
+            if (!fresh)
+            {
+                throw new CryptographicException("Replay detected.");
+            }
+
             byte[] aad = Encoding.UTF8.GetBytes(kid + "|" + ts);
             byte[] plain = new byte[cipher.Length];
 
@@ -110,18 +1301,6 @@ namespace AppSuiteMVC.Services
             {
                 using var aes = new AesGcm(key, 16);
                 aes.Decrypt(nonce, cipher, tag, plain, aad);
-
-                // Replay check on the decoded nonce bytes, done atomically
-                string replayKey = "r:" + sessionId + ":" + kid + ":" +
-                                   Convert.ToBase64String(nonce);
-                lock (ReplayLock)
-                {
-                    if (_cache.TryGetValue(replayKey, out _))
-                    {
-                        throw new CryptographicException("Replay detected.");
-                    }
-                    _cache.Set(replayKey, true, TimeSpan.FromMinutes(5));
-                }
 
                 return Encoding.UTF8.GetString(plain);
             }
@@ -131,6 +1310,8 @@ namespace AppSuiteMVC.Services
             }
         }
 
+        // Response is encrypted with the same session key.
+        // The request nonce is the AAD, so a response belongs to one request.
         public (string n, string c, string t) EncryptResponse(
             string sessionId, string kid, string requestNonce, string plain)
         {
@@ -158,3 +1339,1948 @@ namespace AppSuiteMVC.Services
         }
     }
 }
+// ECDH (P-256) + HKDF + AES-GCM secure channel.
+// The AES key is derived in the browser as NON-EXTRACTABLE.
+// It is never sent over the network and cannot be exported by JS.
+
+function SecUrl(action) {
+    return document.location.hostname === "localhost"
+        ? "/HrAlertNew/" + action
+        : "/" + root + "/HrAlertNew/" + action;
+}
+
+function SecToken() {
+    return $('input[name="__RequestVerificationToken"]').first().val();
+}
+
+function b64Enc(buf) {
+    const bytes = new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < bytes.length; i++) {
+        s += String.fromCharCode(bytes[i]);
+    }
+    return btoa(s);
+}
+
+function b64Dec(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+        out[i] = bin.charCodeAt(i);
+    }
+    return out;
+}
+
+// One handshake per page load (cached promise)
+var _secSession = null;
+
+function SecHandshake() {
+
+    if (_secSession) {
+        return _secSession;
+    }
+
+    _secSession = (async function () {
+
+        // Private key: extractable = false
+        const pair = await crypto.subtle.generateKey(
+            { name: "ECDH", namedCurve: "P-256" },
+            false,
+            ["deriveBits"]
+        );
+
+        const clientPub = await crypto.subtle.exportKey("spki", pair.publicKey);
+
+        const resp = await $.ajax({
+            type: "POST",
+            url: SecUrl("Handshake"),
+            data: { clientKey: b64Enc(clientPub) },
+            dataType: "json",
+            headers: { "RequestVerificationToken": SecToken() }
+        });
+
+        const serverPub = await crypto.subtle.importKey(
+            "spki",
+            b64Dec(resp.serverKey),
+            { name: "ECDH", namedCurve: "P-256" },
+            false,
+            []
+        );
+
+        const bits = await crypto.subtle.deriveBits(
+            { name: "ECDH", public: serverPub },
+            pair.privateKey,
+            256
+        );
+
+        const hkdfKey = await crypto.subtle.importKey(
+            "raw", bits, "HKDF", false, ["deriveKey"]
+        );
+
+        // Final AES key: non-extractable
+        const aesKey = await crypto.subtle.deriveKey(
+            {
+                name: "HKDF",
+                hash: "SHA-256",
+                salt: b64Dec(resp.salt),
+                info: new TextEncoder().encode("HrAlertNew-v1")
+            },
+            hkdfKey,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"]
+        );
+
+        return {
+            kid: resp.kid,
+            key: aesKey,
+            offset: resp.now - Date.now()   // server clock difference
+        };
+    })();
+
+    _secSession.catch(function () { _secSession = null; });
+
+    return _secSession;
+}
+
+async function SecEncrypt(s, plain) {
+
+    const nonce = crypto.getRandomValues(new Uint8Array(12));
+    const ts = String(Date.now() + s.offset);
+
+    const enc = new Uint8Array(await crypto.subtle.encrypt(
+        {
+            name: "AES-GCM",
+            iv: nonce,
+            additionalData: new TextEncoder().encode(s.kid + "|" + ts),
+            tagLength: 128
+        },
+        s.key,
+        new TextEncoder().encode(plain)
+    ));
+
+    return {
+        kid: s.kid,
+        ts: ts,
+        n: b64Enc(nonce),
+        c: b64Enc(enc.slice(0, enc.length - 16)),
+        t: b64Enc(enc.slice(enc.length - 16))
+    };
+}
+
+async function SecDecrypt(s, requestNonce, r) {
+
+    const c = b64Dec(r.c);
+    const t = b64Dec(r.t);
+
+    const all = new Uint8Array(c.length + t.length);
+    all.set(c, 0);
+    all.set(t, c.length);
+
+    const plain = await crypto.subtle.decrypt(
+        {
+            name: "AES-GCM",
+            iv: b64Dec(r.n),
+            additionalData: new TextEncoder().encode(requestNonce),
+            tagLength: 128
+        },
+        s.key,
+        all
+    );
+
+    return new TextDecoder().decode(plain);
+}
+
+// Pages keep calling: SecurePost("get", "HR_ALERT_GET^3~324630")
+function SecurePost(kind, indata) {
+
+    const deferred = $.Deferred();
+
+    if (!SecToken()) {
+        console.error("Antiforgery token missing.");
+        deferred.reject({ status: 400, responseText: "Antiforgery token missing" });
+        return deferred.promise();
+    }
+
+    if (!indata || typeof indata !== "string") {
+        deferred.reject({ status: 400, responseText: "Invalid request data" });
+        return deferred.promise();
+    }
+
+    // Works even if a page sends only the arguments
+    if (indata.indexOf("^") < 0) {
+        indata = "HR_ALERT_GET^" + indata;
+    }
+
+    function attempt(canRetry) {
+
+        SecHandshake().then(async function (s) {
+
+            const p = await SecEncrypt(s, JSON.stringify({ k: kind, d: indata }));
+
+            try {
+                const r = await $.ajax({
+                    type: "POST",
+                    url: SecUrl("Secure"),
+                    data: p,
+                    dataType: "json",
+                    headers: { "RequestVerificationToken": SecToken() }
+                });
+
+                const text = await SecDecrypt(s, p.n, r);
+
+                let out;
+                try { out = JSON.parse(text); } catch (e) { out = text; }
+
+                deferred.resolve(out);
+            }
+            catch (xhr) {
+
+                // 409 = server lost the key (restart / expiry): new handshake
+                if (xhr && xhr.status === 409 && canRetry) {
+                    _secSession = null;
+                    attempt(false);
+                    return;
+                }
+
+                console.error("Secure API failed:", xhr && xhr.status);
+
+                deferred.reject(
+                    xhr && xhr.status !== undefined
+                        ? xhr
+                        : { status: 0, responseText: "Request failed" }
+                );
+            }
+        }).catch(function (error) {
+
+            console.error("Secure session initialization failed.");
+            deferred.reject({ status: 0, responseText: "Secure session failed" });
+        });
+    }
+
+    attempt(true);
+
+    return deferred.promise();
+}
+
+// XSS-safe HTML text
+function esc(s) {
+    return $("<div>").text(s ?? "").html();
+}
+CREATE OR REPLACE PROCEDURE PROC_HR_ALERT_NEW(p_flag         IN VARCHAR2,
+                                              p_pageval      IN VARCHAR2 DEFAULT ' ',
+                                              p_as_outresult OUT result_type.qry_result) AS
+
+  v_spliter_a array;
+
+  v_ErrID          NUMBER;
+  v_ErrDtl         VARCHAR2(1000);
+  v_ErrDesc        VARCHAR2(1000);
+  ALERT_CAT        NUMBER;
+  regid            Number;
+  sus_cnt          Number;
+  v_checklist_rows array;
+  v_checklist_col  array;
+  v_request_id     NUMBER;
+  audit_count      number;
+  rha_count        number;
+  v_pending_cnt    number;
+  sus_cnt1         number;
+  regid_emp        number;
+  emp              number;
+  v_remaining_cnt  NUMBER := 0;
+  
+  regid_emp_1      number;
+
+BEGIN
+
+  v_spliter_a := splitstr(p_pageval, '~');
+
+  ------------------------------------------------------------------
+  -- FLAG 1 : Load Alert dropdown
+  ------------------------------------------------------------------
+  IF p_flag = 1 THEN
+    SELECT COUNT(*)
+      INTO rha_count
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+      JOIN MANA0809.tbl_role_major Y
+        ON Y.POST_ID = RR.POST_ID
+     WHERE Y.ROLE_ID = 7
+       AND rr.status_id = 1
+       AND rr.emp_code = v_spliter_a(2);
+  
+    IF rha_count > 0 THEN
+    
+      OPEN p_as_outresult FOR
+        SELECT t.id, t.alert_reason FROM Tbl_hrm_hr_alert_Category t;
+    
+    ELSE
+      OPEN p_as_outresult FOR
+        SELECT 222 AS status_code FROM DUAL;
+    END IF;
+  
+    ------------------------------------------------------------------
+    -- FLAG 2 : Employee dropdown
+    ------------------------------------------------------------------
+  
+  ELSIF p_flag = 2 THEN
+  
+    ALERT_CAT := v_spliter_a(3);
+  
+    IF ALERT_CAT = '1' THEN
+    
+      -- Proxy Punching Alert
+      OPEN p_as_outresult FOR
+        SELECT f.emp_code
+          FROM python_ro_tbl_proxy_punching_confirm f
+          JOIN mana0809.employee_master t
+            ON t.emp_code = f.emp_code
+          JOIN mana0809.branch_dtl_new b
+            ON b.branch_id = t.branch_id
+         WHERE t.status_id IN (1, 6, 10, 4)
+           AND t.branch_id <> 0
+           AND TRUNC(f.punch_date) >= ADD_MONTHS(TRUNC(SYSDATE), -12)
+           AND b.reg_id IN
+               (SELECT re.reg_id
+                  FROM mana0809.employee_master rr
+                  JOIN mana0809.branch_dtl_new re
+                    ON re.branch_id = rr.branch_id
+                  JOIN MANA0809.tbl_role_major Y
+                    ON Y.POST_ID = RR.POST_ID
+                 WHERE y.role_id = 7
+                   AND rr.status_id = 1
+                   AND rr.emp_code = v_spliter_a(2))
+           AND NOT EXISTS (SELECT 1
+                  FROM TBL_HRALERT_INSERT h
+                 WHERE h.emp_code = f.emp_code
+                   AND h.status_id IN (0, 1))
+         GROUP BY f.emp_code
+        HAVING COUNT(DISTINCT TRUNC(f.punch_date)) >= 5;
+    
+    ELSIF ALERT_CAT = '2' THEN
+    
+      -- Warning Memo Alert
+      OPEN p_as_outresult FOR
+        SELECT f.emp_code
+          FROM mana0809.tbl_warn_info_mst f
+          JOIN mana0809.employee_master t
+            ON t.emp_code = f.emp_code
+          JOIN mana0809.branch_dtl_new b
+            ON b.branch_id = t.branch_id
+         WHERE t.status_id IN (1, 6, 10, 4)
+           AND t.branch_id <> 0
+           AND f.status_id = 1
+           AND TRUNC(f.warn_dt) >= ADD_MONTHS(TRUNC(SYSDATE), -24)
+           AND b.reg_id IN
+               (SELECT re.reg_id
+                  FROM mana0809.employee_master rr
+                  JOIN mana0809.branch_dtl_new re
+                    ON re.branch_id = rr.branch_id
+                  JOIN MANA0809.tbl_role_major Y
+                    ON Y.POST_ID = RR.POST_ID
+                 WHERE y.role_id = 7
+                   AND rr.status_id = 1
+                   AND rr.emp_code = v_spliter_a(2))
+           AND NOT EXISTS (SELECT 1
+                  FROM TBL_HRALERT_INSERT h
+                 WHERE h.emp_code = f.emp_code
+                   AND h.status_id IN (0, 1))
+         GROUP BY f.emp_code
+        HAVING COUNT(DISTINCT TRUNC(f.warn_dt)) >= 5;
+    
+    ELSIF ALERT_CAT = '3' THEN
+    
+      -- Multiple Disciplinary Actions Alert
+      OPEN p_as_outresult FOR
+        SELECT distinct f.emp_code
+          FROM mana0809.TBL_DISCIPLINARY_EMP f
+          JOIN mana0809.employee_master t
+            ON t.emp_code = f.emp_code
+          JOIN mana0809.branch_dtl_new b
+            ON b.branch_id = t.branch_id
+         WHERE t.status_id IN (1, 6, 10, 4)
+           AND t.branch_id <> 0
+           AND f.status IN (1, 2)
+           AND f.from_dt >= ADD_MONTHS(SYSDATE, -60)
+           AND b.reg_id IN
+               (SELECT re.reg_id
+                  FROM mana0809.employee_master rr
+                  JOIN mana0809.branch_dtl_new re
+                    ON re.branch_id = rr.branch_id
+                  JOIN MANA0809.tbl_role_major Y
+                    ON Y.POST_ID = RR.POST_ID
+                 WHERE y.role_id = 7
+                   AND rr.status_id = 1
+                   AND rr.emp_code = v_spliter_a(2))
+           AND NOT EXISTS (SELECT 1
+                  FROM TBL_HRALERT_INSERT h
+                 WHERE h.emp_code = f.emp_code
+                   AND h.status_id IN (0, 1))
+         GROUP BY f.emp_code
+        HAVING COUNT(*) >= 3;
+    
+    ELSIF ALERT_CAT = '4' THEN
+    
+      -- Suspension Revocation Alert
+      OPEN p_as_outresult FOR
+      
+        SELECT DISTINCT f.emp_code
+          FROM mana0809.tbl_separation_dtl f
+          JOIN mana0809.employee_master t
+            ON t.emp_code = f.emp_code
+          JOIN mana0809.branch_dtl_new b
+            ON b.branch_id = t.branch_id
+         WHERE t.status_id IN (1, 6, 10, 4)
+           AND t.branch_id <> 0
+           AND f.categ = 4
+           AND TRUNC(f.remarks_on) >= ADD_MONTHS(TRUNC(SYSDATE), -60)
+           AND b.reg_id IN
+               (SELECT re.reg_id
+                  FROM mana0809.employee_master rr
+                  JOIN mana0809.branch_dtl_new re
+                    ON re.branch_id = rr.branch_id
+                  JOIN MANA0809.tbl_role_major Y
+                    ON Y.POST_ID = RR.POST_ID
+                 WHERE y.role_id = 7
+                   AND rr.status_id = 1
+                   AND rr.emp_code = v_spliter_a(2))
+           AND NOT EXISTS (SELECT 1
+                  FROM TBL_HRALERT_INSERT h
+                 WHERE h.emp_code = f.emp_code
+                   AND h.status_id IN (0, 1));
+    
+    ELSIF ALERT_CAT = '5' THEN
+      -- Demotion Alert
+      OPEN p_as_outresult FOR
+      
+        SELECT DISTINCT f.emp_code
+          FROM mana0809.TBL_DISCIPLINARY_EMP f
+          JOIN mana0809.employee_master t
+            ON t.emp_code = f.emp_code
+          JOIN mana0809.branch_dtl_new b
+            ON b.branch_id = t.branch_id
+          JOIN mana0809.TBL_HRMS_EMPdemotion v
+            ON v.emp_code = f.emp_code
+         WHERE t.status_id IN (1, 6, 10, 4)
+           AND t.branch_id <> 0
+           AND f.status IN (1, 2)
+           AND v.status_id IN (4, 5)
+           AND f.from_dt >= ADD_MONTHS(SYSDATE, -24)
+           AND b.reg_id IN
+               (SELECT re.reg_id
+                  FROM mana0809.employee_master rr
+                  JOIN mana0809.branch_dtl_new re
+                    ON re.branch_id = rr.branch_id
+                  JOIN MANA0809.tbl_role_major Y
+                    ON Y.POST_ID = RR.POST_ID
+                 WHERE y.role_id = 7
+                   AND rr.status_id = 1
+                   AND rr.emp_code = v_spliter_a(2))
+           AND NOT EXISTS (SELECT 1
+                  FROM TBL_HRALERT_INSERT h
+                 WHERE h.emp_code = f.emp_code
+                   AND h.status_id IN (0, 1));
+    
+    ELSIF ALERT_CAT = '6' THEN
+    
+      -- Continuous Warning Memo Alert
+      OPEN p_as_outresult FOR
+        SELECT DISTINCT emp_code
+          FROM (SELECT emp_code,
+                       warn_month,
+                       LAG(warn_month, 1) OVER(PARTITION BY emp_code ORDER BY warn_month) prev_1_month,
+                       LAG(warn_month, 2) OVER(PARTITION BY emp_code ORDER BY warn_month) prev_2_month
+                  FROM (SELECT DISTINCT f.emp_code,
+                                        TRUNC(f.warn_dt, 'MM') warn_month
+                          FROM mana0809.tbl_warn_info_mst f
+                          JOIN mana0809.employee_master t
+                            ON t.emp_code = f.emp_code
+                          JOIN mana0809.branch_dtl_new b
+                            ON b.branch_id = t.branch_id
+                         WHERE t.status_id IN (1, 6, 10, 4)
+                           AND t.branch_id <> 0
+                           AND TRUNC(f.warn_dt) >=
+                               ADD_MONTHS(TRUNC(SYSDATE), -24)
+                           AND b.reg_id IN
+                               (SELECT re.reg_id
+                                  FROM mana0809.employee_master rr
+                                  JOIN mana0809.branch_dtl_new re
+                                    ON re.branch_id = rr.branch_id
+                                  JOIN MANA0809.tbl_role_major Y
+                                    ON Y.POST_ID = RR.POST_ID
+                                 WHERE y.role_id = 7
+                                   AND rr.status_id = 1
+                                   AND rr.emp_code = v_spliter_a(2))))
+         WHERE prev_1_month = ADD_MONTHS(warn_month, -1)
+           AND prev_2_month = ADD_MONTHS(warn_month, -2);
+    
+    ELSIF ALERT_CAT = '7' THEN
+    
+      -- Rejoined Employee Alert
+      OPEN p_as_outresult FOR
+        SELECT DISTINCT f.emp_code
+          FROM mana0809.TBL_DISCIPLINARY_EMP f
+          JOIN mana0809.employee_master t
+            ON t.emp_code = f.emp_code
+          JOIN mana0809.branch_dtl_new b
+            ON b.branch_id = t.branch_id
+          JOIN mana0809.tbl_other_vertical_rejoin v
+            ON v.new_empcode = f.emp_code
+         WHERE t.status_id IN (1, 6, 10, 4)
+           AND t.branch_id <> 0
+           AND f.status IN (1, 2)
+           AND f.from_dt >= ADD_MONTHS(SYSDATE, -60)
+           AND b.reg_id IN
+               (SELECT re.reg_id
+                  FROM mana0809.employee_master rr
+                  JOIN mana0809.branch_dtl_new re
+                    ON re.branch_id = rr.branch_id
+                  JOIN MANA0809.tbl_role_major Y
+                    ON Y.POST_ID = RR.POST_ID
+                 WHERE y.role_id = 7
+                   AND rr.status_id = 1
+                   AND rr.emp_code = v_spliter_a(2));
+    
+    END IF;
+  
+    ------------------------------------------------------------------
+    -- FLAG 3 : Employee details
+    ------------------------------------------------------------------
+  ELSIF p_flag = 3 THEN
+    OPEN p_as_outresult FOR
+      SELECT e.emp_code,
+             e.emp_name,
+             b.BRANCH_NAME || '-' || b.BRANCH_ID AS branch_dtl,
+             p.post_name,
+             d.designation
+        FROM mana0809.employee_master    e,
+             mana0809.post_mst           p,
+             mana0809.designation_master d,
+             mana0809.branch_dtl_new     b
+       WHERE e.branch_id = b.BRANCH_ID
+         AND e.post_id = p.post_id
+         AND e.designation_id = d.designation_id
+         AND e.status_id = 1
+         AND e.emp_code = v_spliter_a(2);
+  
+    ------------------------------------------------------------------
+    -- FLAG 4 : data
+    ---------------------------------------------------------------------
+  
+  ELSIF p_flag = 4 THEN
+  
+    ALERT_CAT := v_spliter_a(3);
+  
+    IF ALERT_CAT = '1' THEN
+    
+      -- Proxy Punching Alert Details
+      OPEN p_as_outresult FOR
+        SELECT TO_CHAR(f.punch_date) AS punch_date,
+               f.iregular_punching_shift AS shift
+          FROM python_ro_tbl_proxy_punching_confirm f
+         WHERE f.emp_code = v_spliter_a(2);
+    
+    ELSIF ALERT_CAT = '2' THEN
+    
+      -- Warning Memo Alert Details
+      OPEN p_as_outresult FOR
+        SELECT to_char(t.warn_dt) AS W_Memo_DATE,
+               Y.CAT_NAME AS REASON,
+               t.NOTE_ID,
+               DECODE(t.memo_point, 1, 'Low', 1.5, 'Medium', 3, 'High') AS Category
+          FROM mana0809.tbl_warn_info_mst t, mana0809.disp_warning_cat Y
+         WHERE t.emp_code = v_spliter_a(2)
+           AND Y.CAT_ID = T.CATG_ID
+           AND t.status_id = 1;
+    
+    ELSIF ALERT_CAT = '3' THEN
+    
+      -- Multiple Disciplinary Actions Alert Details
+      OPEN p_as_outresult FOR
+        SELECT to_char(t.to_dt) AS Disciplinary_DATE, t.reason AS REASON
+          FROM mana0809.TBL_DISCIPLINARY_EMP t
+         where t.emp_code = v_spliter_a(2);
+    
+    ELSIF ALERT_CAT = '4' THEN
+    
+      ---- Suspension Revocation Alert Details
+      OPEN p_as_outresult FOR
+        SELECT TO_CHAR(t.remarks_on) AS Suspension_Date,
+               t.approve_note_id AS Note_id,
+               t.separation_remark AS Reason,
+               (SELECT TO_CHAR(MAX(t2.remarks_on))
+                  FROM mana0809.tbl_separation_dtl t2
+                 WHERE t2.emp_code = t.emp_code
+                   AND t2.categ = 1) AS revoke_date
+          FROM mana0809.tbl_separation_dtl t
+         WHERE t.emp_code = v_spliter_a(2)
+           AND t.categ = 4;
+    
+    ELSIF ALERT_CAT = '5' THEN
+    
+      ----Demotion Alert Details
+      OPEN p_as_outresult FOR
+      
+        SELECT TO_CHAR(t.to_dt) AS Disciplinary_DATE,
+               t.reason AS Disciplinary_Reason,
+               TO_CHAR(y.eff_dt) AS Demotion_Date,
+               y.reason AS Demotion_Reason,
+               y.branch_id AS New_Branch
+          FROM mana0809.TBL_DISCIPLINARY_EMP t,
+               mana0809.TBL_HRMS_EMPdemotion y
+         WHERE t.emp_code = y.emp_code
+           AND t.status IN (1, 2)
+           AND y.status_id = 5
+           AND y.emp_code = v_spliter_a(2)
+           AND y.eff_dt = (SELECT MAX(y2.eff_dt)
+                             FROM mana0809.TBL_HRMS_EMPdemotion y2
+                            WHERE y2.emp_code = y.emp_code
+                              AND y2.status_id = 5)
+           AND TRIM(NVL(T.REASON, '')) IS NOT NULL
+           AND Y.EFF_DT = T.FROM_DT;
+    
+    ELSIF ALERT_CAT = '6' THEN
+    
+      -- Continuous Warning Memo Alert Details
+      OPEN p_as_outresult FOR
+        SELECT to_char(t.warn_dt) AS W_Memo_DATE,
+               Y.CAT_NAME AS REASON,
+               t.NOTE_ID,
+               DECODE(t.memo_point, 1, 'Low', 1.5, 'Medium', 3, 'High') AS Category
+          FROM mana0809.tbl_warn_info_mst t, mana0809.disp_warning_cat Y
+         WHERE t.emp_code = v_spliter_a(2)
+           AND Y.CAT_ID = T.CATG_ID
+           AND t.status_id = 1;
+    
+    ELSIF ALERT_CAT = '7' THEN
+    
+      -- Rejoined Employee Alert Details
+      OPEN p_as_outresult FOR
+        SELECT t.emp_code,
+               TO_CHAR(t.to_dt) AS Disciplinary_DATE,
+               t.reason AS Disciplinary_Reason,
+               y.old_empcode
+          FROM mana0809.TBL_DISCIPLINARY_EMP      t,
+               mana0809.tbl_other_vertical_rejoin y
+         WHERE t.emp_code = y.old_empcode
+           AND t.status IN (1, 2)
+           AND t.emp_code = v_spliter_a(2);
+    
+    END IF;
+  
+    ------------------------------------------------------------------
+    -- FLAG 5 : Assign employee dropdown
+    ---------------------------------------------------------------------
+  
+  ELSIF p_flag = 5 THEN
+  
+    SELECT re.reg_id
+      INTO regid
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+      JOIN MANA0809.tbl_role_major Y
+        ON Y.POST_ID = RR.POST_ID
+     WHERE y.role_id = 7
+       AND rr.status_id = 1
+       AND rr.emp_code = v_spliter_a(2);
+  
+    OPEN p_as_outresult FOR
+      SELECT rr.emp_code || '-' || rr.emp_name AS assign_emp,
+             rr.branch_id || '-' || re.branch_name AS assignemp_branch
+        FROM mana0809.employee_master rr
+        JOIN mana0809.branch_dtl_new re
+          ON re.branch_id = rr.branch_id
+        JOIN MANA0809.tbl_role_major Y
+          ON Y.POST_ID = RR.POST_ID
+       WHERE y.role_id = 9
+         AND rr.status_id = 1
+         AND re.reg_id = regid;
+  
+    ------------------------------------------------------------------
+    -- FLAG 6 : Assign employee Insertio
+    ---------------------------------------------------------------------
+  
+  ELSIF p_flag = 6 THEN
+  
+    SELECT COUNT(*)
+      INTO sus_cnt1
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+      JOIN mana0809.tbl_role_major y
+        ON y.post_id = rr.post_id
+     WHERE y.role_id = 7
+       AND rr.status_id = 1
+       AND rr.emp_code = v_spliter_a(2);
+    IF sus_cnt1 = 0 THEN
+      OPEN p_as_outresult FOR
+        SELECT 'Not Authorized' msg FROM dual;
+      RETURN;
+    END IF;
+  
+    SELECT re.reg_id
+      INTO regid
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+     WHERE rr.emp_code = v_spliter_a(2);
+  
+    SELECT re.reg_id
+      INTO regid_emp
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+     WHERE rr.emp_code = v_spliter_a(4);
+  
+    SELECT re.reg_id
+      INTO regid_emp_1
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+     WHERE rr.emp_code = v_spliter_a(3);
+  
+    IF regid <> regid_emp OR regid <> regid_emp_1 OR
+       regid_emp <> regid_emp_1 THEN
+    
+      OPEN p_as_outresult FOR
+        SELECT 'Not same region' msg FROM dual;
+      RETURN;
+    
+    END IF;
+  
+    SELECT COUNT(*)
+      INTO sus_cnt
+      FROM TBL_HRALERT_INSERT t
+     WHERE t.status_id IN (0, 1)
+       AND t.emp_code = v_spliter_a(3);
+  
+    if (sus_cnt > 0) then
+      OPEN p_as_outresult FOR
+        SELECT ' request alerdy exist' msg FROM dual;
+      RETURN;
+    
+    end if;
+  
+    ALERT_CAT := v_spliter_a(5);
+  
+    if ALERT_CAT = '1' then
+    
+      SELECT count(*)
+        into emp
+        FROM python_ro_tbl_proxy_punching_confirm f
+        JOIN mana0809.employee_master t
+          ON t.emp_code = f.emp_code
+        JOIN mana0809.branch_dtl_new b
+          ON b.branch_id = t.branch_id
+       WHERE t.status_id IN (1, 6, 10, 4)
+         AND t.branch_id <> 0
+         AND TRUNC(f.punch_date) >= ADD_MONTHS(TRUNC(SYSDATE), -12)
+         AND F.EMP_CODE = v_spliter_a(3)
+         AND NOT EXISTS (SELECT 1
+                FROM TBL_HRALERT_INSERT h
+               WHERE h.emp_code = f.emp_code
+                 AND h.status_id IN (0, 1))
+       GROUP BY f.emp_code
+      HAVING COUNT(DISTINCT TRUNC(f.punch_date)) >= 5;
+    
+    ELSIF ALERT_CAT = '2' THEN
+    
+      -- Warning Memo Alert
+      SELECT count(*)
+        into emp
+        FROM mana0809.tbl_warn_info_mst f
+        JOIN mana0809.employee_master t
+          ON t.emp_code = f.emp_code
+        JOIN mana0809.branch_dtl_new b
+          ON b.branch_id = t.branch_id
+       WHERE t.status_id IN (1, 6, 10, 4)
+         AND t.branch_id <> 0
+         AND f.status_id = 1
+         AND TRUNC(f.warn_dt) >= ADD_MONTHS(TRUNC(SYSDATE), -24)
+         AND F.EMP_CODE = v_spliter_a(3)
+         AND NOT EXISTS (SELECT 1
+                FROM TBL_HRALERT_INSERT h
+               WHERE h.emp_code = f.emp_code
+                 AND h.status_id IN (0, 1))
+       GROUP BY f.emp_code
+      HAVING COUNT(DISTINCT TRUNC(f.warn_dt)) >= 5;
+    
+    ELSIF ALERT_CAT = '3' THEN
+    
+      -- Multiple Disciplinary Actions Alert
+      SELECT count(*)
+        into emp
+        FROM mana0809.TBL_DISCIPLINARY_EMP f
+        JOIN mana0809.employee_master t
+          ON t.emp_code = f.emp_code
+        JOIN mana0809.branch_dtl_new b
+          ON b.branch_id = t.branch_id
+       WHERE t.status_id IN (1, 6, 10, 4)
+         AND t.branch_id <> 0
+         AND f.status IN (1, 2)
+         AND F.EMP_CODE = v_spliter_a(3)
+         AND f.from_dt >= ADD_MONTHS(SYSDATE, -60)
+         AND NOT EXISTS (SELECT 1
+                FROM TBL_HRALERT_INSERT h
+               WHERE h.emp_code = f.emp_code
+                 AND h.status_id IN (0, 1))
+       GROUP BY f.emp_code
+      HAVING COUNT(*) >= 3;
+    
+    ELSIF ALERT_CAT = '4' THEN
+    
+      -- Suspension Revocation Alert
+      SELECT count(*)
+        into emp
+        FROM mana0809.tbl_separation_dtl f
+        JOIN mana0809.employee_master t
+          ON t.emp_code = f.emp_code
+        JOIN mana0809.branch_dtl_new b
+          ON b.branch_id = t.branch_id
+       WHERE t.status_id IN (1, 6, 10, 4)
+         AND t.branch_id <> 0
+         AND F.EMP_CODE = v_spliter_a(3)
+         AND f.categ = 4
+         AND TRUNC(f.remarks_on) >= ADD_MONTHS(TRUNC(SYSDATE), -60)
+         AND NOT EXISTS (SELECT 1
+                FROM TBL_HRALERT_INSERT h
+               WHERE h.emp_code = f.emp_code
+                 AND h.status_id IN (0, 1));
+    
+    ELSIF ALERT_CAT = '5' THEN
+      -- Demotion Alert
+      SELECT count(*)
+        into emp
+        FROM mana0809.TBL_DISCIPLINARY_EMP f
+        JOIN mana0809.employee_master t
+          ON t.emp_code = f.emp_code
+        JOIN mana0809.branch_dtl_new b
+          ON b.branch_id = t.branch_id
+        JOIN mana0809.TBL_HRMS_EMPdemotion v
+          ON v.emp_code = f.emp_code
+       WHERE t.status_id IN (1, 6, 10, 4)
+         AND t.branch_id <> 0
+         AND f.status IN (1, 2)
+         AND F.EMP_CODE = v_spliter_a(3)
+         AND v.status_id IN (4, 5)
+         AND f.from_dt >= ADD_MONTHS(SYSDATE, -24)
+         AND NOT EXISTS (SELECT 1
+                FROM TBL_HRALERT_INSERT h
+               WHERE h.emp_code = f.emp_code
+                 AND h.status_id IN (0, 1));
+    
+    ELSIF ALERT_CAT = '6' THEN
+    
+      SELECT count(*)
+        into emp
+        FROM (SELECT emp_code,
+                     warn_month,
+                     LAG(warn_month, 1) OVER(PARTITION BY emp_code ORDER BY warn_month) prev_1_month,
+                     LAG(warn_month, 2) OVER(PARTITION BY emp_code ORDER BY warn_month) prev_2_month
+                FROM (SELECT DISTINCT f.emp_code,
+                                      TRUNC(f.warn_dt, 'MM') warn_month
+                        FROM mana0809.tbl_warn_info_mst f
+                        JOIN mana0809.employee_master t
+                          ON t.emp_code = f.emp_code
+                        JOIN mana0809.branch_dtl_new b
+                          ON b.branch_id = t.branch_id
+                       WHERE t.status_id IN (1, 6, 10, 4)
+                         AND t.branch_id <> 0
+                         AND F.EMP_CODE = v_spliter_a(3)
+                         AND TRUNC(f.warn_dt) >=
+                             ADD_MONTHS(TRUNC(SYSDATE), -24)))
+       WHERE prev_1_month = ADD_MONTHS(warn_month, -1)
+         AND prev_2_month = ADD_MONTHS(warn_month, -2);
+    
+    ELSIF ALERT_CAT = '7' THEN
+    
+      SELECT count(*)
+        into emp
+        FROM mana0809.TBL_DISCIPLINARY_EMP f
+        JOIN mana0809.employee_master t
+          ON t.emp_code = f.emp_code
+        JOIN mana0809.branch_dtl_new b
+          ON b.branch_id = t.branch_id
+        JOIN mana0809.tbl_other_vertical_rejoin v
+          ON v.new_empcode = f.emp_code
+       WHERE t.status_id IN (1, 6, 10, 4)
+         AND t.branch_id <> 0
+         AND F.EMP_CODE = v_spliter_a(3)
+         AND f.status IN (1, 2)
+         AND f.from_dt >= ADD_MONTHS(SYSDATE, -60);
+    end if;
+  
+    if (emp = 0) then
+      OPEN p_as_outresult FOR
+        SELECT 'no recoed found' msg FROM dual;
+      RETURN;
+    
+      return;
+    end if;
+  
+    INSERT INTO TBL_HRALERT_INSERT
+      (emp_code,
+       emp_name,
+       branch_id,
+       reg_id,
+       ASSIGN_TO,
+       alert_id,
+       status_id,
+       assign_by,
+       assign_dt,
+       assign_remark,
+       REQUEST_ID)
+    VALUES
+      (v_spliter_a(3),
+       v_spliter_a(7),
+       v_spliter_a(6),
+       regid,
+       v_spliter_a(4),
+       v_spliter_a(5),
+       0,
+       v_spliter_a(2),
+       SYSDATE,
+       v_spliter_a(8),
+       SEQ_HRALERT.NEXTVAL);
+  
+    COMMIT;
+  
+    INSERT INTO CRF_UTIL_RPT
+      (brid, firm_id, emp_code, tra_dt, tradate, crf_id, application)
+    VALUES
+      (v_spliter_a(6),
+       1,
+       v_spliter_a(3),
+       NULL,
+       SYSDATE,
+       ' 137441',
+       'HR ALERT');
+    COMMIT;
+  
+    ALERT_CAT := v_spliter_a(5);
+  
+    IF ALERT_CAT = 1 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT f.emp_code
+                FROM python_ro_tbl_proxy_punching_confirm f
+                JOIN mana0809.employee_master t
+                  ON t.emp_code = f.emp_code
+                JOIN mana0809.branch_dtl_new b
+                  ON b.branch_id = t.branch_id
+               WHERE t.status_id IN (1, 6, 10, 4)
+                 AND t.branch_id <> 0
+                 AND TRUNC(f.punch_date) >= ADD_MONTHS(TRUNC(SYSDATE), -12)
+                 AND b.reg_id = regid
+                 AND NOT EXISTS (SELECT 1
+                        FROM TBL_HRALERT_INSERT h
+                       WHERE h.emp_code = f.emp_code
+                         AND h.status_id IN (0, 1))
+               GROUP BY f.emp_code
+              HAVING COUNT(DISTINCT TRUNC(f.punch_date)) >= 5);
+    
+    ELSIF ALERT_CAT = 2 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT f.emp_code
+                FROM mana0809.tbl_warn_info_mst f
+                JOIN mana0809.employee_master t
+                  ON t.emp_code = f.emp_code
+                JOIN mana0809.branch_dtl_new b
+                  ON b.branch_id = t.branch_id
+               WHERE t.status_id IN (1, 6, 10, 4)
+                 AND t.branch_id <> 0
+                 AND f.status_id = 1
+                 AND TRUNC(f.warn_dt) >= ADD_MONTHS(TRUNC(SYSDATE), -24)
+                 AND b.reg_id = regid
+                 AND NOT EXISTS (SELECT 1
+                        FROM TBL_HRALERT_INSERT h
+                       WHERE h.emp_code = f.emp_code
+                         AND h.status_id IN (0, 1))
+               GROUP BY f.emp_code
+              HAVING COUNT(DISTINCT TRUNC(f.warn_dt)) >= 5);
+    
+    ELSIF ALERT_CAT = 3 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT f.emp_code
+                FROM mana0809.TBL_DISCIPLINARY_EMP f
+                JOIN mana0809.employee_master t
+                  ON t.emp_code = f.emp_code
+                JOIN mana0809.branch_dtl_new b
+                  ON b.branch_id = t.branch_id
+               WHERE t.status_id IN (1, 6, 10, 4)
+                 AND t.branch_id <> 0
+                 AND f.status IN (1, 2)
+                 AND f.from_dt >= ADD_MONTHS(SYSDATE, -60)
+                 AND b.reg_id = regid
+                 AND NOT EXISTS (SELECT 1
+                        FROM TBL_HRALERT_INSERT h
+                       WHERE h.emp_code = f.emp_code
+                         AND h.status_id IN (0, 1))
+               GROUP BY f.emp_code
+              HAVING COUNT(*) >= 3);
+    
+    ELSIF ALERT_CAT = 4 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT DISTINCT f.emp_code
+                FROM mana0809.tbl_separation_dtl f
+                JOIN mana0809.employee_master t
+                  ON t.emp_code = f.emp_code
+                JOIN mana0809.branch_dtl_new b
+                  ON b.branch_id = t.branch_id
+               WHERE t.status_id IN (1, 6, 10, 4)
+                 AND t.branch_id <> 0
+                 AND f.categ = 4
+                 AND b.reg_id = regid
+                 AND NOT EXISTS (SELECT 1
+                        FROM TBL_HRALERT_INSERT h
+                       WHERE h.emp_code = f.emp_code
+                         AND h.status_id IN (0, 1)));
+    
+    ELSIF ALERT_CAT = 5 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT DISTINCT f.emp_code
+                FROM mana0809.TBL_DISCIPLINARY_EMP f
+                JOIN mana0809.TBL_HRMS_EMPDEMOTION d
+                  ON d.emp_code = f.emp_code
+                JOIN mana0809.employee_master t
+                  ON t.emp_code = f.emp_code
+                JOIN mana0809.branch_dtl_new b
+                  ON b.branch_id = t.branch_id
+               WHERE d.status_id IN (4, 5)
+                 AND f.status IN (1, 2)
+                 AND b.reg_id = regid
+                 AND NOT EXISTS (SELECT 1
+                        FROM TBL_HRALERT_INSERT h
+                       WHERE h.emp_code = f.emp_code
+                         AND h.status_id IN (0, 1)));
+    
+    ELSIF ALERT_CAT = 6 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT DISTINCT emp_code
+                FROM (SELECT emp_code,
+                             warn_month,
+                             LAG(warn_month, 1) OVER(PARTITION BY emp_code ORDER BY warn_month) p1,
+                             LAG(warn_month, 2) OVER(PARTITION BY emp_code ORDER BY warn_month) p2
+                        FROM (SELECT DISTINCT f.emp_code,
+                                              TRUNC(f.warn_dt, 'MM') warn_month
+                                FROM mana0809.tbl_warn_info_mst f
+                                JOIN mana0809.employee_master t
+                                  ON t.emp_code = f.emp_code
+                                JOIN mana0809.branch_dtl_new b
+                                  ON b.branch_id = t.branch_id
+                               WHERE b.reg_id = regid))
+               WHERE p1 = ADD_MONTHS(warn_month, -1)
+                 AND p2 = ADD_MONTHS(warn_month, -2));
+    
+    ELSIF ALERT_CAT = 7 THEN
+    
+      SELECT COUNT(*)
+        INTO v_remaining_cnt
+        FROM (SELECT DISTINCT f.emp_code
+                FROM mana0809.TBL_DISCIPLINARY_EMP f
+                JOIN mana0809.tbl_other_vertical_rejoin v
+                  ON v.new_empcode = f.emp_code
+                JOIN mana0809.employee_master t
+                  ON t.emp_code = f.emp_code
+                JOIN mana0809.branch_dtl_new b
+                  ON b.branch_id = t.branch_id
+               WHERE b.reg_id = regid
+                 AND NOT EXISTS (SELECT 1
+                        FROM TBL_HRALERT_INSERT h
+                       WHERE h.emp_code = f.emp_code
+                         AND h.status_id IN (0, 1)));
+    
+    END IF;
+  
+    IF v_remaining_cnt = 0 THEN
+    
+      UPDATE tbl_ma_common_alert c
+         SET c.status = 0
+       WHERE c.emp_code = TO_NUMBER(v_spliter_a(2))
+         AND c.module_id = 3444633
+         AND c.status = 1;
+    
+    END IF;
+  
+    COMMIT;
+  
+    OPEN p_as_outresult FOR
+      SELECT 'suecssfully' msg FROM dual;
+  
+    ------------------------------------------------------------------
+    -- FLAG 7 : Verify dropdown
+    ------------------------------------------------------------------
+  ELSIF p_flag = 7 THEN
+  
+    SELECT COUNT(*)
+      INTO audit_count
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+      JOIN MANA0809.tbl_role_major Y
+        ON Y.POST_ID = RR.POST_ID
+     WHERE Y.ROLE_ID = 9
+       AND rr.status_id = 1
+       AND rr.emp_code = v_spliter_a(2);
+  
+    IF audit_count > 0 THEN
+      OPEN p_as_outresult FOR
+        SELECT DISTINCT t.id, t.alert_reason
+          FROM Tbl_hrm_hr_alert_Category t
+          JOIN TBL_HRALERT_INSERT y
+            ON y.alert_id = t.id
+         WHERE y.status_id IN (0, 1)
+           AND y.assign_to = v_spliter_a(2);
+    ELSE
+      OPEN p_as_outresult FOR
+        SELECT 222 AS status_code FROM DUAL;
+    END IF;
+  
+    ------------------------------------------------------------------
+    -- FLAG 8 : Verify employee code
+    ------------------------------------------------------------------
+  ELSIF p_flag = 8 THEN
+    OPEN p_as_outresult FOR
+    
+      SELECT y.emp_code
+        FROM Tbl_hrm_hr_alert_Category t, TBL_HRALERT_INSERT y
+       where y.alert_id = t.id
+         and y.status_id in (0, 1)
+         and y.alert_id = v_spliter_a(3)
+         and y.assign_to = v_spliter_a(2);
+  
+    ------------------------------------------------------------------
+    -- FLAG 9 : CHECK LIST
+    ------------------------------------------------------------------
+  ELSIF p_flag = 9 THEN
+  
+    OPEN p_as_outresult FOR
+    
+      SELECT y.checklist, y.id
+        FROM TBL_HRM_ALERT_CHECKLIST Y
+       where y.alert_id = v_spliter_a(3);
+  
+    ------------------------------------------------------------------
+    -- FLAG 10 : Insert Alert Checklist Details
+    ------------------------------------------------------------------
+  ELSIF p_flag = 10 THEN
+  
+    SELECT request_id
+      INTO v_request_id
+      FROM TBL_HRALERT_INSERT
+     WHERE emp_code = TO_NUMBER(v_spliter_a(4))
+       AND alert_id = TO_NUMBER(v_spliter_a(3))
+       AND status_id IN (0, 1);
+  
+    v_checklist_rows := splitstr(v_spliter_a(5), '$');
+  
+    FOR i IN 1 .. v_checklist_rows.COUNT LOOP
+    
+      IF TRIM(v_checklist_rows(i)) IS NOT NULL THEN
+      
+        v_checklist_col := splitstr(v_checklist_rows(i), '|');
+      
+        INSERT INTO TBL_HRM_ALERT_CHECKLIST_INSERT
+          (emp_code,
+           verified_code,
+           checklist_id,
+           alert_main_id,
+           checklist_remark,
+           checklist_status,
+           verify_date,
+           sequence_id,
+           verify_status)
+        VALUES
+          (TO_NUMBER(v_spliter_a(4)), -- Alert Employee Code
+           TO_NUMBER(v_spliter_a(2)), -- Login Employee Code
+           TO_NUMBER(v_checklist_col(1)), -- Checklist ID
+           TO_NUMBER(v_spliter_a(3)), -- Alert ID
+           v_checklist_col(3), -- Remark
+           TO_NUMBER(v_checklist_col(2)), -- Status
+           SYSDATE,
+           v_request_id, -- Same as REQUEST_ID
+           1);
+      
+      END IF;
+    
+    END LOOP;
+  
+    UPDATE TBL_HRALERT_INSERT T
+       SET T.CONFIRM_BY = TO_NUMBER(v_spliter_a(2)),
+           T.CONFIRM_DT = SYSDATE,
+           T.STATUS_ID  = 2
+     WHERE T.ALERT_ID = TO_NUMBER(v_spliter_a(3))
+       AND T.EMP_CODE = TO_NUMBER(v_spliter_a(4));
+  
+    COMMIT;
+  
+    SELECT COUNT(*)
+      INTO v_pending_cnt
+      FROM TBL_HRALERT_INSERT p
+     WHERE P.ASSIGN_TO = TO_NUMBER(v_spliter_a(2))
+       AND p.status_id IN (0, 1);
+  
+    IF v_pending_cnt = 0 THEN
+      UPDATE tbl_ma_common_alert c
+         SET c.status = 0
+       WHERE c.emp_code = TO_NUMBER(v_spliter_a(4))
+         AND c.module_id = 3444633
+         AND c.status = 1;
+    END IF;
+  
+    INSERT INTO CRF_UTIL_RPT
+      (brid, firm_id, emp_code, tra_dt, tradate, crf_id, application)
+    VALUES
+      (null, 1, v_spliter_a(2), NULL, SYSDATE, ' 137441', 'HR ALERT');
+    COMMIT;
+  
+    OPEN p_as_outresult FOR
+      SELECT 1 AS STATUS, 'Saved Successfully' AS MSG FROM DUAL;
+  
+    ------------------------------------------------------------------
+    -- FLAG 11 : Reassign drop down
+    ------------------------------------------------------------------
+  ELSIF p_flag = 11 THEN
+    SELECT COUNT(*)
+      INTO rha_count
+      FROM mana0809.employee_master rr, MANA0809.tbl_role_major Y
+     WHERE rr.post_id = Y.POST_ID
+       AND Y.ROLE_ID = 7
+       AND rr.status_id = 1
+       AND rr.emp_code = v_spliter_a(2);
+  
+    IF rha_count > 0 THEN
+    
+      OPEN p_as_outresult FOR
+      SELECT DISTINCT
+       t.id,
+       t.alert_reason
+FROM Tbl_hrm_hr_alert_Category t
+INNER JOIN TBL_HRALERT_INSERT y
+    ON t.id = y.alert_id
+WHERE y.assign_by = 305498
+  AND y.status_id IN (0, 1)
+ORDER BY t.alert_reason;
+     
+       
+    
+    ELSE
+      OPEN p_as_outresult FOR
+        SELECT 222 AS status_code FROM DUAL;
+    end if;
+  
+    ------------------------------------------------------------------
+    -- FLAG 12 :  Reassign Employee dropdown
+    ------------------------------------------------------------------
+  
+  ELSIF p_flag = 12 THEN
+  
+    OPEN p_as_outresult FOR
+      select y.emp_code
+        from TBL_HRALERT_INSERT y
+       where y.assign_by = v_spliter_a(2)
+         and y.status_id in (0, 1)
+         and y.alert_id = v_spliter_a(3);
+  
+    ------------------------------------------------------------------
+    -- FLAG 13 :  Reassign Employee update
+    ------------------------------------------------------------------
+  
+  ELSIF p_flag = 13 THEN
+  
+    SELECT COUNT(*)
+      INTO sus_cnt1
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+      JOIN mana0809.tbl_role_major y
+        ON y.post_id = rr.post_id
+     WHERE y.role_id = 7
+       AND rr.status_id = 1
+       AND rr.emp_code = v_spliter_a(2);
+    IF sus_cnt1 = 0 THEN
+      OPEN p_as_outresult FOR
+        SELECT 'Not Authorized' msg FROM dual;
+      RETURN;
+    END IF;
+  
+    SELECT re.reg_id
+      INTO regid
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+     WHERE rr.emp_code = v_spliter_a(2);
+  
+    SELECT re.reg_id
+      INTO regid_emp
+      FROM mana0809.employee_master rr
+      JOIN mana0809.branch_dtl_new re
+        ON re.branch_id = rr.branch_id
+     WHERE rr.emp_code = v_spliter_a(4);
+  
+    if (regid <> regid_emp) then
+      OPEN p_as_outresult FOR
+        SELECT 'Not same region' msg FROM dual;
+      RETURN;
+    end if;
+  
+  
+    
+  
+    SELECT COUNT(*)
+      INTO sus_cnt
+      FROM TBL_HRALERT_INSERT t
+     WHERE t.status_id IN (0, 1)
+       AND t.emp_code = v_spliter_a(3)
+       AND t.assign_by = v_spliter_a(2);
+  
+    IF sus_cnt > 0 THEN
+    
+      UPDATE TBL_HRALERT_INSERT
+         SET ASSIGN_TO       = v_spliter_a(4),
+             REASSIGN_REMARK = v_spliter_a(8),
+             ASSIGN_DT       = SYSDATE,
+             STATUS_ID       = 1
+       WHERE Alert_id = v_spliter_a(5)
+         AND emp_code = v_spliter_a(3)
+         AND status_id IN (0, 1);
+    
+      COMMIT;
+    
+      INSERT INTO CRF_UTIL_RPT
+        (brid, firm_id, emp_code, tra_dt, tradate, crf_id, application)
+      VALUES
+        (v_spliter_a(6),
+         1,
+         v_spliter_a(3),
+         NULL,
+         SYSDATE,
+         '137441',
+         'HR ALERT');
+    
+      COMMIT;
+    
+      OPEN p_as_outresult FOR
+        SELECT 'suecssfully' msg FROM dual;
+    
+    ELSE
+    
+      OPEN p_as_outresult FOR
+        SELECT 'No recoerd found' msg FROM dual;
+    END IF;
+  
+    ------------------------------------------------------------------
+    -- FLAG 14 :  Report
+    ------------------------------------------------------------------
+  
+  ELSIF p_flag = 14 THEN
+    OPEN p_as_outresult FOR
+     SELECT x.emp_code,
+       x.emp_name,
+       x.branch_id,
+       x.branch_name,
+       x.designation,
+       x.alert_reason,
+       x.alert_generation_date,
+       x.checklist,
+       x.checklist_remark,
+       x.checklist_status,
+       x.assign_dt,
+       x.assign_by,
+       x.confirm_by,
+       x.confirm_dt,
+       x.status
+  FROM (
+        /* Assigned / Reassigned / Verified */
+        SELECT TO_CHAR(h.emp_code) AS emp_code,
+               y.emp_name,
+               b.branch_id,
+               b.branch_name,
+               d.designation,
+               a.alert_reason,
+               NULL AS alert_generation_date,
+               c.checklist,
+               m.checklist_remark,
+               CASE
+                 WHEN m.checklist_status = 1 THEN 'Verified'
+                 ELSE 'Not Verified'
+               END AS checklist_status,
+               TO_CHAR(h.assign_dt, 'DD-MON-YYYY') AS assign_dt,
+               TO_CHAR(h.assign_by) AS assign_by,
+               TO_CHAR(h.confirm_by) AS confirm_by,
+               TO_CHAR(h.confirm_dt, 'DD-MON-YYYY') AS confirm_dt,
+               CASE
+                 WHEN h.status_id = 0 THEN 'Assigned'
+                 WHEN h.status_id = 1 THEN 'Reassigned'
+                 WHEN h.status_id = 2 THEN 'Verified'
+               END AS status
+          FROM TBL_HRALERT_INSERT h
+          LEFT JOIN employee_master y
+            ON y.emp_code = h.emp_code
+          LEFT JOIN branch_detail_new b
+            ON b.branch_id = y.branch_id
+          LEFT JOIN designation_mst d
+            ON d.designation_id = y.designation_id
+          LEFT JOIN Tbl_hrm_hr_alert_Category a
+            ON a.id = h.alert_id
+          LEFT JOIN TBL_HRM_ALERT_CHECKLIST_INSERT m
+            ON m.emp_code = h.emp_code
+          LEFT JOIN TBL_HRM_ALERT_CHECKLIST c
+            ON c.id = m.checklist_id
+         WHERE h.assign_dt >= TO_DATE(v_spliter_a(2), 'DD-MON-YYYY')
+           AND h.assign_dt <  TO_DATE(v_spliter_a(3), 'DD-MON-YYYY') + 1
+
+        UNION 
+
+        /* Assign Pending */
+        SELECT TO_CHAR(A.emp_code) AS emp_code,
+               y.emp_name,
+               b.branch_id,
+               b.branch_name,
+               d.designation,
+               A.alert_reason,
+               TO_CHAR(z.entr_dt, 'DD-MON-YYYY') AS alert_generation_date,
+               NULL AS checklist,
+               NULL AS checklist_remark,
+               'Not Verified' AS checklist_status,
+               NULL AS assign_dt,
+               NULL AS assign_by,
+               NULL AS confirm_by,
+               NULL AS confirm_dt,
+               'Assign Pending' AS status
+          FROM (SELECT EMP_CODE,
+                       LISTAGG(ALERT_REASON, ', ')
+                         WITHIN GROUP (ORDER BY ALERT_REASON) AS ALERT_REASON
+                  FROM (SELECT TO_CHAR(F.EMP_CODE) EMP_CODE,
+                               'Proxy Punching' ALERT_REASON
+                          FROM PYTHON_RO_TBL_PROXY_PUNCHING_CONFIRM F
+                          JOIN MANA0809.EMPLOYEE_MASTER T
+                            ON T.EMP_CODE = F.EMP_CODE
+                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                           AND T.BRANCH_ID <> 0
+                           AND TRUNC(F.PUNCH_DATE) >= ADD_MONTHS(TRUNC(SYSDATE), -12)
+                         GROUP BY F.EMP_CODE
+                        HAVING COUNT(DISTINCT TRUNC(F.PUNCH_DATE)) >= 5
+
+                        UNION ALL
+
+                        SELECT TO_CHAR(F.EMP_CODE), 'Warning Memo'
+                          FROM MANA0809.TBL_WARN_INFO_MST F
+                          JOIN MANA0809.EMPLOYEE_MASTER T
+                            ON T.EMP_CODE = F.EMP_CODE
+                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                           AND T.BRANCH_ID <> 0
+                           AND F.STATUS_ID = 1
+                           AND TRUNC(F.WARN_DT) >= ADD_MONTHS(TRUNC(SYSDATE), -24)
+                         GROUP BY F.EMP_CODE
+                        HAVING COUNT(DISTINCT TRUNC(F.WARN_DT)) >= 5
+
+                        UNION ALL
+
+                        SELECT TO_CHAR(F.EMP_CODE), 'Multiple Disciplinary Actions'
+                          FROM MANA0809.TBL_DISCIPLINARY_EMP F
+                          JOIN MANA0809.EMPLOYEE_MASTER T
+                            ON T.EMP_CODE = F.EMP_CODE
+                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                           AND T.BRANCH_ID <> 0
+                           AND F.STATUS IN (1, 2)
+                           AND F.FROM_DT >= ADD_MONTHS(SYSDATE, -60)
+                         GROUP BY F.EMP_CODE
+                        HAVING COUNT(*) >= 3
+
+                        UNION ALL
+
+                        SELECT TO_CHAR(F.EMP_CODE), 'Suspension Revocation'
+                          FROM MANA0809.TBL_SEPARATION_DTL F
+                          JOIN MANA0809.EMPLOYEE_MASTER T
+                            ON T.EMP_CODE = F.EMP_CODE
+                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                           AND T.BRANCH_ID <> 0
+                           AND F.CATEG = 4
+                           AND TRUNC(F.REMARKS_ON) >= ADD_MONTHS(TRUNC(SYSDATE), -60)
+
+                        UNION ALL
+
+                        SELECT TO_CHAR(F.EMP_CODE), 'Demotion'
+                          FROM MANA0809.TBL_DISCIPLINARY_EMP F
+                          JOIN MANA0809.EMPLOYEE_MASTER T
+                            ON T.EMP_CODE = F.EMP_CODE
+                          JOIN MANA0809.TBL_HRMS_EMPDEMOTION D
+                            ON D.EMP_CODE = F.EMP_CODE
+                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                           AND T.BRANCH_ID <> 0
+                           AND F.STATUS IN (1, 2)
+                           AND D.STATUS_ID IN (4, 5)
+                           AND F.FROM_DT >= ADD_MONTHS(SYSDATE, -24)
+
+                        UNION ALL
+
+                        SELECT TO_CHAR(EMP_CODE), 'Continuous Warning Memo'
+                          FROM (SELECT EMP_CODE,
+                                       WARN_MONTH,
+                                       LAG(WARN_MONTH, 1) OVER (PARTITION BY EMP_CODE ORDER BY WARN_MONTH) PRE1,
+                                       LAG(WARN_MONTH, 2) OVER (PARTITION BY EMP_CODE ORDER BY WARN_MONTH) PRE2
+                                  FROM (SELECT DISTINCT F.EMP_CODE,
+                                                        TRUNC(F.WARN_DT, 'MM') WARN_MONTH
+                                          FROM MANA0809.TBL_WARN_INFO_MST F
+                                          JOIN MANA0809.EMPLOYEE_MASTER T
+                                            ON T.EMP_CODE = F.EMP_CODE
+                                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                                           AND T.BRANCH_ID <> 0
+                                           AND TRUNC(F.WARN_DT) >= ADD_MONTHS(TRUNC(SYSDATE), -24)))
+                         WHERE PRE1 = ADD_MONTHS(WARN_MONTH, -1)
+                           AND PRE2 = ADD_MONTHS(WARN_MONTH, -2)
+
+                        UNION ALL
+
+                        SELECT TO_CHAR(F.EMP_CODE), 'Rejoined Employee'
+                          FROM MANA0809.TBL_DISCIPLINARY_EMP F
+                          JOIN MANA0809.EMPLOYEE_MASTER T
+                            ON T.EMP_CODE = F.EMP_CODE
+                          JOIN MANA0809.TBL_OTHER_VERTICAL_REJOIN V
+                            ON V.OLD_EMPCODE = F.EMP_CODE
+                         WHERE T.STATUS_ID IN (1, 6, 10, 4)
+                           AND T.BRANCH_ID <> 0
+                           AND F.STATUS IN (1, 2)
+                           AND F.FROM_DT >= ADD_MONTHS(SYSDATE, -60))
+                 GROUP BY EMP_CODE) A
+          LEFT JOIN EMPLOYEE_MASTER Y
+            ON TO_CHAR(Y.EMP_CODE) = A.EMP_CODE
+          LEFT JOIN BRANCH_DETAIL_NEW B
+            ON B.BRANCH_ID = Y.BRANCH_ID
+          LEFT JOIN DESIGNATION_MST D
+            ON D.DESIGNATION_ID = Y.DESIGNATION_ID
+          JOIN tbl_ma_common_alert z
+            ON z.emp_code = Y.EMP_CODE
+         WHERE z.module_id = 3444633
+           AND z.entr_dt >= TO_DATE(v_spliter_a(2), 'DD-MON-YYYY')
+           AND z.entr_dt <  TO_DATE(v_spliter_a(3), 'DD-MON-YYYY') + 1
+           AND NOT EXISTS (SELECT 1
+                             FROM TBL_HRALERT_INSERT H
+                            WHERE TO_CHAR(H.EMP_CODE) = A.EMP_CODE)
+       ) x
+ ORDER BY NVL(TO_DATE(x.assign_dt, 'DD-MON-YYYY'),
+              TO_DATE(x.alert_generation_date, 'DD-MON-YYYY')) DESC;
+  
+    ------------------------------------------------------------------
+    -- FLAG 15 : confirm employee deatils
+    ------------------------------------------------------------------
+  ELSIF p_flag = 15 THEN
+    OPEN p_as_outresult FOR
+      SELECT e.emp_code,
+             e.emp_name,
+             b.BRANCH_NAME || '-' || b.BRANCH_ID AS branch_dtl,
+             p.post_name,
+             d.designation,
+             y.assign_remark
+        FROM mana0809.employee_master    e,
+             mana0809.post_mst           p,
+             mana0809.designation_master d,
+             mana0809.branch_dtl_new     b,
+             TBL_HRALERT_INSERT          y
+       WHERE e.branch_id = b.BRANCH_ID
+         AND e.post_id = p.post_id
+         AND e.designation_id = d.designation_id
+         AND e.status_id = 1
+         and y.emp_code = e.emp_code
+         AND e.emp_code = v_spliter_a(2)
+         AND y.alert_id = v_spliter_a(3);
+  END IF;
+
+EXCEPTION
+  WHEN OTHERS THEN
+  
+    ROLLBACK;
+  
+    v_ErrID   := seq_hrms_errorid.NEXTVAL;
+    v_ErrDesc := SUBSTR(SQLERRM, 1, 150) || ' - Error Code :- ' || SQLCODE;
+    v_ErrDtl  := v_ErrDesc || DBMS_UTILITY.format_error_backtrace ||
+                 DBMS_UTILITY.format_call_stack;
+  
+    INSERT INTO tbl_hrms_error_dtl
+      (error_id, proc_name, error_description, error_details, tra_dt)
+    VALUES
+      (v_ErrID, 'PROC_HR_ALERT_NEW', v_ErrDesc, v_ErrDtl, SYSDATE);
+  
+    COMMIT;
+  
+    OPEN p_as_outresult FOR
+      SELECT 'FAIL' AS status, 'Invalid Entry' AS msg FROM dual;
+  
+END PROC_HR_ALERT_NEW;
+using AppSuiteMVC.Models.MenuModel;
+using AppSuiteMVC.Repository;
+using AppSuiteMVC.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace AppSuiteMVC.Controllers
+{
+    public class HrAlertNewController : Controller
+    {
+        private readonly ILogger<HrAlertNewController> _logger;
+        private readonly DecryptionRepo _repo;
+        private readonly GetDataRepo _Grepo;
+        private readonly PostDataRepo _Prepo;
+        private readonly string baseurl;
+        private readonly string rootfolder;
+        private readonly DataEncryption _encryption;
+        private readonly SecureChannelService _channel;
+        private readonly IConfiguration _configuration;
+
+        public string MainHeadID = "1";
+
+        // Flags allowed through the Secure action (whitelist)
+        private static readonly HashSet<string> GetFlags = new()
+        {
+            "HR_ALERT_GET"
+        };
+
+        private static readonly HashSet<string> PostFlags = new()
+        {
+            // add post flags here if any page uses postAPIData
+        };
+
+        public HrAlertNewController(
+            ILogger<HrAlertNewController> logger,
+            DecryptionRepo repo,
+            GetDataRepo grepo,
+            PostDataRepo prepo,
+            IConfiguration configuration,
+            DataEncryption encryption,
+            SecureChannelService channel)
+        {
+            _logger = logger;
+            _repo = repo;
+            _Grepo = grepo;
+            _Prepo = prepo;
+            _configuration = configuration;
+            _encryption = encryption;
+            _channel = channel;
+
+            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
+            rootfolder = _configuration.GetValue<string>("BasValues:root");
+        }
+
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        // ------------------------------------------------------------
+        // Step 1: key agreement (ECDH). Key stays on the server.
+        // ------------------------------------------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("ApiPolicy")]
+        public IActionResult Handshake([FromForm] string clientKey)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+            {
+                return Unauthorized();
+            }
+
+            if (string.IsNullOrWhiteSpace(clientKey) || clientKey.Length > 512)
+            {
+                return BadRequest("Invalid request.");
+            }
+
+            try
+            {
+                var s = _channel.CreateSession(
+                    HttpContext.Session.Id, clientKey);
+
+                return Json(new
+                {
+                    kid = s.kid,
+                    serverKey = s.serverKey,
+                    salt = s.salt,
+                    now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                });
+            }
+            catch (Exception ex) when (
+                ex is CryptographicException ||
+                ex is FormatException ||
+                ex is ArgumentException)
+            {
+                return BadRequest("Invalid request.");
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Step 2: every API call (request + response encrypted)
+        // ------------------------------------------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [EnableRateLimiting("ApiPolicy")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public async Task<IActionResult> Secure(
+            [FromForm] string kid,
+            [FromForm] string ts,
+            [FromForm] string n,
+            [FromForm] string c,
+            [FromForm] string t)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+            {
+                return Unauthorized();
+            }
+
+            string sessionId = HttpContext.Session.Id;
+            string plain;
+
+            try
+            {
+                plain = _channel.DecryptRequest(sessionId, kid, ts, n, c, t);
+            }
+            catch (KeyNotFoundException)
+            {
+                // Browser will do a new handshake and retry
+                return StatusCode(409);
+            }
+            catch (Exception ex) when (
+                ex is CryptographicException ||
+                ex is FormatException ||
+                ex is ArgumentException)
+            {
+                return BadRequest("Invalid request.");
+            }
+
+            string kind;
+            string indata;
+
+            try
+            {
+                using var doc = JsonDocument.Parse(plain);
+                kind = doc.RootElement.GetProperty("k").GetString();
+                indata = doc.RootElement.GetProperty("d").GetString();
+            }
+            catch (Exception ex) when (
+                ex is JsonException ||
+                ex is KeyNotFoundException ||
+                ex is InvalidOperationException)
+            {
+                return BadRequest("Invalid request.");
+            }
+
+            if (kind != "get" && kind != "post")
+            {
+                return BadRequest("Invalid request type.");
+            }
+
+            if (string.IsNullOrWhiteSpace(indata) || indata.Length > 8000)
+            {
+                return BadRequest("Invalid request data.");
+            }
+
+            var parts = indata.Split('^', 2);
+
+            if (parts.Length != 2 ||
+                string.IsNullOrWhiteSpace(parts[0]) ||
+                string.IsNullOrWhiteSpace(parts[1]))
+            {
+                return BadRequest("Invalid request format.");
+            }
+
+            string flag = parts[0];
+            // Get logged-in employee code from server session
+            string loginEmpCode = HttpContext.Session.GetString("ecode");
+
+            if (string.IsNullOrWhiteSpace(loginEmpCode))
+            {
+                return Unauthorized();
+            }
+
+            // Extract API parameters
+            string[] values = parts[1].Split('~');
+
+            // Validate logged-in employee for applicable flags
+            if (flag == "HR_ALERT_GET" &&
+                values.Length > 1 &&
+                new[] { "1", "2", "5", "6", "7", "8", "10", "11", "12", "13" }
+                    .Contains(values[0]))
+            {
+                if (values[1] != loginEmpCode)
+                {
+                    return StatusCode(403, "Unauthorized employee.");
+                }
+            }
+
+            // Validate decrypted request parameters
+            string parameters = parts[1];
+
+            if (parameters.Length > 4000)
+            {
+                return BadRequest("Invalid parameters.");
+            }
+
+            // Reject control characters
+            if (parameters.Any(char.IsControl))
+            {
+                return BadRequest("Invalid parameters.");
+            }
+
+            string result;
+
+            try
+            {
+                if (kind == "get" && GetFlags.Contains(flag))
+                {
+                    result = getAPIData(_encryption.Encrypt(indata));
+                }
+                else if (kind == "post" && PostFlags.Contains(flag))
+                {
+                    result = (await postAPIData(indata))?.ToString();
+                }
+                else
+                {
+                    return BadRequest("Invalid API flag.");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Secure request failed");
+                return StatusCode(500);
+            }
+
+            string body = string.IsNullOrEmpty(result) ? "[]" : result;
+
+            try
+            {
+                var env = _channel.EncryptResponse(sessionId, kid, n, body);
+
+                return Json(new { n = env.n, c = env.c, t = env.t });
+            }
+            catch (KeyNotFoundException)
+            {
+                return StatusCode(409);
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Existing methods (not callable from the browser)
+        // ------------------------------------------------------------
+        [NonAction]
+        public string getAPIData(string datas)
+        {
+            try
+            {
+                string decryptedData = _encryption.Decrypt(datas);
+
+                string[] DataArray = decryptedData.Split('^');
+
+                string flag = DataArray[0];
+                string indata = DataArray[1];
+
+                string ApiPath = baseurl +
+                    "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
+
+                var token = HttpContext.Session.GetString("TokenValAPI");
+
+                return _Grepo.GetInternalPageData(
+                    indata, flag, ApiPath, token);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                return null;
+            }
+        }
+
+        [NonAction]
+        public async Task<dynamic> postAPIData(string datas)
+        {
+            string ApiPath = baseurl +
+                "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
+            var token = HttpContext.Session.GetString("TokenValAPI");
+
+            string[] DataArray = datas.Split('^');
+            string flag = DataArray[0];
+            string indata = DataArray[1];
+
+            try
+            {
+                var response = await _Prepo.PostInternalPageData(
+                    indata, flag, ApiPath, token);
+                return response.ToString();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                return null;
+            }
+        }
+
+        // ------------------------------------------------------------
+        // Page actions
+        // ------------------------------------------------------------
+        public IActionResult Rha_assign_page(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        public IActionResult auditor_confirm_page(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        public IActionResult Rha_Reassign_page(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        public IActionResult hr_alert_report(string datas)
+        {
+            return BuildPage(datas);
+        }
+
+        private IActionResult BuildPage(string datas)
+        {
+            if (string.IsNullOrEmpty(HttpContext.Session.GetString("ecode")))
+            {
+                return Unauthorized();
+            }
+
+            ViewData["baseurl"] = baseurl;
+            ViewData["root"] = rootfolder;
+            ViewData["HeadName"] = datas;
+
+            ViewData["user"] = HttpContext.Session.GetString("ecode");
+            var empname = HttpContext.Session.GetString("EmpName");
+            var UserId = HttpContext.Session.GetString("UserId");
+            var brID = HttpContext.Session.GetString("BrID");
+
+            ViewBag.session = HttpContext.Session.GetString("SessionVal");
+            ViewBag.token = HttpContext.Session.GetString("TokenVal");
+
+            ViewData["BrID"] = brID;
+
+            MenuListModel model = new MenuListModel();
+            model = (MenuListModel)_Grepo.GetMainMenuData(
+                UserId, baseurl, MainHeadID);
+
+            ViewData["EmpCode"] = UserId;
+            ViewData["EmpName"] = empname;
+            ViewData["BrId"] = brID;
+
+            return View(model);
+        }
+    }
+}
+
