@@ -1,291 +1,160 @@
-using AppSuiteMVC.Models.MenuModel;
-using AppSuiteMVC.Repository;
-using AppSuiteMVC.Services;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Cryptography;
-using System.Text.Json;
+using System.Text;
+using Microsoft.Extensions.Caching.Memory;
 
-namespace AppSuiteMVC.Controllers
+namespace AppSuiteMVC.Services
 {
-    public class HrAlertNewController : Controller
+    public class SecureChannelService
     {
-        private readonly ILogger<HrAlertNewController> _logger;
-        private readonly DecryptionRepo _repo;
-        private readonly GetDataRepo _Grepo;
-        private readonly PostDataRepo _Prepo;
-        private readonly string baseurl;
-        private readonly string rootfolder;
-        private readonly DataEncryption _encryption;
-        private readonly SecureChannelService _channel;
-        private readonly IConfiguration _configuration;
+        private readonly IMemoryCache _cache;
 
-        public string MainHeadID = "1";
+        private static readonly byte[] Info =
+            Encoding.UTF8.GetBytes("HrAlertNew-v1");
 
-        // Flags allowed through the Secure action (whitelist)
-        private static readonly HashSet<string> GetFlags = new()
+        private static readonly object ReplayLock = new();
+
+        private const long MaxSkewMs = 120_000;
+
+        public SecureChannelService(IMemoryCache cache)
         {
-            "HR_ALERT_GET"
-        };
-
-        private static readonly HashSet<string> PostFlags = new()
-        {
-            // add post flags here if any page uses postAPIData
-        };
-
-        public HrAlertNewController(
-            ILogger<HrAlertNewController> logger,
-            DecryptionRepo repo,
-            GetDataRepo grepo,
-            PostDataRepo prepo,
-            IConfiguration configuration,
-            DataEncryption encryption,
-            SecureChannelService channel)
-        {
-            _logger = logger;
-            _repo = repo;
-            _Grepo = grepo;
-            _Prepo = prepo;
-            _configuration = configuration;
-            _encryption = encryption;
-            _channel = channel;
-
-            baseurl = _configuration.GetValue<string>("BasValues:BaseUrl");
-            rootfolder = _configuration.GetValue<string>("BasValues:root");
+            _cache = cache;
         }
 
-        private bool IsLoggedIn()
+        private static string KeyName(string sessionId, string kid)
+            => "k:" + sessionId + ":" + kid;
+
+        public (string kid, string serverKey, string salt) CreateSession(
+            string sessionId, string clientKeyB64)
         {
-            return !string.IsNullOrEmpty(HttpContext.Session.GetString("ecode"));
-        }
+            byte[] clientSpki = Convert.FromBase64String(clientKeyB64);
 
-        // AUTHORIZATION: a user can read only their own data.
-        // Expected argument format: type~employeeCode
-        // Add HR / auditor role rules here (check roles on the server).
-        private bool IsAllowed(string args)
-        {
-            var p = args.Split('~');
-            return p.Length == 2 &&
-                   p[1] == HttpContext.Session.GetString("ecode");
-        }
+            using var clientEcdh = ECDiffieHellman.Create();
+            clientEcdh.ImportSubjectPublicKeyInfo(clientSpki, out _);
 
-        public IActionResult Index()
-        {
-            if (!IsLoggedIn()) return Unauthorized();
-            return View();
-        }
+            using var serverEcdh =
+                ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [EnableRateLimiting("ApiPolicy")]
-        public IActionResult Handshake([FromForm] string clientKey)
-        {
-            if (!IsLoggedIn()) return Unauthorized();
+            byte[] secret =
+                serverEcdh.DeriveRawSecretAgreement(clientEcdh.PublicKey);
 
-            if (string.IsNullOrWhiteSpace(clientKey) || clientKey.Length > 512)
-            {
-                return BadRequest("Invalid request.");
-            }
+            byte[] salt = RandomNumberGenerator.GetBytes(32);
 
-            try
-            {
-                var s = _channel.CreateSession(HttpContext.Session.Id, clientKey);
+            byte[] key = HKDF.DeriveKey(
+                HashAlgorithmName.SHA256, secret, 32, salt, Info);
 
-                return Json(new
+            CryptographicOperations.ZeroMemory(secret);
+
+            string kid = Convert.ToBase64String(
+                    RandomNumberGenerator.GetBytes(16))
+                .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+
+            _cache.Set(
+                KeyName(sessionId, kid),
+                key,
+                new MemoryCacheEntryOptions
                 {
-                    kid = s.kid,
-                    serverKey = s.serverKey,
-                    salt = s.salt,
-                    now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+                    SlidingExpiration = TimeSpan.FromMinutes(30),
+                    AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(8)
                 });
-            }
-            catch (Exception ex) when (
-                ex is CryptographicException ||
-                ex is FormatException ||
-                ex is ArgumentException)
-            {
-                return BadRequest("Invalid request.");
-            }
+
+            return (
+                kid,
+                Convert.ToBase64String(serverEcdh.ExportSubjectPublicKeyInfo()),
+                Convert.ToBase64String(salt));
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [EnableRateLimiting("ApiPolicy")]
-        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-        public async Task<IActionResult> Secure(
-            [FromForm] string kid,
-            [FromForm] string ts,
-            [FromForm] string n,
-            [FromForm] string c,
-            [FromForm] string t)
+        public string DecryptRequest(
+            string sessionId, string kid, string ts,
+            string n, string c, string t)
         {
-            if (!IsLoggedIn()) return Unauthorized();
+            if (string.IsNullOrWhiteSpace(kid) || kid.Length > 40 ||
+                string.IsNullOrWhiteSpace(ts) || ts.Length > 20 ||
+                string.IsNullOrWhiteSpace(n) || n.Length > 64 ||
+                string.IsNullOrWhiteSpace(c) || c.Length > 12000 ||
+                string.IsNullOrWhiteSpace(t) || t.Length > 64)
+            {
+                throw new ArgumentException("Invalid payload.");
+            }
 
-            string sessionId = HttpContext.Session.Id;
-            string plain;
+            if (!_cache.TryGetValue(KeyName(sessionId, kid), out byte[]? key)
+                || key == null)
+            {
+                throw new KeyNotFoundException();
+            }
+
+            if (!long.TryParse(ts, out long tsMs))
+            {
+                throw new FormatException();
+            }
+
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            if (Math.Abs(now - tsMs) > MaxSkewMs)
+            {
+                throw new CryptographicException("Request expired.");
+            }
+
+            byte[] nonce = Convert.FromBase64String(n);
+            byte[] cipher = Convert.FromBase64String(c);
+            byte[] tag = Convert.FromBase64String(t);
+
+            if (nonce.Length != 12 || tag.Length != 16 || cipher.Length > 8192)
+            {
+                throw new CryptographicException("Invalid payload.");
+            }
+
+            byte[] aad = Encoding.UTF8.GetBytes(kid + "|" + ts);
+            byte[] plain = new byte[cipher.Length];
 
             try
             {
-                plain = _channel.DecryptRequest(sessionId, kid, ts, n, c, t);
+                using var aes = new AesGcm(key, 16);
+                aes.Decrypt(nonce, cipher, tag, plain, aad);
+
+                // Replay check on the decoded nonce bytes, done atomically
+                string replayKey = "r:" + sessionId + ":" + kid + ":" +
+                                   Convert.ToBase64String(nonce);
+                lock (ReplayLock)
+                {
+                    if (_cache.TryGetValue(replayKey, out _))
+                    {
+                        throw new CryptographicException("Replay detected.");
+                    }
+                    _cache.Set(replayKey, true, TimeSpan.FromMinutes(5));
+                }
+
+                return Encoding.UTF8.GetString(plain);
             }
-            catch (KeyNotFoundException)
+            finally
             {
-                return StatusCode(409);
-            }
-            catch (Exception ex) when (
-                ex is CryptographicException ||
-                ex is FormatException ||
-                ex is ArgumentException)
-            {
-                return BadRequest("Invalid request.");
-            }
-
-            string kind;
-            string indata;
-
-            try
-            {
-                using var doc = JsonDocument.Parse(plain);
-                kind = doc.RootElement.GetProperty("k").GetString();
-                indata = doc.RootElement.GetProperty("d").GetString();
-            }
-            catch (Exception ex) when (
-                ex is JsonException ||
-                ex is KeyNotFoundException ||
-                ex is InvalidOperationException)
-            {
-                return BadRequest("Invalid request.");
-            }
-
-            if (kind != "get" && kind != "post")
-            {
-                return BadRequest("Invalid request type.");
-            }
-
-            if (string.IsNullOrWhiteSpace(indata) || indata.Length > 8000)
-            {
-                return BadRequest("Invalid request data.");
-            }
-
-            // Exactly one ^ so extra values cannot be smuggled in
-            var parts = indata.Split('^');
-
-            if (parts.Length != 2 ||
-                string.IsNullOrWhiteSpace(parts[0]) ||
-                string.IsNullOrWhiteSpace(parts[1]))
-            {
-                return BadRequest("Invalid request format.");
-            }
-
-            string flag = parts[0];
-
-            bool isGet = kind == "get" && GetFlags.Contains(flag);
-            bool isPost = kind == "post" && PostFlags.Contains(flag);
-
-            if (!isGet && !isPost)
-            {
-                return BadRequest("Invalid API flag.");
-            }
-
-            if (!IsAllowed(parts[1]))
-            {
-                return StatusCode(403);
-            }
-
-            string result;
-
-            try
-            {
-                result = isGet
-                    ? getAPIData(_encryption.Encrypt(indata))
-                    : (await postAPIData(indata))?.ToString();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError("Secure request failed: {Type}", ex.GetType().Name);
-                return StatusCode(500);
-            }
-
-            string body = string.IsNullOrEmpty(result) ? "[]" : result;
-
-            try
-            {
-                var env = _channel.EncryptResponse(sessionId, kid, n, body);
-                return Json(new { n = env.n, c = env.c, t = env.t });
-            }
-            catch (KeyNotFoundException)
-            {
-                return StatusCode(409);
+                CryptographicOperations.ZeroMemory(plain);
             }
         }
 
-        // Errors are not swallowed here; Secure returns 500
-        [NonAction]
-        public string getAPIData(string datas)
+        public (string n, string c, string t) EncryptResponse(
+            string sessionId, string kid, string requestNonce, string plain)
         {
-            string[] DataArray = _encryption.Decrypt(datas).Split('^');
+            if (!_cache.TryGetValue(KeyName(sessionId, kid), out byte[]? key)
+                || key == null)
+            {
+                throw new KeyNotFoundException();
+            }
 
-            string flag = DataArray[0];
-            string indata = DataArray[1];
+            byte[] nonce = RandomNumberGenerator.GetBytes(12);
+            byte[] data = Encoding.UTF8.GetBytes(plain);
+            byte[] cipher = new byte[data.Length];
+            byte[] tag = new byte[16];
 
-            string ApiPath = baseurl +
-                "hrmsmoduleapi/api/HRMSModuleAPI/GetDataHRMS/";
+            using var aes = new AesGcm(key, 16);
 
-            var token = HttpContext.Session.GetString("TokenValAPI");
+            aes.Encrypt(
+                nonce, data, cipher, tag,
+                Encoding.UTF8.GetBytes(requestNonce));
 
-            return _Grepo.GetInternalPageData(indata, flag, ApiPath, token);
-        }
-
-        [NonAction]
-        public async Task<dynamic> postAPIData(string datas)
-        {
-            string ApiPath = baseurl +
-                "hrmsmoduleapi/api/HRMSModuleAPI/PostDataHRMS";
-            var token = HttpContext.Session.GetString("TokenValAPI");
-
-            string[] DataArray = datas.Split('^');
-            string flag = DataArray[0];
-            string indata = DataArray[1];
-
-            var response = await _Prepo.PostInternalPageData(
-                indata, flag, ApiPath, token);
-            return response.ToString();
-        }
-
-        public IActionResult Rha_assign_page(string datas) => BuildPage(datas);
-
-        public IActionResult auditor_confirm_page(string datas) => BuildPage(datas);
-
-        public IActionResult Rha_Reassign_page(string datas) => BuildPage(datas);
-
-        public IActionResult hr_alert_report(string datas) => BuildPage(datas);
-
-        private IActionResult BuildPage(string datas)
-        {
-            if (!IsLoggedIn()) return Unauthorized();
-
-            ViewData["baseurl"] = baseurl;
-            ViewData["root"] = rootfolder;
-            ViewData["HeadName"] = datas;
-
-            ViewData["user"] = HttpContext.Session.GetString("ecode");
-            var empname = HttpContext.Session.GetString("EmpName");
-            var UserId = HttpContext.Session.GetString("UserId");
-            var brID = HttpContext.Session.GetString("BrID");
-
-            ViewBag.session = HttpContext.Session.GetString("SessionVal");
-            ViewBag.token = HttpContext.Session.GetString("TokenVal");
-
-            ViewData["BrID"] = brID;
-
-            MenuListModel model = (MenuListModel)_Grepo.GetMainMenuData(
-                UserId, baseurl, MainHeadID);
-
-            ViewData["EmpCode"] = UserId;
-            ViewData["EmpName"] = empname;
-            ViewData["BrId"] = brID;
-
-            return View(model);
+            return (
+                Convert.ToBase64String(nonce),
+                Convert.ToBase64String(cipher),
+                Convert.ToBase64String(tag));
         }
     }
 }
